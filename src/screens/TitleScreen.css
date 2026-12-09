@@ -47,6 +47,7 @@
 
 .title-screen__flag {
   width: auto;
-  height: clamp(11rem, 38vh, 22rem);
+  /* ~0.78x the old height: the tilted flag's drawing area is shorter, so this keeps it the same size */
+  height: clamp(8.5rem, 29.5vh, 17rem);
   max-width: 80vw;
 }

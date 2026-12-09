@@ -20,7 +20,7 @@ export default function RefereeFlag({ className }: RefereeFlagProps) {
   return (
     <svg
       className={['ref-flag', className].filter(Boolean).join(' ')}
-      viewBox="48 14 210 306"
+      viewBox="-12 14 314 238"
       role="img"
       aria-label="A hand-drawn assistant referee flag"
     >
@@ -39,20 +39,23 @@ export default function RefereeFlag({ className }: RefereeFlagProps) {
           patternTransform="translate(90 38) rotate(45)"
         >
           <rect width="48" height="48" fill="#ffd45c" />
-          <rect width="24" height="24" fill="#f5913e" />
-          <rect x="24" y="24" width="24" height="24" fill="#f5913e" />
+          <rect width="24" height="24" fill="#ff7900" />
+          <rect x="24" y="24" width="24" height="24" fill="#ff7900" />
         </pattern>
       </defs>
 
       <g filter="url(#ref-flag-wobble)" strokeLinecap="round" strokeLinejoin="round">
-        {/* mint grass scribble under the flag */}
+        {/* mint grass scribble under the end of the handle (stays level) */}
         <path
           d="M52 312 C 78 302, 120 302, 150 309 C 122 316, 86 317, 62 312"
+          transform="translate(-57 -73)"
           fill="none"
           stroke="var(--mint)"
           strokeWidth="9"
         />
 
+        {/* the whole flag, tilted 45° clockwise so the pole points up and to the right */}
+        <g transform="rotate(45 150 165)">
         {/* pole */}
         <path d="M86 30 C 87 120, 89 210, 93 302" fill="none" stroke="var(--ink)" strokeWidth="8" />
         {/* grip */}
@@ -85,6 +88,7 @@ export default function RefereeFlag({ className }: RefereeFlagProps) {
         <g className="ref-flag__motion" fill="none" stroke="var(--ink)" strokeWidth="2.5">
           <path d="M238 66 C 246 72, 246 82, 240 90" />
           <path d="M240 104 C 247 110, 247 118, 242 124" />
+        </g>
         </g>
       </g>
     </svg>

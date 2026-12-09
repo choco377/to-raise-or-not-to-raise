@@ -13,7 +13,7 @@ export default function TitleScreen({ goTo }: ScreenProps) {
         <svg className="title-screen__underline" viewBox="0 0 300 16" aria-hidden="true" preserveAspectRatio="none">
           <path d="M4 10 C 60 4, 120 13, 180 7 S 270 5, 296 9" />
         </svg>
-        <p className="title-screen__subtitle">An interactive personal narrative</p>
+        <p className="title-screen__subtitle">A Choose Your Own Adventure Game</p>
       </header>
 
       <div className="title-screen__art">
