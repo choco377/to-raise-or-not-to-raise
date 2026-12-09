@@ -69,6 +69,16 @@ export function Avatar({ which }: { which: AvatarKey }) {
 
 /* ---------- post illustrations (viewBox 0 0 100 100, square) ---------- */
 
+// Pizza: [x, y, radius] of each pepperoni, spaced so none overlap or touch the crust.
+const PEPPERONI: [number, number, number][] = [
+  [44, 52, 4],
+  [57.5, 51.5, 4],
+  [50.5, 60, 3.8],
+  [38, 47.5, 2.8],
+  [64, 47.5, 2.8],
+  [51.5, 69, 3],
+];
+
 const ART: Record<PostArtKey, ReactNode> = {
   sunset: (
     <>
@@ -90,10 +100,9 @@ const ART: Record<PostArtKey, ReactNode> = {
       <path d="M26 40 C 40 32, 62 32, 76 40 L 74 45 C 60 38, 42 38, 28 45 Z" fill="#d98b3a" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
       {/* toppings are clipped to the cheese, so nothing can sit on the crust or past the edge */}
       <g clipPath="url(#feedart-pizza-cheese)">
-        <circle cx="45" cy="52" r="4.5" fill="#c8553d" stroke={INK} strokeWidth="1" />
-        <circle cx="58" cy="53" r="4" fill="#c8553d" stroke={INK} strokeWidth="1" />
-        <circle cx="51" cy="65" r="3.5" fill="#c8553d" stroke={INK} strokeWidth="1" />
-        <path d="M51.5 48.5 l2.6 1.2 M 42.5 60 l2 2 M 56.5 61.5 l1.4 2.4 M 49 72 l2.2 0.8" stroke="#5f9e5a" strokeWidth="2" strokeLinecap="round" />
+        {PEPPERONI.map(([cx, cy, r], i) => (
+          <circle key={i} cx={cx} cy={cy} r={r} fill="#c8553d" stroke={INK} strokeWidth="1" />
+        ))}
       </g>
     </>
   ),
@@ -117,11 +126,9 @@ const ART: Record<PostArtKey, ReactNode> = {
       <rect width="100" height="100" fill="#5f9e5a" />
       <path d="M0 0 L 30 0 L 0 30 Z M 0 50 L 50 0 L 70 0 L 0 70 Z M 0 90 L 90 0 L 100 0 L 100 10 L 10 100 L 0 100 Z M 50 100 L 100 50 L 100 70 L 70 100 Z" fill="#6aab63" />
       <path d="M-5 80 C 30 68, 70 68, 105 80" fill="none" stroke="#f4f4ee" strokeWidth="2" opacity="0.8" />
-      {/* soft contact shadow on the grass */}
-      <ellipse cx="54" cy="73.5" rx="19" ry="4.2" fill="#1f3f1d" opacity="0.55" filter="url(#feedart-blur)" />
+      {/* simple flat shadow under the ball */}
+      <ellipse cx="53" cy="72" rx="17" ry="3.6" fill="#2f5a2c" opacity="0.5" />
       <SoccerBall />
-      {/* a few blades of grass in front of the ball */}
-      <path d="M33 74.5 l1 -4.5 M 36 75 l-0.6 -3.8 M 62 74.5 l0.8 -4 M 65 75 l-0.8 -3.4 M 47 76 l0.5 -3" stroke="#4d8a48" strokeWidth="1.3" strokeLinecap="round" />
     </>
   ),
   latte: (
@@ -179,21 +186,19 @@ export function FeedArtDefs() {
           <path d="M30 46 C 42 41, 60 41, 72 46 L 52 79 Z" />
         </clipPath>
 
+        {/* only a hint of shading, to keep the ball flat and illustrated */}
         <radialGradient id="feedart-ball-base" cx="0.38" cy="0.32" r="0.78">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.55" stopColor="#eeeee7" />
-          <stop offset="1" stopColor="#b4b9ae" />
+          <stop offset="0.7" stopColor="#f7f7f3" />
+          <stop offset="1" stopColor="#e4e6df" />
         </radialGradient>
         <radialGradient id="feedart-ball-shade" cx="0.36" cy="0.3" r="0.82">
-          <stop offset="0.5" stopColor="#0c140c" stopOpacity="0" />
-          <stop offset="1" stopColor="#0c140c" stopOpacity="0.42" />
+          <stop offset="0.6" stopColor="#0c140c" stopOpacity="0" />
+          <stop offset="1" stopColor="#0c140c" stopOpacity="0.12" />
         </radialGradient>
         <clipPath id="feedart-ball-clip" clipPathUnits="userSpaceOnUse">
           <circle cx={BALL.cx} cy={BALL.cy} r={BALL.r} />
         </clipPath>
-        <filter id="feedart-blur" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="1.4" />
-        </filter>
 
         <radialGradient id="feedart-coffee" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#b47f53" />
@@ -298,10 +303,8 @@ function SoccerBall() {
         {outerPentagons.map((pts, k) => (
           <path key={k} d={poly(pts)} fill="#1f2120" stroke="#1f2120" strokeWidth="0.8" strokeLinejoin="round" />
         ))}
-        {/* shading towards the lower right, then a soft highlight at the upper left */}
+        {/* a very light shade towards the lower right */}
         <circle cx={BALL.cx} cy={BALL.cy} r={BALL.r} fill="url(#feedart-ball-shade)" />
-        <ellipse cx="42.5" cy="41" rx="6.5" ry="4" transform="rotate(-32 42.5 41)" fill="#fff" opacity="0.75" filter="url(#feedart-blur)" />
-        <circle cx="41" cy="39.5" r="1.4" fill="#fff" opacity="0.9" />
       </g>
       <circle cx={BALL.cx} cy={BALL.cy} r={BALL.r} fill="none" stroke={INK} strokeWidth="1.5" />
     </g>
@@ -332,6 +335,8 @@ function LatteSurface() {
       <circle cx="50" cy="52" r="22" fill="url(#feedart-coffee)" filter="url(#feedart-crema)" />
       {/* faint milk ring where the foam meets the cup */}
       <circle cx="50" cy="52" r="21" fill="none" stroke="#d6b28a" strokeWidth="1.4" opacity="0.5" filter="url(#feedart-foam)" />
+      {/* the heart is drawn around y≈55.7; shift it up so it sits in the centre of the cup (y = 52) */}
+      <g transform="translate(0 -3.7)">
       {/* milk spreading into the coffee around the heart, so its edge feathers out */}
       <path d={HEART} fill="#d9b78f" opacity="0.7" transform="translate(50 56) scale(1.12) translate(-50 -56)" filter="url(#feedart-halo)" />
       {/* the poured heart: soft fuzzy edges, whiter in the middle, faint microfoam texture */}
@@ -347,14 +352,15 @@ function LatteSurface() {
       />
       {/* the pour line, drawn through the heart and trailing out of its tip */}
       <path d="M49.6 45 C 50.3 52, 49.8 60, 50.4 67 C 50.7 70.5, 51.2 72.5, 51.8 74" fill="none" stroke="#b07c52" strokeWidth="0.75" opacity="0.7" filter="url(#feedart-soft)" />
-      <g fill="none" stroke="#e9d3b4" strokeWidth="0.28" opacity="0.6">
-        {CREMA_BUBBLES.map(([x, y, r], i) => (
-          <circle key={i} cx={x} cy={y} r={r} />
-        ))}
-      </g>
       <g fill="none" stroke="#d8bf9e" strokeWidth="0.22" opacity="0.7">
         {FOAM_BUBBLES.map(([x, y, r], i) => (
           <circle key={i} cx={x} cy={y + 3} r={r} />
+        ))}
+      </g>
+      </g>
+      <g fill="none" stroke="#e9d3b4" strokeWidth="0.28" opacity="0.6">
+        {CREMA_BUBBLES.map(([x, y, r], i) => (
+          <circle key={i} cx={x} cy={y} r={r} />
         ))}
       </g>
     </g>
