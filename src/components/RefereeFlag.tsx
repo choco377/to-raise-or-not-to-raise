@@ -30,16 +30,17 @@ export default function RefereeFlag({ className }: RefereeFlagProps) {
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" />
         </filter>
+        {/* Orange/yellow checkerboard turned 45° so the squares read as diamonds. */}
         <pattern
           id="ref-flag-checks"
-          width="68"
-          height="68"
+          width="48"
+          height="48"
           patternUnits="userSpaceOnUse"
-          patternTransform="translate(90 38) rotate(-3)"
+          patternTransform="translate(90 38) rotate(45)"
         >
-          <rect width="68" height="68" fill="var(--yellow)" />
-          <rect width="34" height="34" fill="var(--sky)" />
-          <rect x="34" y="34" width="34" height="34" fill="var(--sky)" />
+          <rect width="48" height="48" fill="#ffd45c" />
+          <rect width="24" height="24" fill="#f5913e" />
+          <rect x="24" y="24" width="24" height="24" fill="#f5913e" />
         </pattern>
       </defs>
 
@@ -57,13 +58,10 @@ export default function RefereeFlag({ className }: RefereeFlagProps) {
         {/* grip */}
         <path
           d="M84 218 C 90 215, 97 215, 102 218 L 104 298 C 97 302, 89 302, 82 298 Z"
-          fill="var(--mint)"
+          fill="var(--ink)"
           stroke="var(--ink)"
           strokeWidth="3.5"
         />
-        <path d="M86 238 L 101 236 M 86 258 L 102 256 M 85 278 L 102 276" stroke="var(--ink)" strokeWidth="2" />
-        {/* cap */}
-        <circle cx="86" cy="28" r="7" fill="var(--paper)" stroke="var(--ink)" strokeWidth="3.5" />
 
         {/* cloth (this group gently waves) */}
         <g className="ref-flag__cloth">
