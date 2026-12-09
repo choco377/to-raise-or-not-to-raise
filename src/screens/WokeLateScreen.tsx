@@ -12,7 +12,7 @@ const T = MORNING_TIMING.wokeLate;
 
 /**
  * Branch 1, a dead end: the same bedroom in daylight, a sleepy blur that clears,
- * the phone's lock screen (9:30 AM, 2 missed calls from the referee crew),
+ * the phone's lock screen (9:30 AM, a text, missed calls, missed alarms),
  * then "Just one more video, you said." and "Try again".
  *
  * waking → phone → message → retry
@@ -67,11 +67,7 @@ export default function WokeLateScreen({ goTo, updateGame }: ScreenProps) {
       <div className="late__layout">
         <div className="late__phone-slot">
           <div className="late__phone" data-visible={showPhone || undefined} aria-hidden={!showPhone}>
-            <LockScreen
-              time={content.lockScreen.time}
-              caller={content.lockScreen.caller}
-              missedCalls={content.lockScreen.missedCalls}
-            />
+            <LockScreen time={content.lockScreen.time} notifications={content.lockScreen.notifications} />
           </div>
         </div>
 
