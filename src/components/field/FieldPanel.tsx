@@ -1,27 +1,29 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 interface FieldPanelProps {
-  title: string;
-  text: string;
+  title: ReactNode;
   closeLabel: string;
   onClose: () => void;
-  /** Extra button(s), e.g. "How to play". */
-  children?: ReactNode;
+  /** 'paper' (default) or 'clipboard': the match sheet, seen up close. */
+  variant?: 'paper' | 'clipboard';
+  /** The panel's text. Scrolls on its own if the screen is short, so the controls stay visible. */
+  children: ReactNode;
+  /** Buttons along the bottom, e.g. "What is offsides?" and "Skip". */
+  actions?: ReactNode;
 }
 
 /**
- * The explanation panel that opens over the field. Focus moves into it when it
- * opens; Escape or the × button closes it (and focus returns to the object).
+ * A closer look at one object on the grass. Focus moves into it when it opens;
+ * Escape, the × button, or clicking the grass around it closes it (and focus
+ * returns to the object).
  */
-export default function FieldPanel({ title, text, closeLabel, onClose, children }: FieldPanelProps) {
+export default function FieldPanel({ title, closeLabel, onClose, variant = 'paper', children, actions }: FieldPanelProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const textId = useId();
 
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
-  // Focus the panel once when it opens (so screen readers read it), and close on Escape.
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
@@ -32,17 +34,27 @@ export default function FieldPanel({ title, text, closeLabel, onClose, children 
   }, []);
 
   return (
-    <div className="field-panel" role="dialog" aria-labelledby={titleId} aria-describedby={textId} tabIndex={-1} ref={ref}>
-      <button type="button" className="field-panel__close" aria-label={closeLabel} onClick={onClose}>
-        <span aria-hidden="true">×</span>
-      </button>
-      <h2 className="field-panel__title" id={titleId}>
-        {title}
-      </h2>
-      <p className="field-panel__text" id={textId}>
-        {text}
-      </p>
-      {children && <div className="field-panel__actions">{children}</div>}
+    <div className="field-panel-layer">
+      <div className="field-panel-scrim" aria-hidden="true" onClick={onClose} />
+      <div
+        className={`field-panel field-panel--${variant}`}
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        ref={ref}
+      >
+        <button type="button" className="field-panel__close" aria-label={closeLabel} onClick={onClose}>
+          <span aria-hidden="true">×</span>
+        </button>
+        <div className="field-panel__sheet">
+          <h2 className="field-panel__title" id={titleId}>
+            {title}
+          </h2>
+          <div className="field-panel__body">{children}</div>
+        </div>
+        {actions && <div className="field-panel__actions">{actions}</div>}
+      </div>
     </div>
   );
 }

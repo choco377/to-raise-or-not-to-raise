@@ -30,10 +30,11 @@ npm run preview  # preview the production build
 | "The next morning…" card (routes by the bedtime choice) | `src/screens/NextMorningScreen.tsx` + `.css` |
 | Waking up late (dead end, Try again) | `src/screens/WokeLateScreen.tsx` + `.css` |
 | The soccer field (explore 3 objects) | `src/screens/FieldScreen.tsx` + `.css` |
-| Temporary "How to play" stop | `src/screens/HowToPlayScreen.tsx` + `.css` |
+| Temporary stops ("What is offsides?", "Skip") | `src/screens/HowToPlayScreen.tsx`, `KickoffScreen.tsx` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
-| Field drawing (field, goals, players, coaches) | `src/components/field/FieldBackdrop.tsx` |
-| Field objects (bench, clipboard, ball) and info panel | `src/components/field/fieldArt.tsx`, `FieldPanel.tsx` |
+| Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
+| After turning around (looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
+| Objects on the grass (clipboard, ball) and the panels | `src/components/field/fieldArt.tsx`, `FieldPanel.tsx` (the flag is `RefereeFlag` with `pose="lying"`) |
 | Phone frame / lock screen | `src/components/bedroom/PhoneFrame.tsx`, `LockScreen.tsx` |
 | Shared full-screen scene styles | `src/styles/scene.css` |
 | Bedroom drawing, night or day (each room piece is its own group) | `src/components/bedroom/BedroomBackdrop.tsx` + `.css` (colours) |
@@ -59,16 +60,20 @@ npm run preview  # preview the production build
      have consequences…" fades in, and the scene fades to black.
 3. **"The next morning…"** then leads to the branch:
    - **Kept scrolling → waking up late.** The same bedroom in daylight, a sleepy blur,
-     the lock screen (9:30 AM, 2 missed calls from the referee crew), then
+     the lock screen (9:30 AM: a text from an unknown number, 2 missed calls from the
+     referee crew, three missed alarms), then
      "Just one more video, you said." and **Try again**, which restarts the night
      (not the title) with the bedtime choice cleared. This branch never reaches the field.
-   - **Went to sleep → the soccer field.** A calm sideline view before the match,
-     then "Take a look around." The ball, the clipboard on the bench and the assistant
-     referee flag can be clicked, tapped or reached with Tab; each opens a short panel.
-     The flag's panel has **How to play**, a temporary screen ("Your flag. Your call.")
-     with **Back to field**.
+   - **Went to sleep → the soccer field.** A short establishing shot: looking across the
+     field at stick-figure players warming up, then the view turns around toward the
+     outside of the field and tilts down to the grass just past the touchline (reduced
+     motion: a gentle crossfade). Then "Take a look around." The clipboard (the match
+     sheet, up close), the ball and the assistant referee flag lie on the grass; each can
+     be clicked, tapped or reached with Tab. The flag's panel has **What is offsides?**
+     (temporary stop: "Your flag. Your call.") and **Skip** (temporary stop: "Ready for
+     kickoff."); both have **Back to field**.
 
-All pacing is in `src/story/scenes/nightBefore.timing.ts`. "Back to title" is always
+All pacing is in `src/story/scenes/nightBefore.timing.ts` and `morning.timing.ts`; all wording is in `src/story/scenes/`. "Back to title" is always
 available; leaving mid-scene cancels pending timers and stops the feed animation.
 With reduced motion turned on, the feed stays still and things fade instead of moving,
 with the same reading time.

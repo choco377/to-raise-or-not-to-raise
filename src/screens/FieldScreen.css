@@ -4,7 +4,98 @@
   background: #86c47a;
 }
 
-/* "Take a look around." — a quiet paper tag near the top */
+/* ---------- the camera ---------- */
+
+.field-cam {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* two views side by side; turning around = sliding one view's width along */
+.field-cam__strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  display: flex;
+  will-change: transform;
+}
+
+.field-cam__view {
+  position: relative;
+  flex: none;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* nothing to click in the view across the field */
+.field-cam__view--across {
+  pointer-events: none;
+}
+
+/* the outside view is two screens tall: straight out on top, the grass below;
+   tilting down = sliding up one screen */
+.field-cam__tilt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.field-cam__panel {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+}
+
+.outside-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.field[data-cam='turning'] .field-cam__strip,
+.field[data-cam='down'] .field-cam__strip {
+  transform: translateX(-50%);
+}
+
+.field[data-cam='turning'] .field-cam__tilt,
+.field[data-cam='down'] .field-cam__tilt {
+  transform: translateY(-50%);
+}
+
+.field[data-cam='turning'] .field-cam__strip {
+  transition: transform var(--turn-ms, 1700ms) cubic-bezier(0.6, 0, 0.3, 1);
+  animation: field-whip var(--turn-ms, 1700ms) ease-in-out;
+}
+
+.field[data-cam='turning'] .field-cam__tilt {
+  transition: transform var(--tilt-ms, 1500ms) cubic-bezier(0.45, 0, 0.2, 1) var(--tilt-delay-ms, 650ms);
+}
+
+/* a little motion blur while the head turns quickly */
+@keyframes field-whip {
+  0%,
+  100% {
+    filter: none;
+  }
+  50% {
+    filter: blur(5px);
+  }
+}
+
+/* ---------- "Take a look around." ---------- */
+
 .field__instruction {
   position: absolute;
   z-index: 20;
@@ -33,18 +124,37 @@
   opacity: 1;
 }
 
-/* ---------- clickable objects ---------- */
+/* narrow screens: keep it clear of the back button */
+@media (max-width: 640px) {
+  .field__instruction {
+    top: calc(max(0.5rem, env(safe-area-inset-top)) + 3rem);
+  }
+}
+
+/* ---------- objects lying on the grass ----------
+   Positions use the same units as the ground drawing: 1 unit = 1/1000 of the
+   screen height (0.1cqh), x measured from the middle of the screen.
+   --x/--y: centre of the object, --w: its width. */
+
+.field-ground {
+  container-type: size;
+}
 
 .field-object {
   position: absolute;
   z-index: 10;
+  left: calc(50cqw + var(--x) * 0.1cqh);
+  top: calc(var(--y) * 0.1cqh);
+  width: calc(var(--w) * 0.1cqh);
+  aspect-ratio: var(--ar);
+  translate: -50% -50%;
   display: block;
   padding: 0;
   border: none;
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  pointer-events: none; /* until the opening finishes */
+  pointer-events: none; /* until the camera settles */
 }
 
 .field[data-ready] .field-object {
@@ -63,27 +173,38 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  transition: filter 180ms ease, transform 180ms ease;
+  transition: filter 200ms ease;
 }
 
-/* subtle highlight on hover / keyboard focus / while its panel is open */
+/* flat things: a thin contact shadow, away from the sun behind you */
+.field-object--clipboard .field-object__art,
+.field-object--flag .field-object__art {
+  filter: drop-shadow(-0.45cqh -0.2cqh 0.18cqh rgb(28 58 24 / 0.5));
+}
+
+/* subtle highlight on hover / keyboard focus / while its panel is open: a soft light around it */
 .field-object:hover .field-object__art,
 .field-object:focus-visible .field-object__art,
 .field-object[data-open] .field-object__art {
-  filter: drop-shadow(0 0 3px #fffbe8) drop-shadow(0 0 10px rgb(255 236 150 / 0.95));
-  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(-0.45cqh -0.2cqh 0.18cqh rgb(28 58 24 / 0.5)) drop-shadow(0 0 0.5cqh #fffbe6) drop-shadow(0 0 1.2cqh rgb(255 240 170 / 0.9));
+}
+
+.field-object--ball:hover .field-object__art,
+.field-object--ball:focus-visible .field-object__art,
+.field-object--ball[data-open] .field-object__art {
+  filter: drop-shadow(0 0 0.5cqh #fffbe6) drop-shadow(0 0 1.2cqh rgb(255 240 170 / 0.9));
 }
 
 .field-object:focus-visible {
-  outline: 3px dashed var(--ink);
-  outline-offset: 10px;
-  border-radius: 12px;
+  outline: 3px dashed rgb(255 255 255 / 0.95);
+  outline-offset: 8px;
+  border-radius: 14px;
 }
 
 /* name tag, shown on hover or keyboard focus */
 .field-object__label {
   position: absolute;
-  bottom: calc(100% + 0.5rem);
+  bottom: calc(100% + 0.25rem);
   left: 50%;
   padding: 0.15em 0.7em;
   transform: translate(-50%, 4px);
@@ -107,102 +228,108 @@
   transform: translate(-50%, 0);
 }
 
-/* ---------- where things sit (wide screens) ---------- */
-
-/* the flag: big, in the near foreground on the left */
-.field-object--flag {
-  left: 3vw;
-  bottom: 1vh;
-  height: min(58vh, 46vw);
-  aspect-ratio: 210 / 306;
-}
-
-/* the ball: on the grass in front of us */
-.field-object--ball {
-  left: 37vw;
-  bottom: 9vh;
-  width: clamp(64px, 11vmin, 130px);
-  aspect-ratio: 46 / 50;
-}
-
-/* the bench (with the clipboard on it): near sideline, on the right.
-   Layered above the flag and ball so the small clipboard always wins a tap. */
-.field__bench {
-  position: absolute;
-  z-index: 11;
-  right: 3vw;
-  bottom: 5vh;
-  width: min(36vw, 62vh);
-  aspect-ratio: 400 / 170;
-}
-
-.field-bench__art {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
+/* wide screens (laptops, desktops, landscape phones) */
 .field-object--clipboard {
-  left: 12%;
-  bottom: 30%;
-  width: 21%;
-  aspect-ratio: 110 / 140;
+  --x: -400;
+  --y: 330;
+  --w: 290;
+  --ar: 320 / 250;
 }
 
-/* ---------- tall phone screens ---------- */
-@media (max-aspect-ratio: 4/5) {
-  .field-object--flag {
-    left: 1vw;
-    bottom: 1vh;
-    height: 40vh;
-  }
+.field-object--ball {
+  z-index: 11; /* the smallest object wins a tap where invisible margins meet */
+  --x: -90;
+  --y: 555;
+  --w: 215;
+  --ar: 63 / 46;
+}
 
-  /* the ball on the grass, between the flag and the bench */
-  .field-object--ball {
-    left: 62vw;
-    bottom: 28vh;
-    width: 19vw;
-  }
+.field-object--flag {
+  --x: 390;
+  --y: 430;
+  --w: 590;
+  --ar: 280 / 156;
+}
 
-  /* the bench in the near foreground, running off the right edge */
-  .field__bench {
-    right: -44vw;
-    bottom: 1vh;
-    width: 86vw;
-  }
-
+/* squarer screens */
+@media (max-aspect-ratio: 5/4) {
   .field-object--clipboard {
-    left: 7%;
-    bottom: 32%;
-    width: 24%;
+    --x: -220;
+    --y: 300;
+    --w: 250;
+  }
+
+  .field-object--ball {
+    --x: 175;
+    --y: 330;
+    --w: 200;
+  }
+
+  .field-object--flag {
+    --x: -10;
+    --y: 545;
+    --w: 460;
   }
 }
 
-/* narrow screens: keep "Take a look around." clear of the back button */
-@media (max-width: 640px) {
-  .field__instruction {
-    top: calc(max(0.5rem, env(safe-area-inset-top)) + 3rem);
+/* tall phone screens: a loose zig-zag down the screen */
+@media (max-aspect-ratio: 4/5) {
+  .field-object--clipboard {
+    --x: -80;
+    --y: 280;
+    --w: 220;
+  }
+
+  .field-object--ball {
+    --x: 115;
+    --y: 420;
+    --w: 140;
+  }
+
+  .field-object--flag {
+    --x: -40;
+    --y: 580;
+    --w: 330;
   }
 }
 
-/* ---------- the explanation panel ---------- */
+/* ---------- a closer look (panels) ---------- */
+
+.field-panel-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(max(0.5rem, env(safe-area-inset-top)) + 3.25rem) 1rem max(1rem, env(safe-area-inset-bottom));
+}
+
+/* the grass dims a little; clicking it closes the panel */
+.field-panel-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(18 32 18 / 0.3);
+  animation: field-scrim-in 220ms ease-out both;
+}
+
+@keyframes field-scrim-in {
+  from { opacity: 0; }
+}
 
 .field-panel {
-  position: absolute;
-  z-index: 30;
-  left: 50%;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  width: min(calc(100% - 2rem), 30rem);
-  max-height: calc(100% - 5rem);
-  overflow: auto;
-  transform: translateX(-50%);
-  padding: 1rem 1.25rem 1.15rem;
+  position: relative;
+  width: min(100%, 32rem);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.25rem 1.1rem;
   color: var(--ink);
   background: var(--paper);
   border: 3px solid var(--ink);
   border-radius: 18px 10px 16px 12px / 12px 16px 10px 18px;
   box-shadow: 4px 5px 0 var(--ink);
-  animation: field-panel-in 220ms ease-out both;
+  animation: field-panel-in 240ms ease-out both;
 }
 
 .field-panel:focus {
@@ -210,39 +337,52 @@
 }
 
 .field-panel:focus-visible {
-  outline: 3px dashed var(--ink);
+  outline: 3px dashed var(--paper);
   outline-offset: 5px;
 }
 
 @keyframes field-panel-in {
-  from { opacity: 0; transform: translate(-50%, 10px); }
-  to   { opacity: 1; transform: translate(-50%, 0); }
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+}
+
+/* the text scrolls on short screens; the close button and actions never do */
+.field-panel__sheet {
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .field-panel__title {
-  margin: 0 2.5rem 0.35rem 0;
+  margin: 0 2.75rem 0.4rem 0;
   font-size: clamp(1.3rem, 3vw, 1.6rem);
   line-height: 1.2;
 }
 
 .field-panel__text {
-  margin: 0;
-  font-size: 1.2rem;
+  margin: 0 0 0.65em;
+  font-size: 1.18rem;
   line-height: 1.4;
 }
 
+.field-panel__text:last-child {
+  margin-bottom: 0;
+}
+
 .field-panel__actions {
+  flex: none;
   margin-top: 1rem;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 0.75rem;
 }
 
 .field-panel__actions .hand-button {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
 }
 
 .field-panel__close {
   position: absolute;
+  z-index: 1;
   top: 0.4rem;
   right: 0.4rem;
   width: 44px;
@@ -268,13 +408,114 @@
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .field__instruction {
-    transition: opacity var(--instruction-fade-ms, 900ms) ease !important;
+/* the clipboard, held up close: wooden board, metal clip, match sheet */
+.field-panel--clipboard {
+  width: min(100%, 30rem);
+  padding: 3.3rem 0.95rem 0.95rem;
+  background: #b98352;
+  border-width: 3.5px;
+  border-radius: 22px 18px 24px 16px / 18px 24px 16px 22px;
+}
+
+.field-panel--clipboard::before {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  width: 7.5rem;
+  height: 2.5rem;
+  translate: -50% 0;
+  background: linear-gradient(#cfd2d8, #a9adb5);
+  border: 3px solid var(--ink);
+  border-radius: 12px 12px 6px 6px;
+  box-shadow: inset 0 -6px 0 rgb(29 29 27 / 0.12);
+}
+
+.field-panel--clipboard .field-panel__close {
+  top: 0.55rem;
+  right: 0.55rem;
+  background: var(--paper);
+  border-color: var(--ink);
+}
+
+.field-panel--clipboard .field-panel__close:hover {
+  background: var(--yellow);
+}
+
+.field-panel--clipboard .field-panel__sheet {
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 4px 6px 4px 5px;
+  rotate: -0.6deg;
+}
+
+.field-panel--clipboard .field-panel__title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.25rem, 3.4vw, 1.55rem);
+}
+
+.match-sheet__details {
+  margin: 0 0 0.8rem;
+  padding: 0 0 0.7rem;
+  list-style: none;
+  border-bottom: 2px dashed rgb(29 29 27 / 0.45);
+}
+
+.match-sheet__details li {
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+/* short landscape screens: panels use the full height */
+@media (max-height: 500px) {
+  .field-panel-layer {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .field-panel--clipboard {
+    padding-top: 2.9rem;
+  }
+
+  .field-panel__text,
+  .match-sheet__details li {
+    font-size: 1.08rem;
   }
 }
 
-/* on the grass, the flag's little ground scribble becomes a soft shadow */
-.field-object--flag {
-  --mint: rgb(47 90 44 / 0.55);
+/* ---------- reduced motion: no turning; the two views gently crossfade ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .field-cam__strip {
+    width: 100%;
+    transform: none !important;
+  }
+
+  .field-cam__view {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+
+  .field-cam__view--across {
+    z-index: 1;
+  }
+
+  .field-cam__tilt {
+    transform: translateY(-50%) !important;
+  }
+
+  .field[data-cam='turning'] .field-cam__view--across,
+  .field[data-cam='down'] .field-cam__view--across {
+    opacity: 0;
+    transition: opacity var(--crossfade-ms, 1400ms) ease-in-out !important;
+  }
+
+  .field[data-cam='down'] .field-cam__view--across {
+    visibility: hidden;
+  }
+
+  .field__instruction {
+    transition: opacity var(--instruction-fade-ms, 900ms) ease !important;
+  }
 }

@@ -14,10 +14,15 @@ export const MORNING_TIMING = {
     tryAgainAfter: 2000, // pause after the message starts, then "Try again" appears
   },
 
-  /** Arriving at the soccer field. */
+  /** Arriving at the soccer field: look across the pitch, then turn around and look down. */
   field: {
-    fadeIn: 1500, // black → field
-    establish: 2200, // look at the field before "Take a look around." appears
+    fadeIn: 1200, // black → looking across the field
+    hold: 2000, // watch the warm-up before the camera moves
+    turn: 1700, // turn around toward the outside of the field...
+    tiltDelay: 650, // ...start tilting down this far into the turn...
+    tilt: 1500, // ...and settle looking down at the grass
+    settle: 250, // a beat after the camera stops, then the objects wake up
+    crossfade: 1400, // reduced motion: the two views simply crossfade
     instructionFade: 900,
   },
 };

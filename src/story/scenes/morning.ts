@@ -32,29 +32,48 @@ export type FieldObjectId = 'ball' | 'clipboard' | 'flag';
 export const field = {
   heading: 'The soccer field, before the match',
   instruction: 'Take a look around.',
-  objects: {
-    ball: {
-      label: 'Soccer ball',
-      title: 'Soccer ball',
-      text: 'Two teams. Two goals. Score more than the other team to win.',
-    },
-    clipboard: {
-      label: 'Clipboard',
-      title: 'Clipboard',
-      text: 'Rivalry game. The winner advances to the playoffs.',
-    },
-    flag: {
-      label: 'Assistant referee flag',
-      title: 'Your flag',
-      text: 'You’re the assistant referee. You’ll watch the touchline and help the center referee make calls, including offside.',
-    },
-  } satisfies Record<FieldObjectId, { label: string; title: string; text: string }>,
-  howToPlayButton: 'How to play',
+  /** Hover / focus name tags on the objects lying on the grass. */
+  labels: {
+    ball: 'Soccer ball',
+    clipboard: 'Clipboard',
+    flag: 'Assistant referee flag',
+  } satisfies Record<FieldObjectId, string>,
+
+  /** The clipboard, seen up close: the match sheet. */
+  clipboard: {
+    match: 'Northbridge FC vs. Riverside United',
+    details: ['Kickoff: 8:00 AM', 'Final regular-season match'],
+    text: 'Two of the biggest clubs at this level, Northbridge and Riverside have spent the season competing near the top of the standings. Their rivalry comes from years of close games and fighting for the same trophies. Today, the winner earns a higher seed in the playoffs.',
+  },
+
+  ball: {
+    title: 'Soccer ball',
+    paragraphs: [
+      'Soccer is played between two teams of 11 players, including a goalkeeper on each side. Each team tries to score by getting the ball into the other team’s goal. Whoever scores more goals wins.',
+      'The match lasts 90 minutes, split into two 45-minute halves. The referee can add time at the end of each half to make up for stoppages.',
+    ],
+  },
+
+  flag: {
+    title: 'Your flag',
+    paragraphs: [
+      'You’re the assistant referee. You’ll watch the touchline and help the center referee make calls. In this game, your most important responsibility is calling offsides.',
+    ],
+    whatIsOffside: 'What is offsides?',
+    skip: 'Skip',
+  },
+
   closeLabel: 'Close',
 };
 
-/** Temporary stop before the tutorial is built. */
+/** Temporary stop before the tutorial is built ("What is offsides?"). */
 export const howToPlay = {
   text: 'Your flag. Your call.',
+  backToField: 'Back to field',
+};
+
+/** Temporary stop before the match is built ("Skip"). */
+export const kickoff = {
+  text: 'Ready for kickoff.',
   backToField: 'Back to field',
 };

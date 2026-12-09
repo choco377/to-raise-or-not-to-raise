@@ -2,8 +2,8 @@ import './RefereeFlag.css';
 
 interface RefereeFlagProps {
   className?: string;
-  /** Standing straight up (used on the soccer field). Default: tilted 45° as on the title screen. */
-  upright?: boolean;
+  /** 'tilted': 45° as on the title screen (default). 'lying': flat on the grass, seen from above at about 45°. */
+  pose?: 'tilted' | 'lying';
   /** Hide from screen readers when a surrounding control already names it. */
   decorative?: boolean;
 }
@@ -20,11 +20,14 @@ interface RefereeFlagProps {
  * Importing the file (rather than writing a "/my-flag.png" path) keeps it
  * working when the site is hosted in a GitHub Pages subdirectory.
  */
-export default function RefereeFlag({ className, upright = false, decorative = false }: RefereeFlagProps) {
+const LYING_TRANSFORM = 'translate(150 170) scale(1 0.68) rotate(-74) translate(-150 -170)';
+
+export default function RefereeFlag({ className, pose = 'tilted', decorative = false }: RefereeFlagProps) {
+  const lying = pose === 'lying';
   return (
     <svg
-      className={['ref-flag', className].filter(Boolean).join(' ')}
-      viewBox={upright ? '48 14 210 306' : '-12 14 314 238'}
+      className={['ref-flag', lying && 'ref-flag--lying', className].filter(Boolean).join(' ')}
+      viewBox={lying ? '-10 90 280 156' : '-12 14 314 238'}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : 'A hand-drawn assistant referee flag'}
       aria-hidden={decorative || undefined}
@@ -50,17 +53,19 @@ export default function RefereeFlag({ className, upright = false, decorative = f
       </defs>
 
       <g filter="url(#ref-flag-wobble)" strokeLinecap="round" strokeLinejoin="round">
-        {/* mint grass scribble under the end of the handle (stays level) */}
+        {/* mint grass scribble under the end of the handle (stays level; not when lying on real grass) */}
+        {!lying && (
         <path
           d="M52 312 C 78 302, 120 302, 150 309 C 122 316, 86 317, 62 312"
-          transform={upright ? undefined : 'translate(-57 -73)'}
+          transform="translate(-57 -73)"
           fill="none"
           stroke="var(--mint)"
           strokeWidth="9"
         />
+        )}
 
-        {/* the whole flag, tilted 45° clockwise so the pole points up and to the right (unless upright) */}
-        <g transform={upright ? undefined : 'rotate(45 150 165)'}>
+        {/* the whole flag: tilted 45° clockwise so the pole points up and to the right, or lying flat */}
+        <g transform={lying ? LYING_TRANSFORM : 'rotate(45 150 165)'}>
         {/* pole */}
         <path d="M86 30 C 87 120, 89 210, 93 302" fill="none" stroke="var(--ink)" strokeWidth="8" />
         {/* grip */}
@@ -89,11 +94,13 @@ export default function RefereeFlag({ className, upright = false, decorative = f
           />
         </g>
 
-        {/* motion lines */}
+        {/* motion lines (not when it's lying still) */}
+        {!lying && (
         <g className="ref-flag__motion" fill="none" stroke="var(--ink)" strokeWidth="2.5">
           <path d="M238 66 C 246 72, 246 82, 240 90" />
           <path d="M240 104 C 247 110, 247 118, 242 124" />
         </g>
+        )}
         </g>
       </g>
     </svg>

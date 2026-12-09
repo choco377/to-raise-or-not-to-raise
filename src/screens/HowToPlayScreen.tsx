@@ -3,7 +3,7 @@ import { howToPlay as content } from '../story/scenes/morning';
 import type { ScreenProps } from './types';
 import './HowToPlayScreen.css';
 
-/** TEMPORARY: stands in for the tutorial, which comes next. */
+/** TEMPORARY: "What is offsides?" on the flag lands here, standing in for the tutorial, which comes next. */
 export default function HowToPlayScreen({ goTo }: ScreenProps) {
   return (
     <main className="screen how-to-play">

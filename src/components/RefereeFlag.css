@@ -22,3 +22,8 @@
   0%, 100% { opacity: 0.85; transform: translateX(0); }
   50%      { opacity: 0.35; transform: translateX(-4px); }
 }
+
+/* lying on the grass: the cloth stays still */
+.ref-flag--lying .ref-flag__cloth {
+  animation: none;
+}

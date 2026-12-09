@@ -6,6 +6,7 @@ import NextMorningScreen from './NextMorningScreen';
 import WokeLateScreen from './WokeLateScreen';
 import FieldScreen from './FieldScreen';
 import HowToPlayScreen from './HowToPlayScreen';
+import KickoffScreen from './KickoffScreen';
 
 /** Maps each screen id to the component that draws it. */
 export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
@@ -15,6 +16,7 @@ export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   'woke-late': WokeLateScreen,
   field: FieldScreen,
   'how-to-play': HowToPlayScreen,
+  kickoff: KickoffScreen,
 };
 
 /** Where the app opens. */

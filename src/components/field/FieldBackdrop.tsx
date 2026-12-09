@@ -1,7 +1,7 @@
 import './FieldBackdrop.css';
 
 /**
- * The soccer field on match morning, seen from the near sideline (first person).
+ * The soccer field on match morning, seen from just inside the near touchline (first person).
  * Fills the whole window (1600×900 drawing, cropped at the sides on narrow screens).
  *
  * Perspective: lines that run away from us meet at VANISH (high above the field),
@@ -9,7 +9,7 @@ import './FieldBackdrop.css';
  */
 const VANISH = { x: 800, y: 200 };
 const FAR_Y = 380; // far touchline
-const NEAR_Y = 850; // near touchline (we stand just behind it)
+const NEAR_Y = 850; // where the grass right in front of us begins (the near touchline is under our feet)
 const FAR_LEFT = 330; // far corners
 const FAR_RIGHT = 1270;
 
@@ -83,7 +83,7 @@ function Goal({ side }: { side: 'left' | 'right' }) {
   );
 }
 
-/* ---------- people ---------- */
+/* ---------- people: simple stick figures with blank round heads ---------- */
 
 type Pose = 'stand' | 'jog' | 'stretch' | 'kick' | 'arms-crossed';
 interface Person {
@@ -91,54 +91,46 @@ interface Person {
   y: number; // feet
   pose: Pose;
   shirt: string;
-  shorts: string;
-  socks: string;
-  skin: string;
-  hair: string;
-  coach?: boolean;
+  coach?: boolean; // a longer jacket, slightly bigger
   bob?: boolean; // jogging in place (animated)
   facing?: 1 | -1;
 }
 
-const SKIN = ['#f1c7a0', '#c98e64', '#8d5a3b', '#e8b98f', '#6b4430', '#d9a27a'];
-const HAIR = ['#2b1d18', '#4a3226', '#1d1b1a', '#7a4b2a', '#2b1d18', '#c8a165'];
-const RED = { shirt: '#d9534f', shorts: '#f4f1ea', socks: '#d9534f' };
-const BLUE = { shirt: '#4a7fd4', shorts: '#23314f', socks: '#4a7fd4' };
-const REF = { shirt: '#22252b', shorts: '#22252b', socks: '#22252b' };
+const RED = '#d9534f';
+const BLUE = '#4a7fd4';
+const REF = '#33363d';
 
-const p = (x: number, y: number, pose: Pose, kit: typeof RED, i: number, extra: Partial<Person> = {}): Person => ({
-  x, y, pose, ...kit, skin: SKIN[i % SKIN.length], hair: HAIR[(i * 5) % HAIR.length], ...extra,
-});
+const p = (x: number, y: number, pose: Pose, shirt: string, extra: Partial<Person> = {}): Person => ({ x, y, pose, shirt, ...extra });
 
 const PEOPLE: Person[] = [
-  // coaches and benches on the far side
-  p(648, 384, 'arms-crossed', { shirt: '#3d5a44', shorts: '#2a2d33', socks: '#2a2d33' }, 2, { coach: true }),
-  p(962, 384, 'stand', { shirt: '#6a4a3a', shorts: '#2a2d33', socks: '#2a2d33' }, 4, { coach: true, facing: -1 }),
+  // coaches by the benches on the far side
+  p(648, 384, 'arms-crossed', '#3d5a44', { coach: true }),
+  p(962, 384, 'stand', '#8a6a4a', { coach: true, facing: -1 }),
   // red team warming up in the left half
-  p(560, 430, 'jog', RED, 0, { bob: true }),
-  p(468, 470, 'stretch', RED, 1),
-  p(640, 470, 'kick', RED, 2),
-  p(728, 486, 'stand', RED, 3, { facing: -1 }),
-  p(520, 545, 'jog', RED, 4, { bob: true }),
-  p(660, 600, 'stretch', RED, 5),
+  p(560, 430, 'jog', RED, { bob: true }),
+  p(468, 470, 'stretch', RED),
+  p(640, 470, 'kick', RED),
+  p(728, 486, 'stand', RED, { facing: -1 }),
+  p(520, 545, 'jog', RED, { bob: true }),
+  p(660, 600, 'stretch', RED),
   // blue team in the right half
-  p(1040, 432, 'jog', BLUE, 3, { bob: true, facing: -1 }),
-  p(1138, 468, 'stretch', BLUE, 0),
-  p(960, 474, 'kick', BLUE, 5, { facing: -1 }),
-  p(876, 490, 'stand', BLUE, 1),
-  p(1080, 548, 'jog', BLUE, 2, { bob: true, facing: -1 }),
-  p(946, 604, 'stretch', BLUE, 4),
+  p(1040, 432, 'jog', BLUE, { bob: true, facing: -1 }),
+  p(1138, 468, 'stretch', BLUE),
+  p(960, 474, 'kick', BLUE, { facing: -1 }),
+  p(876, 490, 'stand', BLUE),
+  p(1080, 548, 'jog', BLUE, { bob: true, facing: -1 }),
+  p(946, 604, 'stretch', BLUE),
   // the center referee, near the middle
-  p(800, 448, 'stretch', REF, 1),
+  p(800, 448, 'stretch', REF),
 ];
 
-/** Limb paths per pose, in a 100-unit-tall figure with feet at (0,0). */
+/** Limb lines per pose, in a 100-unit-tall figure with feet at (0,0). Shoulders at y -76, hips at y -48. */
 const POSES: Record<Pose, { legs: string; arms: string }> = {
-  stand: { legs: 'M-5 -48 L -6 0 M 5 -48 L 6 0', arms: 'M-12 -77 L -15 -52 M 12 -77 L 15 -52' },
-  jog: { legs: 'M-4 -48 L -8 -24 L -17 -6 M 4 -48 L 12 -26 L 6 -2', arms: 'M-12 -77 L -19 -62 L -12 -55 M 12 -77 L 19 -66 L 23 -75' },
-  stretch: { legs: 'M-6 -48 L -16 0 M 6 -48 L 16 0', arms: 'M-11 -78 L -9 -108 M 11 -78 L 9 -108' },
-  kick: { legs: 'M-3 -48 L -4 0 M 3 -48 L 16 -22 L 27 -18', arms: 'M-12 -77 L -25 -63 M 12 -77 L 23 -70' },
-  'arms-crossed': { legs: 'M-5 -48 L -6 0 M 5 -48 L 6 0', arms: 'M-12 -76 L -4 -62 L 12 -66 M 12 -76 L 4 -62 L -12 -66' },
+  stand: { legs: 'M-2 -48 L -7 0 M 2 -48 L 7 0', arms: 'M-3 -76 L -13 -60 L -15 -47 M 3 -76 L 13 -60 L 15 -47' },
+  jog: { legs: 'M-1 -48 L -8 -25 L -18 -10 M 1 -48 L 11 -26 L 6 0', arms: 'M-3 -76 L -14 -64 L -8 -54 M 3 -76 L 15 -68 L 22 -78' },
+  stretch: { legs: 'M-2 -48 L -16 0 M 2 -48 L 16 0', arms: 'M-3 -77 L -19 -90 L -32 -104 M 3 -77 L 19 -90 L 32 -104' },
+  kick: { legs: 'M-1 -48 L -4 0 M 1 -48 L 15 -25 L 29 -21', arms: 'M-3 -76 L -18 -68 L -27 -60 M 3 -76 L 16 -71 L 25 -72' },
+  'arms-crossed': { legs: 'M-2 -48 L -7 0 M 2 -48 L 7 0', arms: 'M-3 -76 L -11 -64 L 7 -63 M 3 -76 L 11 -66 L -7 -65' },
 };
 
 function Figure({ person }: { person: Person }) {
@@ -150,28 +142,25 @@ function Figure({ person }: { person: Person }) {
       {/* long morning shadow, falling away from the low sun on the left */}
       <ellipse cx={16 * s * 3} cy={1} rx={30 * s * 1.6} ry={5 * s} fill="#2f5a2c" opacity="0.32" />
       <g className={person.bob ? 'field-person--bob' : undefined}>
-        <g transform={`scale(${(s * flip).toFixed(3)} ${s.toFixed(3)})`} strokeLinecap="round" strokeLinejoin="round">
-          {/* legs: long socks, with bare knees and thighs above (dashes restart on each leg);
-              coaches wear long trousers */}
-          <path d={pose.legs} fill="none" stroke={INK} strokeWidth="11" />
-          <path d={pose.legs} fill="none" stroke={person.coach ? person.shorts : person.socks} strokeWidth="7" />
-          {!person.coach && (
-            <path d={pose.legs} fill="none" stroke={person.skin} strokeWidth="7" strokeLinecap="butt" strokeDasharray="24 300" />
-          )}
-          {/* arms */}
-          <path d={pose.arms} fill="none" stroke={INK} strokeWidth="10" />
-          <path d={pose.arms} fill="none" stroke={person.coach ? person.shirt : person.skin} strokeWidth="6" />
-          {/* shorts and shirt */}
-          {!person.coach && <path d="M-12 -55 L 12 -55 L 13 -42 L 1 -42 L 0 -46 L -1 -42 L -13 -42 Z" fill={person.shorts} stroke={INK} strokeWidth="2.5" />}
+        <g
+          transform={`scale(${(s * flip).toFixed(3)} ${s.toFixed(3)})`}
+          fill="none"
+          stroke={INK}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {/* thin black limbs and spine */}
+          <path d={pose.legs} strokeWidth="4.6" />
+          <path d="M0 -82 L 0 -47" strokeWidth="4.6" />
+          {/* a minimal shirt in the team colour */}
           <path
-            d={person.coach ? 'M-13 -82 C -6 -86, 6 -86, 13 -82 L 14 -44 L -14 -44 Z' : 'M-13 -82 C -6 -86, 6 -86, 13 -82 L 13 -54 L -13 -54 Z'}
+            d={person.coach ? 'M-9 -80 C -4 -83, 4 -83, 9 -80 L 11 -47 L -11 -47 Z' : 'M-9 -80 C -4 -83, 4 -83, 9 -80 L 10 -56 L -10 -56 Z'}
             fill={person.shirt}
-            stroke={INK}
-            strokeWidth="2.5"
+            strokeWidth="2.6"
           />
-          {/* head */}
-          <circle cx="0" cy="-93" r="9.5" fill={person.skin} stroke={INK} strokeWidth="2.5" />
-          <path d="M-9.5 -94 C -10 -104, 10 -104, 9.5 -94 C 6 -99, -6 -99, -9.5 -94 Z" fill={person.hair} />
+          <path d={pose.arms} strokeWidth="4.6" />
+          {/* round head, blank face */}
+          <circle cx="0" cy="-93" r="10.5" fill="#fdfcf8" strokeWidth="3" />
         </g>
       </g>
     </g>
@@ -187,7 +176,7 @@ export default function FieldBackdrop() {
       viewBox="0 0 1600 900"
       preserveAspectRatio="xMidYMid slice"
       role="img"
-      aria-label="A soccer field in the morning, seen from the sideline. Players in red and blue are warming up, with goals at each end and coaches on the far side."
+      aria-label="A soccer field in the morning. Stick-figure players in red and blue shirts are warming up, with goals at each end and coaches on the far side."
     >
       <defs>
         <linearGradient id="field-sky" x1="0" y1="0" x2="0" y2="1">
@@ -257,7 +246,6 @@ export default function FieldBackdrop() {
           <path d={path(mirrorPts(PENALTY_LEFT))} />
           <path d={path(GOAL_AREA_LEFT)} />
           <path d={path(mirrorPts(GOAL_AREA_LEFT))} />
-          <path d={`M-20 ${NEAR_Y} L 1620 ${NEAR_Y}`} strokeWidth="6" />
         </g>
         <g fill={LINE}>
           <ellipse cx="800" cy="522" rx="5" ry="2.5" />
