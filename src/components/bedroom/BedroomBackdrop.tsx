@@ -1,27 +1,26 @@
 /**
  * The dark bedroom behind the phone, seen from bed (first person).
+ * Fills the whole browser window.
  *
- * Each <g data-part="…"> group is one piece of the room, so any piece can be
- * replaced with your own drawing later: export it as SVG and paste it in,
- * or swap the group for <image href={importedUrl} ... /> using an image
- * imported from src/assets/.
- *
+ * Each <g data-part="…"> group is one piece of the room.
  * Colors come from the --night-* variables in NightBeforeScreen.css.
- * The drawing is 800×600 and is cropped at the sides on narrow screens,
- * so keep important things near the middle.
+ *
+ * The drawing spans x = -200…1000 (1200×600). The original room sits in the
+ * middle (0…800); the bookshelf and door at the sides only show on wide
+ * screens. Narrow screens crop the sides, so keep important things central.
  */
 export default function BedroomBackdrop() {
   return (
     <svg
       className="bedroom__backdrop"
-      viewBox="0 0 800 600"
+      viewBox="-200 0 1200 600"
       preserveAspectRatio="xMidYMid slice"
       role="img"
       aria-label="A dark bedroom at night, seen from bed"
     >
       <defs>
         {/* same hand-drawn wobble as the title flag */}
-        <filter id="bedroom-wobble" x="-2%" y="-2%" width="104%" height="104%">
+        <filter id="bedroom-wobble" x="-3%" y="-3%" width="106%" height="106%">
           <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
         </filter>
@@ -41,8 +40,39 @@ export default function BedroomBackdrop() {
 
       <g filter="url(#bedroom-wobble)" stroke="var(--night-line)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         <g data-part="wall-and-floor">
-          <rect x="-20" y="-20" width="840" height="640" fill="var(--night-wall)" stroke="none" />
-          <path d="M-20 384 L 820 374 L 820 620 L -20 620 Z" fill="var(--night-floor)" />
+          <rect x="-220" y="-20" width="1240" height="640" fill="var(--night-wall)" stroke="none" />
+          <path d="M-220 386 L 1020 372 L 1020 620 L -220 620 Z" fill="var(--night-floor)" />
+        </g>
+
+        <g data-part="bookshelf">
+          <path d="M-176 150 L -46 146 L -42 394 L -180 398 Z" fill="var(--night-furniture)" />
+          <path d="M-176 214 L -44 211 M -177 278 L -43 275 M -178 340 L -42 337" fill="none" />
+          <g strokeWidth="2">
+            <path d="M-166 212 L -166 174 L -154 174 L -154 212 Z" fill="var(--night-book-a)" />
+            <path d="M-152 212 L -152 168 L -138 168 L -138 212 Z" fill="var(--night-book-b)" />
+            <path d="M-136 212 L -130 180 L -120 182 L -126 212 Z" fill="var(--night-book-c)" />
+            <path d="M-100 211 L -100 186 L -64 186 L -64 211 Z" fill="var(--night-book-b)" />
+            <path d="M-170 276 L -170 240 L -156 240 L -156 276 Z" fill="var(--night-book-c)" />
+            <path d="M-154 276 L -154 236 L -140 236 L -140 276 Z" fill="var(--night-book-a)" />
+            <circle cx="-90" cy="258" r="17" fill="var(--night-poster)" />
+            <path d="M-90 250 L -83 255 L -86 264 L -94 264 L -97 255 Z" fill="none" />
+            <path d="M-172 338 L -172 306 L -110 306 L -110 338 Z" fill="var(--night-book-a)" />
+            <path d="M-166 306 L -166 296 L -118 296 L -118 306 Z" fill="var(--night-book-c)" />
+          </g>
+        </g>
+
+        <g data-part="door-and-jersey">
+          <path d="M836 70 L 968 66 L 972 380 L 832 384 Z" fill="var(--night-furniture)" />
+          <path d="M852 92 L 952 89 L 954 214 L 850 217 Z M 850 240 L 954 237 L 956 360 L 848 363 Z" fill="none" strokeWidth="2" opacity="0.6" />
+          <circle cx="852" cy="230" r="5" fill="var(--night-line)" />
+          {/* referee jersey on a hook, muted by the dark */}
+          <path d="M902 96 C 902 88, 912 88, 912 96" fill="none" strokeWidth="2.5" />
+          <path
+            d="M884 104 L 930 102 L 956 122 L 946 140 L 934 132 L 936 196 L 880 198 L 882 134 L 870 142 L 860 124 Z"
+            fill="var(--night-jersey)"
+          />
+          <path d="M898 104 C 902 114, 914 114, 918 103" fill="none" strokeWidth="2.5" />
+          <path d="M884 150 L 934 148" fill="none" strokeWidth="2" opacity="0.5" />
         </g>
 
         <g data-part="window">
@@ -96,12 +126,12 @@ export default function BedroomBackdrop() {
 
         <g data-part="blanket">
           <path
-            d="M-20 620 L -20 470 C 80 440, 170 428, 262 432 C 336 436, 384 360, 466 362 C 552 364, 604 418, 690 420 C 740 422, 790 432, 820 442 L 820 620 Z"
+            d="M-220 620 L -220 500 C -120 478, -20 456, 80 444 C 170 432, 210 428, 262 432 C 336 436, 384 360, 466 362 C 552 364, 604 418, 690 420 C 790 424, 900 446, 1020 472 L 1020 620 Z"
             fill="var(--night-blanket)"
           />
           {/* one muted mint stripe and a few folds */}
           <path
-            d="M-20 520 C 90 492, 200 484, 300 486 C 380 488, 420 440, 478 438 C 560 436, 640 478, 820 490"
+            d="M-220 548 C -80 520, 120 490, 300 486 C 380 488, 420 440, 478 438 C 560 436, 700 480, 1020 506"
             fill="none"
             stroke="var(--night-blanket-stripe)"
             strokeWidth="14"
@@ -118,7 +148,7 @@ export default function BedroomBackdrop() {
         </g>
       </g>
 
-      <rect width="800" height="600" fill="url(#bedroom-vignette)" />
+      <rect x="-200" width="1200" height="600" fill="url(#bedroom-vignette)" />
     </svg>
   );
 }

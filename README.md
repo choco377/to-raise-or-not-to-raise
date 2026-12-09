@@ -20,31 +20,38 @@ npm run preview  # preview the production build
 | --- | --- |
 | Which screen is showing + the player's choices | `src/App.tsx` |
 | What the game remembers (choices) | `src/story/gameState.ts` |
-| Scene wording (edit text here) | `src/story/scenes/` |
+| Scene wording (edit text here) | `src/story/scenes/nightBefore.ts` |
+| Scene 1 timings (all pauses, fades, feed speed) | `src/story/scenes/nightBefore.timing.ts` |
+| Phone feed content (made-up accounts, captions) | `src/story/scenes/nightBefore.feed.ts` |
 | List of screen ids / screen props | `src/screens/types.ts` |
 | Screen id → component map | `src/screens/index.ts` |
 | Title screen | `src/screens/TitleScreen.tsx` + `.css` |
-| Scene 1, the night before (sequence, timing, choices) | `src/screens/NightBeforeScreen.tsx` + `.css` |
+| Scene 1, the night before (full-screen layout, sequence, choices) | `src/screens/NightBeforeScreen.tsx` + `.css` |
 | Temporary "The next morning…" stop | `src/screens/NextMorningScreen.tsx` + `.css` |
 | Bedroom drawing (each room piece is its own group) | `src/components/bedroom/BedroomBackdrop.tsx` |
-| Phone (real text, notification, scrolling feed) | `src/components/bedroom/Phone.tsx` + `.css` |
-| Title flag illustration (replaceable) | `src/components/RefereeFlag.tsx` |
+| Phone (status bar, app bars, reminder) | `src/components/bedroom/Phone.tsx` + `.css` |
+| Scrolling feed (flick-and-glide animation) | `src/components/bedroom/Feed.tsx` |
+| Feed illustrations, profile pictures, icons | `src/components/bedroom/feedArt.tsx` |
+| Title flag illustration | `src/components/RefereeFlag.tsx` |
 | Shared styles: colors, fonts, paper, buttons, focus, fades, reduced motion | `src/styles/global.css` |
 | Fonts and paper texture | `src/assets/` |
 
 ## How the story works so far
 
 1. **Begin** starts a new game: choices are cleared and scene 1 opens.
-2. **Scene 1 (the night before):** the phone shows 10:30 PM, then the soccer reminder,
-   then two choices. The choice is saved as `game.nightBefore`:
+2. **Scene 1 (the night before)** fills the whole window. It opens with a short cutscene:
+   fade in from black, the phone's feed scrolls on its own, the soccer reminder slides
+   down over it, the feed glides to a stop, and after a moment to read, the two choices
+   fade in at the bottom. The choice is saved as `game.nightBefore`:
    - `'sleep'` – will lead to arriving at the soccer field
    - `'scroll'` – will lead to waking up late
 3. Both currently end at a temporary **"The next morning…"** screen, which can read
    `game.nightBefore` when the morning scenes are built.
 
-Pacing (pauses, dim and fade lengths) is the `TIMING` list at the top of
-`NightBeforeScreen.tsx`. "Back to title" is always available; leaving mid-scene
-cancels any pending timers.
+All pacing is in `src/story/scenes/nightBefore.timing.ts`. "Back to title" is always
+available; leaving mid-scene cancels pending timers and stops the feed animation.
+With reduced motion turned on, the feed stays still and things fade instead of moving,
+with the same reading time.
 
 ### Adding a screen later
 
@@ -57,12 +64,11 @@ cancels any pending timers.
 Give each screen's main heading `data-screen-heading tabIndex={-1}` so keyboard and
 screen-reader focus moves to it after navigation.
 
-### Replacing drawings with your own art
+### Artwork
 
-Put your image in `src/assets/` and follow the comment at the top of
-`src/components/RefereeFlag.tsx` (title flag) or
-`src/components/bedroom/BedroomBackdrop.tsx` (bedroom pieces). Import images from `src/assets/` instead of
-writing `/image.png` paths, so they keep working on GitHub Pages.
+All artwork is drawn in code (inline SVG and CSS): the title flag, the bedroom, the
+phone and the feed's posts. There are no image files to load, and everything stays
+sharp at any screen size. Fonts and the paper texture are in `src/assets/`.
 
 ## Deployment
 

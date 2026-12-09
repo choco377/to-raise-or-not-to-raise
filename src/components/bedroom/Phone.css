@@ -1,96 +1,334 @@
-/* The phone is sized by the bedroom stage (see NightBeforeScreen.css).
-   Inside it, sizes use cqw (% of the phone's own width) so the text and
+/* The phone's width is set by its slot in NightBeforeScreen.css.
+   Inside, sizes use cqw (% of the phone's own width) so the text and
    layout scale together on any screen. */
 
 .phone {
-  position: absolute;
-  left: 50%;
-  top: var(--phone-top, 13%);
-  width: var(--phone-width, 33%);
-  aspect-ratio: 9 / 18;
-  transform: translateX(-50%) rotate(-3.5deg);
+  --app-bg: #0c0c0f;
+  --app-text: #f5f5f7;
+  --app-muted: #a3a3ad;
+  --app-line: #26262c;
+  --app-ring: linear-gradient(45deg, #c76fa8, #9b6fd6 55%, #7b7fe0);
+
+  width: 100%;
+  aspect-ratio: 9 / 18.5;
   container-type: inline-size; /* cqw inside = % of this phone's width */
+  transform: rotate(-2deg);
 }
 
-/* The visible phone. (Kept separate from .phone because an element can't size
-   its own padding in cqw; only its children can.) */
+/* The visible phone. (Separate from .phone because an element can't size its
+   own padding in cqw; only its children can.) */
 .phone__body {
   height: 100%;
-  padding: 4.5cqw;
+  padding: 3.6cqw;
   background: #191c27;
   border: 3px solid #07080c;
-  border-radius: 15cqw 13cqw 14cqw 15cqw / 14cqw 15cqw 13cqw 14cqw;
+  border-radius: 15cqw 13cqw 14cqw 15cqw / 7cqw 7.5cqw 6.5cqw 7cqw;
   box-shadow:
     inset 0 0 0 2px rgb(255 255 255 / 0.07),
-    0 1.5rem 3rem rgb(0 0 0 / 0.5);
+    0 1.5rem 3rem rgb(0 0 0 / 0.55);
 }
 
 .phone__screen {
   position: relative;
   height: 100%;
-  overflow: hidden;
+  overflow: hidden; /* clips the feed to the screen */
+  display: flex;
+  flex-direction: column;
   border: 2px solid #07080c;
-  border-radius: 10cqw 9cqw 10cqw 9cqw / 9cqw 10cqw 9cqw 10cqw;
-  color: var(--ink);
-  background:
-    radial-gradient(circle at 80% 85%, rgb(191 233 211 / 0.55), transparent 45%),
-    radial-gradient(circle at 15% 30%, rgb(255 224 138 / 0.35), transparent 40%),
-    linear-gradient(170deg, #e4ecf8, #c3d2ec 60%, #b2c2e2);
+  border-radius: 11cqw 10cqw 11cqw 10cqw / 5.5cqw 5cqw 5.5cqw 5cqw;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: var(--font-hand);
+  line-height: 1.25;
+  text-align: left;
 }
 
-/* ---------- status bar ---------- */
+/* ---------- stationary: status bar, top bar, bottom nav ---------- */
 
 .phone__status {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6cqw 7cqw 0;
+  padding: 4.5cqw 7cqw 1.5cqw;
+  background: var(--app-bg);
+  position: relative;
+  z-index: 2;
 }
 
 .phone__time {
-  font-size: 8.5cqw;
+  font-size: 5.6cqw;
   line-height: 1;
 }
 
 .phone__status-icons {
-  width: 17cqw;
+  width: 13cqw;
   height: auto;
-  color: var(--ink);
+  color: var(--app-text);
 }
 
-/* ---------- reminder notification ---------- */
-
-.phone__notifications {
-  padding: 9cqw 4cqw 0;
+.phone__topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5cqw 5cqw 2.5cqw;
+  background: var(--app-bg);
+  position: relative;
+  z-index: 2;
 }
+
+.phone__appname {
+  font-family: var(--font-marker);
+  font-size: 7cqw;
+  line-height: 1;
+}
+
+.phone__topbar-icons {
+  display: flex;
+  gap: 4.5cqw;
+}
+
+.phone .ui-icon {
+  width: 6.4cqw;
+  height: 6.4cqw;
+  flex: none;
+}
+
+.phone__nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 2.6cqw 3cqw 4.5cqw;
+  background: var(--app-bg);
+  border-top: 1px solid var(--app-line);
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- the feed (the only part that scrolls) ---------- */
+
+.feed {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.feed__track {
+  will-change: transform;
+}
+
+.feed__stories {
+  display: flex;
+  gap: 3cqw;
+  padding: 1.5cqw 4cqw 3.5cqw;
+  border-bottom: 1px solid var(--app-line);
+  overflow: hidden;
+}
+
+.feed-story {
+  flex: none;
+  width: 15.5cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+}
+
+.feed-story__name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 3.4cqw;
+  color: var(--app-muted);
+}
+
+/* round profile pictures, with the pink-purple ring for stories and posts */
+.feed-avatar {
+  position: relative;
+  display: block;
+  flex: none;
+  border-radius: 50%;
+}
+
+.feed-avatar__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 0.6cqw solid var(--app-bg);
+  box-sizing: border-box;
+}
+
+.feed-avatar--story,
+.feed-avatar--post {
+  padding: 0.55cqw;
+  background: var(--app-ring);
+}
+
+.feed-avatar--story {
+  width: 15.5cqw;
+  height: 15.5cqw;
+}
+
+.feed-avatar--own {
+  background: #3a3a42;
+}
+
+.feed-avatar__plus {
+  position: absolute;
+  right: -0.4cqw;
+  bottom: -0.4cqw;
+  width: 5.2cqw;
+  height: 5.2cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0.6cqw solid var(--app-bg);
+  background: #5b8def;
+  color: #fff;
+  font-size: 4.4cqw;
+  line-height: 1;
+}
+
+.feed-avatar--post {
+  width: 8.6cqw;
+  height: 8.6cqw;
+}
+
+.feed-avatar--nav {
+  width: 6.6cqw;
+  height: 6.6cqw;
+  outline: 0.5cqw solid var(--app-text);
+}
+
+.feed-post {
+  padding-bottom: 4cqw;
+}
+
+.feed-post__head {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  padding: 2.6cqw 3.4cqw;
+}
+
+.feed-post__user {
+  flex: 1;
+  font-size: 4.3cqw;
+}
+
+.phone .feed-post__more {
+  color: var(--app-text);
+}
+
+.feed-post__media {
+  aspect-ratio: 1;
+}
+
+.feed-post__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.feed-post__actions {
+  display: flex;
+  gap: 3.8cqw;
+  padding: 2.8cqw 3.6cqw 1.6cqw;
+}
+
+.phone .feed-post__actions .ui-icon {
+  width: 7cqw;
+  height: 7cqw;
+}
+
+.feed-post__bookmark {
+  margin-left: auto;
+}
+
+.feed-post__text {
+  padding: 0 3.6cqw;
+  font-size: 4cqw;
+}
+
+.feed-post__likes {
+  color: var(--app-text);
+}
+
+.feed-post__caption {
+  color: var(--app-muted);
+  margin-top: 0.8cqw;
+}
+
+.feed-post__caption-user {
+  color: var(--app-text);
+}
+
+.feed-post__meta {
+  margin-top: 0.8cqw;
+  color: #7c7c86;
+  font-size: 3.7cqw;
+}
+
+.feed-post__time {
+  font-size: 3.2cqw;
+}
+
+/* ---------- the reminder: slides down over the feed ---------- */
 
 .phone__notification {
+  position: absolute;
+  z-index: 3;
+  top: 11.5cqw;
+  left: 3.5cqw;
+  right: 3.5cqw;
   display: flex;
   align-items: center;
   gap: 3cqw;
-  padding: 4cqw 4cqw;
-  text-align: left;
-  background: rgb(255 253 248 / 0.95);
+  padding: 3.6cqw 4cqw;
+  color: var(--ink);
+  background: #faf9f5;
   border: 2px solid var(--ink);
-  border-radius: 8cqw 5cqw 7cqw 5cqw / 5cqw 7cqw 5cqw 8cqw;
-  box-shadow: 1.2cqw 1.6cqw 0 rgb(29 29 27 / 0.85);
-  animation: phone-notification-in 500ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  border-radius: 6cqw 4.5cqw 6cqw 4.5cqw / 4.5cqw 6cqw 4.5cqw 6cqw;
+  box-shadow: 0 2.5cqw 6cqw rgb(0 0 0 / 0.55);
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-150%);
+  transition:
+    transform 700ms cubic-bezier(0.2, 0.9, 0.3, 1.08),
+    opacity 450ms ease-out,
+    visibility 0s linear 700ms;
+}
+
+.phone__notification[data-visible] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 700ms cubic-bezier(0.2, 0.9, 0.3, 1.08),
+    opacity 450ms ease-out,
+    visibility 0s;
 }
 
 .phone__notification-icon {
   flex: none;
   display: grid;
   place-items: center;
-  width: 11cqw;
-  height: 11cqw;
+  width: 10.5cqw;
+  height: 10.5cqw;
   border-radius: 50%;
   background: var(--yellow);
   border: 2px solid var(--ink);
 }
 
-.phone__notification-icon svg {
-  width: 70%;
-  height: 70%;
+.phone .phone__notification-icon .ui-icon {
+  width: 68%;
+  height: 68%;
 }
 
 .phone__notification-text {
@@ -101,88 +339,43 @@
 
 .phone__notification-title {
   font-family: var(--font-marker);
-  font-size: 7.5cqw;
+  font-size: max(6.4cqw, 12px);
   line-height: 1.2;
   white-space: nowrap;
 }
 
 .phone__notification-when {
-  font-size: 7.5cqw;
+  font-size: max(6.4cqw, 12px);
   line-height: 1.2;
   white-space: nowrap;
   color: var(--ink-soft);
 }
-
-@keyframes phone-notification-in {
-  from { opacity: 0; transform: translateY(-40%) scale(0.96); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* ---------- abstract scrolling feed ---------- */
-
-.phone__feed {
-  position: absolute;
-  inset: 20cqw 0 0;
-  overflow: hidden;
-  mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent);
-}
-
-.phone__feed-track {
-  display: flex;
-  flex-direction: column;
-  gap: 5cqw;
-  padding: 0 7cqw;
-  animation: phone-feed-scroll 2.2s linear infinite;
-}
-
-/* the track holds the cards twice; moving up by half loops seamlessly */
-@keyframes phone-feed-scroll {
-  from { transform: translateY(0); }
-  to   { transform: translateY(calc(-50% - 2.5cqw)); }
-}
-
-.feed-card {
-  flex: none;
-  padding: 3.5cqw;
-  background: rgb(255 253 248 / 0.92);
-  border: 2px solid rgb(29 29 27 / 0.7);
-  border-radius: 6cqw 4cqw 6cqw 4cqw / 4cqw 6cqw 4cqw 6cqw;
-}
-
-.feed-card__media {
-  height: 34cqw;
-  border-radius: 3cqw;
-  background: var(--tone);
-}
-
-.feed-card__line {
-  height: 3cqw;
-  margin-top: 3cqw;
-  border-radius: 2cqw;
-  background: rgb(29 29 27 / 0.22);
-}
-
-.feed-card__line--short {
-  width: 60%;
-}
-
-.feed-card--sky    { --tone: var(--sky); }
-.feed-card--yellow { --tone: var(--yellow); }
-.feed-card--mint   { --tone: var(--mint); }
-.feed-card--rose   { --tone: #f4c6c0; }
 
 /* ---------- dimming (putting the phone aside) ---------- */
 
 .phone__dim {
   position: absolute;
   inset: 0;
-  background: #05060a;
+  z-index: 4;
+  background: #000;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dim-ms, 1000ms) ease-in;
 }
 
 .phone[data-dimmed] .phone__dim {
-  opacity: 0.93;
+  opacity: 0.9;
+}
+
+/* Reduced motion: the reminder fades in place instead of sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .phone__notification,
+  .phone__notification[data-visible] {
+    transform: none;
+    transition: opacity 600ms ease, visibility 0s !important;
+  }
+
+  .phone__dim {
+    transition: opacity var(--dim-ms, 1000ms) ease !important;
+  }
 }
