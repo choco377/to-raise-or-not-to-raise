@@ -1,7 +1,7 @@
 # To Raise or Not to Raise?
 
 An interactive personal narrative about being a soccer assistant referee, built for Honors 345.
-Right now this is just the foundation: a title screen and a placeholder "story starts here" screen.
+So far: the title screen and scene 1 (the night before), ending at a temporary "The next morning…" screen.
 
 ## Run it locally
 
@@ -18,28 +18,50 @@ npm run preview  # preview the production build
 
 | What | Where |
 | --- | --- |
-| Which screen is showing (simple screen state) | `src/App.tsx` |
-| List of screen ids | `src/screens/types.ts` |
+| Which screen is showing + the player's choices | `src/App.tsx` |
+| What the game remembers (choices) | `src/story/gameState.ts` |
+| Scene wording (edit text here) | `src/story/scenes/` |
+| List of screen ids / screen props | `src/screens/types.ts` |
 | Screen id → component map | `src/screens/index.ts` |
-| Title screen | `src/screens/TitleScreen.tsx` + `TitleScreen.css` |
-| Placeholder scene | `src/screens/StoryStartScreen.tsx` + `StoryStartScreen.css` |
-| Flag illustration (replaceable) | `src/components/RefereeFlag.tsx` |
-| Shared styles: colors, fonts, paper, buttons, focus, reduced motion | `src/styles/global.css` |
+| Title screen | `src/screens/TitleScreen.tsx` + `.css` |
+| Scene 1, the night before (sequence, timing, choices) | `src/screens/NightBeforeScreen.tsx` + `.css` |
+| Temporary "The next morning…" stop | `src/screens/NextMorningScreen.tsx` + `.css` |
+| Bedroom drawing (each room piece is its own group) | `src/components/bedroom/BedroomBackdrop.tsx` |
+| Phone (real text, notification, scrolling feed) | `src/components/bedroom/Phone.tsx` + `.css` |
+| Title flag illustration (replaceable) | `src/components/RefereeFlag.tsx` |
+| Shared styles: colors, fonts, paper, buttons, focus, fades, reduced motion | `src/styles/global.css` |
 | Fonts and paper texture | `src/assets/` |
+
+## How the story works so far
+
+1. **Begin** starts a new game: choices are cleared and scene 1 opens.
+2. **Scene 1 (the night before):** the phone shows 10:30 PM, then the soccer reminder,
+   then two choices. The choice is saved as `game.nightBefore`:
+   - `'sleep'` – will lead to arriving at the soccer field
+   - `'scroll'` – will lead to waking up late
+3. Both currently end at a temporary **"The next morning…"** screen, which can read
+   `game.nightBefore` when the morning scenes are built.
+
+Pacing (pauses, dim and fade lengths) is the `TIMING` list at the top of
+`NightBeforeScreen.tsx`. "Back to title" is always available; leaving mid-scene
+cancels any pending timers.
 
 ### Adding a screen later
 
 1. Add an id to `ScreenId` in `src/screens/types.ts`.
-2. Create the component in `src/screens/` (it receives `goTo(screenId)`).
-3. Register it in `SCREENS` in `src/screens/index.ts`.
+2. Put its wording in a new file in `src/story/scenes/`.
+3. Create the component in `src/screens/`. It receives `goTo`, `game`, `updateGame` and `newGame`.
+4. Register it in `SCREENS` in `src/screens/index.ts`.
+5. If it has a choice, add a field for it to `GameState` in `src/story/gameState.ts`.
 
 Give each screen's main heading `data-screen-heading tabIndex={-1}` so keyboard and
 screen-reader focus moves to it after navigation.
 
-### Replacing the flag with your own art
+### Replacing drawings with your own art
 
 Put your image in `src/assets/` and follow the comment at the top of
-`src/components/RefereeFlag.tsx`. Import images from `src/assets/` instead of
+`src/components/RefereeFlag.tsx` (title flag) or
+`src/components/bedroom/BedroomBackdrop.tsx` (bedroom pieces). Import images from `src/assets/` instead of
 writing `/image.png` paths, so they keep working on GitHub Pages.
 
 ## Deployment

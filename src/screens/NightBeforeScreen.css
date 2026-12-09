@@ -1,0 +1,179 @@
+/* Scene 1: the night before. Night palette for the bedroom drawing. */
+.night {
+  --night-wall: #2a3148;
+  --night-floor: #1e2335;
+  --night-line: #0f121b;
+  --night-sky-top: #2f3d60;
+  --night-sky-bottom: #44587f;
+  --night-moon: #e9e1b6;
+  --night-star: #dfe6f5;
+  --night-moonlight: rgb(170 190 235 / 0.07);
+  --night-curtain: #353f5c;
+  --night-poster: #343d5b;
+  --night-poster-line: #67739a;
+  --night-furniture: #252b41;
+  --night-lamp: #3b4462;
+  --night-wood: #352f45;
+  --night-blanket: #44507a;
+  --night-blanket-stripe: rgb(118 160 150 / 0.55); /* muted mint */
+  --night-fold: #343f68;
+  --night-pillow: #5a6590;
+
+  justify-content: flex-start;
+  padding-top: clamp(0.5rem, 2vh, 1.25rem);
+  padding-bottom: clamp(1rem, 3vh, 2rem);
+}
+
+.night__content {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2.5vh, 1.5rem);
+}
+
+/* ---------- the illustrated panel ---------- */
+
+.bedroom {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  width: min(100%, 46rem, calc((100vh - 18rem) * 4 / 3));
+  width: min(100%, 46rem, calc((100dvh - 18rem) * 4 / 3));
+  min-width: min(100%, 17rem);
+  background: var(--night-wall);
+  border: 3px solid var(--ink);
+  border-radius: 18px 10px 16px 12px / 12px 16px 10px 18px;
+  box-shadow: 4px 5px 0 var(--ink);
+}
+
+.bedroom__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* light from the phone screen spilling into the dark room */
+.bedroom__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 42% 52% at 50% 58%,
+    rgb(200 218 255 / 0.34),
+    rgb(200 218 255 / 0.1) 55%,
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+  transition: opacity var(--dim-ms, 1000ms) ease-in;
+}
+
+.night[data-phase='dimming'] .bedroom__glow,
+.night[data-phase='fading'] .bedroom__glow {
+  opacity: 0.1;
+}
+
+/* Portrait phones: a taller panel and a bigger phone. */
+@media (max-width: 600px) {
+  .bedroom {
+    aspect-ratio: 4 / 5;
+    width: min(100%, calc((100vh - 18rem) * 4 / 5));
+    width: min(100%, calc((100dvh - 18rem) * 4 / 5));
+    --phone-width: 58%;
+    --phone-top: 15%;
+  }
+}
+
+/* Short landscape screens (phones turned sideways): panel left, choices right. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .night__content {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .bedroom {
+    width: min(58%, calc((100vh - 5rem) * 4 / 3));
+    width: min(58%, calc((100dvh - 5rem) * 4 / 3));
+    min-width: 0;
+    flex: none;
+  }
+
+  .night__below {
+    flex: 1;
+    min-height: 0;
+    justify-content: center;
+  }
+
+  .night__choice {
+    font-size: 1.1rem;
+  }
+}
+
+/* ---------- below the panel: choices, message, continue ---------- */
+
+.night__below {
+  width: 100%;
+  min-height: 8.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.night__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: min(100%, 30rem);
+}
+
+.night__choice {
+  width: 100%;
+  font-size: 1.3rem;
+  text-align: left;
+  padding: 0.55em 1.1em;
+  animation: night-rise-in 500ms ease-out both;
+}
+
+.night__choice:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+/* after a choice is made: the chosen one stays marked, the other fades back */
+.night__choice[aria-disabled] {
+  cursor: default;
+  transform: none;
+  box-shadow: 3px 4px 0 var(--ink);
+}
+
+.night__choice[aria-disabled]:not([data-chosen]) {
+  opacity: 0.4;
+}
+
+.night__choice[data-chosen] {
+  background: var(--sky);
+}
+
+.night__message {
+  margin: 0;
+  font-family: var(--font-marker);
+  font-size: clamp(1.4rem, 3.6vw, 2rem);
+  line-height: 1.2;
+  transform: rotate(-1deg);
+}
+
+.night[data-phase='consequence'] .night__message {
+  animation: night-rise-in 900ms ease-out both;
+}
+
+.night__continue {
+  animation: night-rise-in 500ms ease-out both;
+}
+
+@keyframes night-rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}

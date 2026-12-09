@@ -2,7 +2,7 @@ import RefereeFlag from '../components/RefereeFlag';
 import type { ScreenProps } from './types';
 import './TitleScreen.css';
 
-export default function TitleScreen({ goTo }: ScreenProps) {
+export default function TitleScreen({ newGame }: ScreenProps) {
   return (
     <main className="screen title-screen">
       <header className="title-screen__header">
@@ -20,7 +20,7 @@ export default function TitleScreen({ goTo }: ScreenProps) {
         <RefereeFlag className="title-screen__flag" />
       </div>
 
-      <button type="button" className="hand-button hand-button--primary" onClick={() => goTo('story-start')}>
+      <button type="button" className="hand-button hand-button--primary" onClick={newGame}>
         Begin
       </button>
     </main>

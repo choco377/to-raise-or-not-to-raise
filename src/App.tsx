@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { FIRST_SCREEN, SCREENS, type ScreenId } from './screens';
+import { FIRST_SCENE, FIRST_SCREEN, SCREENS, type ScreenId } from './screens';
+import { INITIAL_GAME_STATE, type GameState } from './story/gameState';
 
 /**
- * App holds which screen is showing. That is the whole "engine" for now.
- * Story/branching state can live here later and be passed down as props.
+ * App holds which screen is showing and the player's choices (game state).
+ * That is the whole "engine": screens call goTo() to move and updateGame()
+ * to record choices.
  */
 export default function App() {
   const [screen, setScreen] = useState<ScreenId>(FIRST_SCREEN);
+  const [game, setGame] = useState<GameState>(INITIAL_GAME_STATE);
   const frameRef = useRef<HTMLDivElement>(null);
   const hasNavigated = useRef(false);
 
@@ -15,19 +18,27 @@ export default function App() {
     setScreen(next);
   };
 
+  const updateGame = (changes: Partial<GameState>) => setGame((g) => ({ ...g, ...changes }));
+
+  const newGame = () => {
+    setGame(INITIAL_GAME_STATE);
+    goTo(FIRST_SCENE);
+  };
+
   // After moving between screens, put keyboard / screen-reader focus on the
   // new screen's heading so the user lands at the top of the new content.
   useEffect(() => {
     if (!hasNavigated.current) return;
     window.scrollTo(0, 0);
-    frameRef.current?.querySelector<HTMLElement>('[data-screen-heading]')?.focus();
+    frameRef.current?.querySelector<HTMLElement>('[data-screen-heading]')?.focus({ preventScroll: true });
   }, [screen]);
 
   const Screen = SCREENS[screen];
 
+  // key={screen} remounts the screen on every visit, so a scene always starts fresh.
   return (
     <div className="screen-frame" ref={frameRef} key={screen}>
-      <Screen goTo={goTo} />
+      <Screen goTo={goTo} game={game} updateGame={updateGame} newGame={newGame} />
     </div>
   );
 }
