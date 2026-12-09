@@ -17,8 +17,8 @@ export interface FeedPost {
 }
 
 export const feed = {
-  /** Made-up app name shown in the phone's top bar. */
-  appName: 'glimpse',
+  /** App name shown in the phone's top bar. The misspelling is intentional. */
+  appName: 'Instargram',
 
   stories: [
     { user: 'Your story', avatar: 'you' },

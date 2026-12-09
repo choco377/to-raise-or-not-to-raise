@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { feed, type FeedPost } from '../../story/scenes/nightBefore.feed';
-import { Avatar, Icon, PostArt } from './feedArt';
+import { Avatar, FeedArtDefs, Icon, PostArt } from './feedArt';
 
 /**
  * browse:    flick through posts every `flickEvery` ms
@@ -123,6 +123,7 @@ export default function Feed({ mode, flickEvery, glide, timelapse, reducedMotion
 
   return (
     <div className="feed" ref={viewportRef} aria-hidden="true">
+      <FeedArtDefs />
       <div className="feed__track" ref={trackRef}>
         <div className="feed__stories" ref={storiesRef}>
           {feed.stories.map((story, i) => (

@@ -120,6 +120,14 @@
   will-change: transform;
 }
 
+/* holds the shared gradients/filters for the post art; takes no space */
+.feed__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .feed__stories {
   display: flex;
   gap: 3cqw;
