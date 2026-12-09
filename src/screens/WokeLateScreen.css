@@ -1,0 +1,114 @@
+/* Branch 1: waking up late in the same bedroom, now in daylight. */
+
+.late {
+  background: #e9e0d0;
+}
+
+/* the room, with a sleepy blur that clears as the player wakes up.
+   will-change keeps the drawing on its own layer, so the browser draws it once
+   and blurs that layer, instead of redrawing the whole room every frame. */
+.late__room {
+  position: absolute;
+  inset: 0;
+  will-change: filter;
+  animation: late-wake var(--blur-ms, 1100ms) ease-out 250ms both;
+}
+
+@keyframes late-wake {
+  from { filter: blur(9px) brightness(1.12); }
+  to   { filter: blur(0) brightness(1); }
+}
+
+/* darkens the bottom a little so the white text reads on the bright blanket */
+.late__scrim {
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(30 34 52 / 0.55));
+}
+
+.late__layout {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(0.75rem, 2vh, 1.25rem);
+  padding: 3.25rem 1rem max(1rem, env(safe-area-inset-bottom));
+}
+
+.late__phone-slot {
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* the phone comes up into view and into focus */
+.late__phone {
+  width: min(100cqw, 100cqh * 9 / 18.5 * 0.95, 26rem);
+  opacity: 0;
+  transform: translateY(14%);
+  filter: blur(6px);
+  will-change: transform, filter, opacity;
+  transition:
+    opacity var(--rise-ms, 900ms) ease-out,
+    transform var(--rise-ms, 900ms) cubic-bezier(0.2, 0.8, 0.3, 1),
+    filter var(--rise-ms, 900ms) ease-out;
+}
+
+.late__phone[data-visible] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.late__phone .phone {
+  width: 100%;
+}
+
+/* message and Try again, below the phone (never over it) */
+.late__below {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 7.5rem;
+}
+
+@media (min-width: 760px) and (min-height: 501px) {
+  .late__layout {
+    padding-top: 1.25rem;
+  }
+}
+
+/* Short landscape screens: phone left, text right. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .late__layout {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 42%);
+    padding: 0.6rem 1rem;
+  }
+
+  .late__below {
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .late__scrim {
+    inset: 0 0 0 auto;
+    width: 50%;
+    height: auto;
+    background: linear-gradient(to right, transparent, rgb(30 34 52 / 0.5));
+  }
+}
+
+/* Reduced motion: no blur or rising; the phone simply fades in. */
+@media (prefers-reduced-motion: reduce) {
+  .late__phone {
+    transform: none;
+    filter: none;
+    transition: opacity var(--rise-ms, 900ms) ease !important;
+  }
+}

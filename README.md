@@ -1,7 +1,7 @@
 # To Raise or Not to Raise?
 
 An interactive personal narrative about being a soccer assistant referee, built for Honors 345.
-So far: the title screen and scene 1 (the night before), ending at a temporary "The next morning…" screen.
+So far: the title screen, scene 1 (the night before), and the morning after: waking up late (a dead end) or arriving at the soccer field.
 
 ## Run it locally
 
@@ -27,8 +27,16 @@ npm run preview  # preview the production build
 | Screen id → component map | `src/screens/index.ts` |
 | Title screen | `src/screens/TitleScreen.tsx` + `.css` |
 | Scene 1, the night before (full-screen layout, sequence, choices) | `src/screens/NightBeforeScreen.tsx` + `.css` |
-| Temporary "The next morning…" stop | `src/screens/NextMorningScreen.tsx` + `.css` |
-| Bedroom drawing (each room piece is its own group) | `src/components/bedroom/BedroomBackdrop.tsx` |
+| "The next morning…" card (routes by the bedtime choice) | `src/screens/NextMorningScreen.tsx` + `.css` |
+| Waking up late (dead end, Try again) | `src/screens/WokeLateScreen.tsx` + `.css` |
+| The soccer field (explore 3 objects) | `src/screens/FieldScreen.tsx` + `.css` |
+| Temporary "How to play" stop | `src/screens/HowToPlayScreen.tsx` + `.css` |
+| Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
+| Field drawing (field, goals, players, coaches) | `src/components/field/FieldBackdrop.tsx` |
+| Field objects (bench, clipboard, ball) and info panel | `src/components/field/fieldArt.tsx`, `FieldPanel.tsx` |
+| Phone frame / lock screen | `src/components/bedroom/PhoneFrame.tsx`, `LockScreen.tsx` |
+| Shared full-screen scene styles | `src/styles/scene.css` |
+| Bedroom drawing, night or day (each room piece is its own group) | `src/components/bedroom/BedroomBackdrop.tsx` + `.css` (colours) |
 | Phone (status bar, app bars, reminder) | `src/components/bedroom/Phone.tsx` + `.css` |
 | Scrolling feed (flick-and-glide animation) | `src/components/bedroom/Feed.tsx` |
 | Feed illustrations, profile pictures, icons | `src/components/bedroom/feedArt.tsx` |
@@ -49,8 +57,16 @@ npm run preview  # preview the production build
      further clicks: the feed speeds up, the phone clock races from 10:30 PM past midnight
      to 3:07 AM, the room fades into darkness while the phone stays lit, "This action will
      have consequences…" fades in, and the scene fades to black.
-3. Both currently end at a temporary **"The next morning…"** screen, which can read
-   `game.nightBefore` when the morning scenes are built.
+3. **"The next morning…"** then leads to the branch:
+   - **Kept scrolling → waking up late.** The same bedroom in daylight, a sleepy blur,
+     the lock screen (9:30 AM, 2 missed calls from the referee crew), then
+     "Just one more video, you said." and **Try again**, which restarts the night
+     (not the title) with the bedtime choice cleared. This branch never reaches the field.
+   - **Went to sleep → the soccer field.** A calm sideline view before the match,
+     then "Take a look around." The ball, the clipboard on the bench and the assistant
+     referee flag can be clicked, tapped or reached with Tab; each opens a short panel.
+     The flag's panel has **How to play**, a temporary screen ("Your flag. Your call.")
+     with **Back to field**.
 
 All pacing is in `src/story/scenes/nightBefore.timing.ts`. "Back to title" is always
 available; leaving mid-scene cancels pending timers and stops the feed animation.

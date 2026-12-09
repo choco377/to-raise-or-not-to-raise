@@ -1,0 +1,54 @@
+/* Colours for the bedroom drawing. The same room at night and in the morning. */
+
+.bedroom__backdrop--night {
+  --room-wall: #2a3148;
+  --room-floor: #1e2335;
+  --room-line: #0f121b;
+  --room-sky-top: #2f3d60;
+  --room-sky-bottom: #44587f;
+  --room-moon: #e9e1b6;
+  --room-star: #dfe6f5;
+  --room-window-light: rgb(170 190 235 / 0.07); /* moonlight */
+  --room-curtain: #353f5c;
+  --room-poster: #343d5b;
+  --room-poster-line: #67739a;
+  --room-furniture: #252b41;
+  --room-lamp: #3b4462;
+  --room-wood: #352f45;
+  --room-blanket: #44507a;
+  --room-blanket-stripe: rgb(118 160 150 / 0.55); /* muted mint */
+  --room-fold: #343f68;
+  --room-pillow: #5a6590;
+  --room-book-a: #4a4566;
+  --room-book-b: #3d5560;
+  --room-book-c: #5a4a52;
+  --room-jersey: #6f6a45; /* a yellow referee jersey, in the dark */
+}
+
+.bedroom__backdrop--day {
+  --room-wall: #e9e0d0;
+  --room-floor: #c7b291;
+  --room-line: #2a2620;
+  --room-sky-top: #8fcaf0;
+  --room-sky-bottom: #d4ecf8;
+  --room-window-light: rgb(255 232 160 / 0.32); /* morning sun through the window */
+  --room-curtain: #b9cbe0;
+  --room-poster: #f4ede0;
+  --room-poster-line: #9c907e;
+  --room-furniture: #b99a76;
+  --room-lamp: #efe1c0;
+  --room-wood: #a5835f;
+  --room-blanket: #9cb8dc;
+  --room-blanket-stripe: rgb(150 215 192 / 0.85); /* mint */
+  --room-fold: #7f9dc6;
+  --room-pillow: #f4efe6;
+  --room-book-a: #d98c7a;
+  --room-book-b: #7fb7a6;
+  --room-book-c: #e8c46a;
+  --room-jersey: #f4cf4f; /* the referee jersey, bright in daylight */
+}
+
+/* daylight needs much less edge darkening */
+.bedroom__backdrop--day .bedroom__vignette {
+  opacity: 0.22;
+}

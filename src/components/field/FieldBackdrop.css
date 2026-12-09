@@ -1,0 +1,26 @@
+.field-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a few players jog in place */
+.field-person--bob {
+  animation: field-bob 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes field-bob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-2.5px); }
+}
+
+/* clouds drift very slowly */
+.field-clouds {
+  animation: field-drift 60s linear infinite alternate;
+}
+
+@keyframes field-drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(40px); }
+}

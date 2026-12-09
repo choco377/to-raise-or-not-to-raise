@@ -2,34 +2,10 @@
    overlay of choices near the bottom. */
 
 .night {
-  /* night palette for the bedroom drawing */
-  --night-wall: #2a3148;
-  --night-floor: #1e2335;
-  --night-line: #0f121b;
-  --night-sky-top: #2f3d60;
-  --night-sky-bottom: #44587f;
-  --night-moon: #e9e1b6;
-  --night-star: #dfe6f5;
-  --night-moonlight: rgb(170 190 235 / 0.07);
-  --night-curtain: #353f5c;
-  --night-poster: #343d5b;
-  --night-poster-line: #67739a;
-  --night-furniture: #252b41;
-  --night-lamp: #3b4462;
-  --night-wood: #352f45;
-  --night-blanket: #44507a;
-  --night-blanket-stripe: rgb(118 160 150 / 0.55); /* muted mint */
-  --night-fold: #343f68;
-  --night-pillow: #5a6590;
-  --night-book-a: #4a4566;
-  --night-book-b: #3d5560;
-  --night-book-c: #5a4a52;
-  --night-jersey: #6f6a45; /* a yellow referee jersey, in the dark */
-
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: var(--night-wall);
+  background: #2a3148;
 }
 
 .night .bedroom__backdrop {

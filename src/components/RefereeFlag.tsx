@@ -2,6 +2,10 @@ import './RefereeFlag.css';
 
 interface RefereeFlagProps {
   className?: string;
+  /** Standing straight up (used on the soccer field). Default: tilted 45° as on the title screen. */
+  upright?: boolean;
+  /** Hide from screen readers when a surrounding control already names it. */
+  decorative?: boolean;
 }
 
 /**
@@ -16,13 +20,14 @@ interface RefereeFlagProps {
  * Importing the file (rather than writing a "/my-flag.png" path) keeps it
  * working when the site is hosted in a GitHub Pages subdirectory.
  */
-export default function RefereeFlag({ className }: RefereeFlagProps) {
+export default function RefereeFlag({ className, upright = false, decorative = false }: RefereeFlagProps) {
   return (
     <svg
       className={['ref-flag', className].filter(Boolean).join(' ')}
-      viewBox="-12 14 314 238"
-      role="img"
-      aria-label="A hand-drawn assistant referee flag"
+      viewBox={upright ? '48 14 210 306' : '-12 14 314 238'}
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : 'A hand-drawn assistant referee flag'}
+      aria-hidden={decorative || undefined}
     >
       <defs>
         {/* Wobbles every line slightly so it looks drawn by hand. */}
@@ -48,14 +53,14 @@ export default function RefereeFlag({ className }: RefereeFlagProps) {
         {/* mint grass scribble under the end of the handle (stays level) */}
         <path
           d="M52 312 C 78 302, 120 302, 150 309 C 122 316, 86 317, 62 312"
-          transform="translate(-57 -73)"
+          transform={upright ? undefined : 'translate(-57 -73)'}
           fill="none"
           stroke="var(--mint)"
           strokeWidth="9"
         />
 
-        {/* the whole flag, tilted 45° clockwise so the pole points up and to the right */}
-        <g transform="rotate(45 150 165)">
+        {/* the whole flag, tilted 45° clockwise so the pole points up and to the right (unless upright) */}
+        <g transform={upright ? undefined : 'rotate(45 150 165)'}>
         {/* pole */}
         <path d="M86 30 C 87 120, 89 210, 93 302" fill="none" stroke="var(--ink)" strokeWidth="8" />
         {/* grip */}

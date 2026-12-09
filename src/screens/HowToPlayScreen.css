@@ -1,0 +1,25 @@
+.how-to-play {
+  justify-content: flex-start;
+  padding-top: clamp(0.5rem, 2vh, 1.25rem);
+}
+
+.how-to-play__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.25rem;
+}
+
+.how-to-play__text {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1.15;
+  transform: rotate(-1deg);
+  /* a yellow highlighter swipe, like the flag */
+  background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 88%, transparent 88%);
+  padding: 0 0.3em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

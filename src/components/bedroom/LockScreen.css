@@ -1,0 +1,134 @@
+/* The phone's lock screen (morning, waking up late). Sizes in cqw = % of phone width. */
+
+.lock {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fff;
+  background:
+    radial-gradient(circle at 20% 15%, rgb(255 236 180 / 0.55), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgb(191 233 211 / 0.6), transparent 50%),
+    linear-gradient(170deg, #8fbfe8, #a9c6ec 45%, #e7c9a8);
+  text-shadow: 0 0.4cqw 2cqw rgb(20 30 60 / 0.35);
+}
+
+.lock__status {
+  align-self: stretch;
+  display: flex;
+  justify-content: flex-end;
+  padding: 4.5cqw 7cqw 0;
+}
+
+.lock .phone__status-icons {
+  color: #fff;
+}
+
+.lock__clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 8cqw;
+}
+
+.lock__padlock {
+  width: 6cqw;
+  height: 6cqw;
+  color: #fff;
+}
+
+.lock__time {
+  margin: 1cqw 0 0;
+  font-family: var(--font-hand);
+  font-size: 19cqw;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.lock__notification {
+  align-self: stretch;
+  margin: 12cqw 4.5cqw 0;
+  display: flex;
+  align-items: center;
+  gap: 3.5cqw;
+  padding: 3.8cqw 4.2cqw;
+  color: var(--ink);
+  text-shadow: none;
+  background: rgb(252 251 248 / 0.95);
+  border: 2px solid var(--ink);
+  border-radius: 6cqw 4.5cqw 6cqw 4.5cqw / 4.5cqw 6cqw 4.5cqw 6cqw;
+  box-shadow: 0 2cqw 5cqw rgb(20 30 60 / 0.3);
+}
+
+.lock__notification-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 11.5cqw;
+  height: 11.5cqw;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: #e5484d; /* missed call red */
+  color: #fff;
+}
+
+.lock__notification-icon svg {
+  width: 62%;
+  height: 62%;
+}
+
+.lock__notification-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lock__notification-title {
+  font-family: var(--font-marker);
+  font-size: max(6.6cqw, 12px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.lock__notification-body {
+  font-size: max(6.6cqw, 12px);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #c0393e;
+}
+
+.lock__footer {
+  margin-top: auto;
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 9cqw 6cqw;
+}
+
+.lock__shortcut {
+  display: grid;
+  place-items: center;
+  width: 13cqw;
+  height: 13cqw;
+  border-radius: 50%;
+  background: rgb(20 30 60 / 0.28);
+}
+
+.lock__shortcut svg {
+  width: 55%;
+  height: 55%;
+  color: #fff;
+}
+
+.lock__home-bar {
+  position: absolute;
+  bottom: 2.4cqw;
+  left: 50%;
+  width: 34cqw;
+  height: 1.3cqw;
+  border-radius: 1cqw;
+  background: rgb(255 255 255 / 0.85);
+  transform: translateX(-50%);
+}

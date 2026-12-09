@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { formatClock, minutesBetween, parseClock } from '../../utils/clock';
 import Feed, { type FeedMode } from './Feed';
 import { Avatar, Icon } from './feedArt';
-import './Phone.css';
+import PhoneFrame, { StatusIcons } from './PhoneFrame';
 
 interface ClockRun {
   /** Clock time to end at, e.g. "3:07 AM". */
@@ -37,9 +37,7 @@ interface PhoneProps {
 export default function Phone(props: PhoneProps) {
   const { time, appName, reminder, showReminder, dimmed } = props;
   return (
-    <div className="phone" data-dimmed={dimmed || undefined}>
-      <div className="phone__body">
-        <div className="phone__screen">
+    <PhoneFrame dimmed={dimmed}>
           <div className="phone__status">
             <PhoneClock from={time} run={props.clockRun} reducedMotion={props.reducedMotion} />
             <StatusIcons />
@@ -81,10 +79,7 @@ export default function Phone(props: PhoneProps) {
             </span>
           </div>
 
-          <div className="phone__dim" />
-        </div>
-      </div>
-    </div>
+    </PhoneFrame>
   );
 }
 
@@ -131,13 +126,3 @@ function PhoneClock({ from, run, reducedMotion }: { from: string; run: ClockRun 
   return <span className="phone__time">{label}</span>;
 }
 
-function StatusIcons() {
-  return (
-    <svg className="phone__status-icons" viewBox="0 0 40 14" aria-hidden="true">
-      <path d="M2 12 V9 M6 12 V7 M10 12 V5 M14 12 V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <rect x="20" y="3" width="16" height="9" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <rect x="22" y="5" width="9" height="5" rx="1" fill="currentColor" />
-      <path d="M37.5 6 V9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}

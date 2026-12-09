@@ -5,7 +5,13 @@ import type { GameState } from '../story/gameState';
  * To add a screen: add its id to this union, create the component,
  * and register it in ./index.ts.
  */
-export type ScreenId = 'title' | 'night-before' | 'next-morning';
+export type ScreenId =
+  | 'title'
+  | 'night-before' // scene 1
+  | 'next-morning' // "The next morning…" card; routes by game.nightBefore
+  | 'woke-late' // branch: kept scrolling
+  | 'field' // branch: went to sleep
+  | 'how-to-play'; // temporary stop before the tutorial
 
 /** Props every screen receives from App. */
 export interface ScreenProps {

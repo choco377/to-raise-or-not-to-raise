@@ -1,0 +1,109 @@
+/* ------------------------------------------------------------------
+   Shared pieces for full-screen game scenes (morning, field, …).
+   The night scene has its own copy of these in NightBeforeScreen.css.
+   ------------------------------------------------------------------ */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scene .bedroom__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* quiet back button, top-left over the scene */
+.scene > .back-to-title {
+  position: absolute;
+  z-index: 40;
+  top: max(0.5rem, env(safe-area-inset-top));
+  left: max(0.75rem, env(safe-area-inset-left));
+}
+
+/* on bright scenes, give it a soft paper backing so it stays readable */
+.scene--light > .back-to-title {
+  background: rgb(251 248 241 / 0.82);
+  border-radius: 999px;
+  padding-inline: 0.85em;
+}
+
+.scene--dark > .back-to-title {
+  color: rgb(245 243 236 / 0.72);
+}
+
+.scene--dark > .back-to-title:hover {
+  color: var(--paper);
+}
+
+.scene--dark > .back-to-title:focus-visible {
+  outline-color: var(--paper);
+}
+
+/* every scene opens from black */
+.scene__fade-in {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  pointer-events: none;
+  animation: scene-from-black var(--fade-in-ms, 1400ms) ease-out both;
+}
+
+@keyframes scene-from-black {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* marker-style overlay text that fades in (e.g. "Just one more video, you said.") */
+.scene__text {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-marker);
+  font-size: clamp(1.3rem, 3.4vw, 1.9rem);
+  line-height: 1.2;
+  color: var(--paper);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.6);
+  transform: rotate(-1deg);
+  opacity: 0;
+  transition: opacity var(--text-fade-ms, 1400ms) ease-in-out;
+}
+
+.scene__text[data-visible] {
+  opacity: 1;
+}
+
+/* buttons that appear partway through a scene */
+.scene__reveal {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 700ms ease, visibility 0s linear 700ms;
+}
+
+.scene__reveal[data-visible] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 700ms ease, visibility 0s;
+}
+
+/* Reduced motion: nothing moves, but gentle fades keep their timing. */
+@media (prefers-reduced-motion: reduce) {
+  .scene__fade-in {
+    animation: scene-from-black var(--fade-in-ms, 1400ms) ease-out both !important;
+  }
+
+  .scene__text {
+    transition: opacity var(--text-fade-ms, 1400ms) ease-in-out !important;
+  }
+
+  .scene__reveal {
+    transition: opacity 700ms ease, visibility 0s linear 700ms !important;
+  }
+
+  .scene__reveal[data-visible] {
+    transition: opacity 700ms ease, visibility 0s !important;
+  }
+}

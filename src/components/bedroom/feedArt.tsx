@@ -293,6 +293,9 @@ const ballSeams = [0, 1, 2, 3, 4]
   })
   .join(' ');
 
+/** Ball panel geometry (100-unit box, ball at BALL), shared with the ball on the soccer field. */
+export const ballGeometry = { BALL, centerPentagon, outerPentagons, ballSeams, poly };
+
 function SoccerBall() {
   return (
     <g>
