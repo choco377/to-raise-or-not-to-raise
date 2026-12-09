@@ -1,0 +1,154 @@
+/* ------------------------------------------------------------------
+   Shared look for every screen: colors, fonts, paper, buttons, focus.
+   Screen-specific styles live next to each screen in src/screens/.
+   ------------------------------------------------------------------ */
+
+@font-face {
+  font-family: 'Permanent Marker';
+  src: url('../assets/fonts/PermanentMarker.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url('../assets/fonts/PatrickHand.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* paper + ink */
+  --paper: #fbf8f1;
+  --ink: #1d1d1b;
+  --ink-soft: #4a4741;
+
+  /* sparse pastel accents */
+  --sky: #a9d6f5;
+  --yellow: #ffe08a;
+  --mint: #bfe9d3;
+
+  --font-marker: 'Permanent Marker', 'Marker Felt', 'Comic Sans MS', cursive;
+  --font-hand: 'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+
+  /* irregular corners = hand-drawn box */
+  --hand-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  background-color: var(--paper);
+  background-image:
+    url('../assets/paper-grain.svg'),
+    radial-gradient(ellipse at 8% 12%, rgb(169 214 245 / 0.22), transparent 42%),
+    radial-gradient(ellipse at 94% 90%, rgb(191 233 211 / 0.25), transparent 40%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-marker);
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* One full-height, centered column per screen. */
+.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vh, 3.5rem) 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: screen-in 450ms ease-out both;
+}
+
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Headings get focus after navigation; no ring needed on them. */
+[data-screen-heading]:focus {
+  outline: none;
+}
+
+/* ---------- buttons ---------- */
+
+.hand-button {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  line-height: 1.2;
+  color: var(--ink);
+  background: #fffdf8;
+  border: 3px solid var(--ink);
+  border-radius: var(--hand-radius);
+  padding: 0.55em 1.6em;
+  min-height: 48px;
+  min-width: 8rem;
+  box-shadow: 3px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.hand-button:hover {
+  transform: translate(-1px, -2px) rotate(-0.6deg);
+  box-shadow: 4px 6px 0 var(--ink);
+}
+
+.hand-button:active {
+  transform: translate(2px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.hand-button--primary {
+  background: var(--yellow);
+  font-size: 1.75rem;
+  padding: 0.45em 2.2em;
+}
+
+.hand-button--primary:hover {
+  background: #ffd76b;
+}
+
+/* Clear keyboard focus: dashed marker ring with a sky-blue halo. */
+.hand-button:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 6px;
+  box-shadow: 3px 4px 0 var(--ink), 0 0 0 10px rgb(169 214 245 / 0.55);
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

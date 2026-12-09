@@ -1,0 +1,24 @@
+.ref-flag {
+  display: block;
+  overflow: visible;
+}
+
+.ref-flag__cloth {
+  transform-box: fill-box;
+  transform-origin: 0% 50%; /* hinge at the pole */
+  animation: ref-flag-wave 3.6s ease-in-out infinite;
+}
+
+.ref-flag__motion {
+  animation: ref-flag-motion 3.6s ease-in-out infinite;
+}
+
+@keyframes ref-flag-wave {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50%      { transform: skewY(-2.5deg) scaleX(0.97); }
+}
+
+@keyframes ref-flag-motion {
+  0%, 100% { opacity: 0.85; transform: translateX(0); }
+  50%      { opacity: 0.35; transform: translateX(-4px); }
+}

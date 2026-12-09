@@ -1,0 +1,52 @@
+.title-screen {
+  justify-content: space-evenly;
+  gap: clamp(1rem, 3vh, 2rem);
+}
+
+.title-screen__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title-screen__title {
+  margin: 0;
+  font-size: clamp(2.4rem, 7.5vw, 4.75rem);
+  line-height: 1.08;
+  transform: rotate(-1.5deg);
+}
+
+.title-screen__line {
+  display: inline-block; /* keeps each half together when the title wraps */
+}
+
+.title-screen__underline {
+  width: min(78%, 26rem);
+  height: 0.9rem;
+  margin-top: 0.35rem;
+  overflow: visible;
+}
+
+.title-screen__underline path {
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.title-screen__subtitle {
+  margin: 0.9rem 0 0;
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
+  color: var(--ink-soft);
+}
+
+.title-screen__art {
+  display: flex;
+  justify-content: center;
+}
+
+.title-screen__flag {
+  width: auto;
+  height: clamp(11rem, 38vh, 22rem);
+  max-width: 80vw;
+}
