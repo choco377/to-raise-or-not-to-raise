@@ -16,39 +16,30 @@ import './NightBeforeScreen.css';
  *
  * opening (fade in, feed scrolling) → reminder (slides in, feed glides to a stop)
  *   → choosing ─┬─ sleep:  dimming → fading → next morning
- *               └─ scroll: scrolling → consequence → continue → leaving → next morning
+ *               └─ scroll: timelapse (feed speeds up, clock races, room goes dark,
+ *                          message fades in) → leaving (fade to black) → next morning
  *
  * All timings are in src/story/scenes/nightBefore.timing.ts.
  */
-type Phase =
-  | 'opening'
-  | 'reminder'
-  | 'choosing'
-  | 'dimming'
-  | 'fading'
-  | 'scrolling'
-  | 'consequence'
-  | 'continue'
-  | 'leaving';
+type Phase = 'opening' | 'reminder' | 'choosing' | 'dimming' | 'fading' | 'timelapse' | 'leaving';
+
+/** Feed speed-up for the timelapse (kept outside the component so it never changes identity). */
+const FEED_TIMELAPSE = { rampMs: T.timelapse, startSpeed: T.timelapseFeedStart, maxSpeed: T.timelapseFeedMax };
+const CLOCK_RUN = { to: content.phone.lateTime, durationMs: T.timelapse };
 
 export default function NightBeforeScreen({ goTo, game, updateGame }: ScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
   const schedule = useTimers();
   const [phase, setPhase] = useState<Phase>('opening');
-  // Set the moment a choice / Continue is taken, so extra clicks or key presses do nothing.
+  const [messageShown, setMessageShown] = useState(false);
+  // Set the moment a choice is taken, so extra clicks or key presses do nothing.
   const locked = useRef(false);
-  const leaving = useRef(false);
-  const continueRef = useRef<HTMLButtonElement>(null);
 
   // Opening cutscene. Timers are cancelled automatically if the player leaves.
   useEffect(() => {
     schedule(() => setPhase('reminder'), T.browseBeforeReminder);
     schedule(() => setPhase('choosing'), T.browseBeforeReminder + T.readReminder);
   }, [schedule]);
-
-  useEffect(() => {
-    if (phase === 'continue') continueRef.current?.focus({ preventScroll: true });
-  }, [phase]);
 
   const choose = (choice: NightBeforeChoice) => {
     if (locked.current || phase !== 'choosing') return;
@@ -60,36 +51,33 @@ export default function NightBeforeScreen({ goTo, game, updateGame }: ScreenProp
       schedule(() => setPhase('fading'), T.phoneDim);
       schedule(() => goTo('next-morning'), T.phoneDim + T.fadeToBlack);
     } else {
-      setPhase('scrolling');
-      schedule(() => setPhase('consequence'), T.scrollBeforeMessage);
-      schedule(() => setPhase('continue'), T.scrollBeforeMessage + T.messageBeforeContinue);
+      // One continuous cutscene; no further clicks.
+      setPhase('timelapse');
+      schedule(() => setMessageShown(true), T.messageAfter);
+      schedule(() => setPhase('leaving'), T.timelapse);
+      schedule(() => goTo('next-morning'), T.timelapse + T.fadeToBlack);
     }
-  };
-
-  const handleContinue = () => {
-    if (leaving.current || phase !== 'continue') return;
-    leaving.current = true;
-    setPhase('leaving');
-    schedule(() => goTo('next-morning'), T.fadeToBlack);
   };
 
   const is = (...phases: Phase[]) => phases.includes(phase);
   const showReminder = is('reminder', 'choosing', 'dimming', 'fading');
   const showChoices = is('choosing', 'dimming', 'fading');
-  const keepScrolling = is('scrolling', 'consequence', 'continue', 'leaving');
-  const showMessage = is('consequence', 'continue', 'leaving');
-  const showContinue = is('continue', 'leaving');
+  const timelapse = is('timelapse', 'leaving');
 
   const timingVars = {
     '--fade-in-ms': `${T.fadeIn}ms`,
     '--choices-fade-ms': `${T.choicesFade}ms`,
     '--dim-ms': `${T.phoneDim}ms`,
     '--fade-ms': `${T.fadeToBlack}ms`,
+    '--darken-ms': `${T.roomDarken}ms`,
+    '--message-fade-ms': `${T.messageFade}ms`,
   } as CSSProperties;
 
   return (
     <main className="night" data-phase={phase} style={timingVars}>
       <BedroomBackdrop />
+      {/* the room fading into darkness during the timelapse (the phone stays lit above it) */}
+      <div className="night__darken" aria-hidden="true" />
       <div className="night__glow" aria-hidden="true" />
       <div className="night__scrim" aria-hidden="true" />
 
@@ -102,12 +90,14 @@ export default function NightBeforeScreen({ goTo, game, updateGame }: ScreenProp
         <div className="night__phone-slot">
           <Phone
             time={content.phone.time}
+            clockRun={timelapse ? CLOCK_RUN : null}
             appName={feed.appName}
             reminder={content.phone.reminder}
             showReminder={showReminder}
-            feedMoving={phase === 'opening' || keepScrolling}
-            flickEvery={keepScrolling ? T.flickEveryScrolling : T.flickEvery}
+            feedMode={phase === 'opening' ? 'browse' : timelapse ? 'timelapse' : 'stop'}
+            flickEvery={T.flickEvery}
             glide={T.glide}
+            feedTimelapse={FEED_TIMELAPSE}
             dimmed={is('dimming', 'fading')}
             reducedMotion={reducedMotion}
           />
@@ -130,21 +120,11 @@ export default function NightBeforeScreen({ goTo, game, updateGame }: ScreenProp
             ))}
           </div>
 
+          {/* fades in during the timelapse, in the space the choices leave (never over the phone) */}
           <div className="night__outcome">
-            <p className="night__message" aria-live="polite">
-              {showMessage ? content.consequence : ''}
+            <p className="night__message" aria-live="polite" data-visible={messageShown || undefined}>
+              {messageShown ? content.consequence : ''}
             </p>
-            {showContinue && (
-              <button
-                ref={continueRef}
-                type="button"
-                className="hand-button hand-button--primary night__continue"
-                aria-disabled={phase !== 'continue' || undefined}
-                onClick={handleContinue}
-              >
-                {content.continueLabel}
-              </button>
-            )}
           </div>
         </div>
       </div>

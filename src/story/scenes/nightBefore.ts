@@ -10,6 +10,8 @@ export const nightBefore = {
 
   phone: {
     time: '10:30 PM',
+    /** Where the clock ends up after "Scroll for a bit" (the timelapse). */
+    lateTime: '3:07 AM',
     reminder: {
       title: 'Soccer game',
       when: 'Tomorrow, 8:00 AM',
@@ -21,7 +23,6 @@ export const nightBefore = {
     { id: 'scroll', label: 'Scroll for a bit, then go to bed.' },
   ] satisfies { id: NightBeforeChoice; label: string }[],
 
-  /** Shown after choosing to scroll. */
+  /** Fades in during the late-night scrolling timelapse. */
   consequence: 'This action will have consequences…',
-  continueLabel: 'Continue',
 };

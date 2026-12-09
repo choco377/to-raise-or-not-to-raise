@@ -2,13 +2,21 @@ import { useEffect, useRef } from 'react';
 import { feed, type FeedPost } from '../../story/scenes/nightBefore.feed';
 import { Avatar, Icon, PostArt } from './feedArt';
 
+/**
+ * browse:    flick through posts every `flickEvery` ms
+ * stop:      finish the current glide and come to rest
+ * timelapse: scroll continuously, speeding up from `timelapse.startSpeed`
+ *            to `timelapse.maxSpeed` (phone-screens per second) over `timelapse.rampMs`
+ */
+export type FeedMode = 'browse' | 'stop' | 'timelapse';
+
 interface FeedProps {
-  /** true: keep flicking through posts. false: finish the current glide and stop. */
-  moving: boolean;
+  mode: FeedMode;
   /** ms between flicks */
   flickEvery: number;
   /** glide length (ms time constant) */
   glide: number;
+  timelapse: { rampMs: number; startSpeed: number; maxSpeed: number };
   /** Reduced motion: the feed stays still. */
   reducedMotion: boolean;
 }
@@ -22,14 +30,15 @@ const FLICKS = [0.62, 0.86, 0.55, 0.92, 0.7, 0.8];
  *
  * Scrolling is a requestAnimationFrame loop: every `flickEvery` ms a "flick"
  * moves the target down, and the feed glides toward it and eases to a stop,
- * like a thumb flick. The posts are rendered twice so the feed can loop.
+ * like a thumb flick. In timelapse mode the target moves continuously and
+ * faster and faster. The posts are rendered twice so the feed can loop.
  */
-export default function Feed({ moving, flickEvery, glide, reducedMotion }: FeedProps) {
+export default function Feed({ mode, flickEvery, glide, timelapse, reducedMotion }: FeedProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const storiesRef = useRef<HTMLDivElement>(null);
   const firstSetRef = useRef<HTMLDivElement>(null);
-  const settings = useRef({ moving, flickEvery, glide });
+  const settings = useRef({ mode, flickEvery, glide, timelapse });
   const kick = useRef<() => void>(() => {});
 
   // The animation loop lives as long as the feed is on screen.
@@ -41,26 +50,36 @@ export default function Feed({ moving, flickEvery, glide, reducedMotion }: FeedP
     let target = 0;
     let flicks = 0;
     let sinceFlick = settings.current.flickEvery * 0.6; // first flick comes quickly
+    let timelapseElapsed = 0;
 
     const step = (now: number) => {
       const s = settings.current;
       const dt = last ? Math.min(now - last, 64) : 16;
       last = now;
 
-      if (s.moving) {
+      const visible = viewportRef.current?.clientHeight ?? 300;
+      if (s.mode === 'browse') {
         sinceFlick += dt;
         if (sinceFlick >= s.flickEvery) {
           sinceFlick = 0;
-          const visible = viewportRef.current?.clientHeight ?? 300;
           target += visible * FLICKS[flicks++ % FLICKS.length];
         }
       } else {
-        sinceFlick = s.flickEvery * 0.6; // when scrolling resumes, flick again soon
+        sinceFlick = s.flickEvery * 0.6; // when browsing resumes, flick again soon
+      }
+
+      if (s.mode === 'timelapse') {
+        timelapseElapsed += dt;
+        const k = Math.min(timelapseElapsed / s.timelapse.rampMs, 1);
+        const speed = s.timelapse.startSpeed + (s.timelapse.maxSpeed - s.timelapse.startSpeed) * k * k; // eases in
+        target += (visible * speed * dt) / 1000;
+      } else {
+        timelapseElapsed = 0;
       }
 
       offset += (target - offset) * (1 - Math.exp(-dt / s.glide));
       // End the glide cleanly instead of creeping by fractions of a pixel.
-      const settled = !s.moving && Math.abs(target - offset) < 1.5;
+      const settled = s.mode === 'stop' && Math.abs(target - offset) < 1.5;
       if (settled) offset = target;
 
       // Loop: once the first copy of the posts has scrolled past, jump back by one copy.
@@ -85,7 +104,7 @@ export default function Feed({ moving, flickEvery, glide, reducedMotion }: FeedP
     kick.current = () => {
       if (!raf) raf = requestAnimationFrame(step);
     };
-    if (settings.current.moving) kick.current();
+    if (settings.current.mode !== 'stop') kick.current();
 
     return () => {
       cancelAnimationFrame(raf);
@@ -96,9 +115,9 @@ export default function Feed({ moving, flickEvery, glide, reducedMotion }: FeedP
 
   // Pass new settings to the running loop (and wake it up if it should move).
   useEffect(() => {
-    settings.current = { moving, flickEvery, glide };
-    if (moving) kick.current();
-  }, [moving, flickEvery, glide]);
+    settings.current = { mode, flickEvery, glide, timelapse };
+    if (mode !== 'stop') kick.current();
+  }, [mode, flickEvery, glide, timelapse]);
 
   const posts = feed.posts.map((post, i) => <Post key={i} post={post} />);
 

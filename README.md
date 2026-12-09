@@ -34,6 +34,7 @@ npm run preview  # preview the production build
 | Feed illustrations, profile pictures, icons | `src/components/bedroom/feedArt.tsx` |
 | Title flag illustration | `src/components/RefereeFlag.tsx` |
 | Shared styles: colors, fonts, paper, buttons, focus, fades, reduced motion | `src/styles/global.css` |
+| Clock time helpers (e.g. 11:59 PM → 12:00 AM) | `src/utils/clock.ts` |
 | Fonts and paper texture | `src/assets/` |
 
 ## How the story works so far
@@ -44,7 +45,10 @@ npm run preview  # preview the production build
    down over it, the feed glides to a stop, and after a moment to read, the two choices
    fade in at the bottom. The choice is saved as `game.nightBefore`:
    - `'sleep'` – will lead to arriving at the soccer field
-   - `'scroll'` – will lead to waking up late
+   - `'scroll'` – will lead to waking up late. Choosing it plays a short timelapse with no
+     further clicks: the feed speeds up, the phone clock races from 10:30 PM past midnight
+     to 3:07 AM, the room fades into darkness while the phone stays lit, "This action will
+     have consequences…" fades in, and the scene fades to black.
 3. Both currently end at a temporary **"The next morning…"** screen, which can read
    `game.nightBefore` when the morning scenes are built.
 

@@ -1,5 +1,5 @@
 /**
- * Every timing in scene 1, in milliseconds. Change the pacing here.
+ * Every timing in scene 1, in milliseconds (unless noted). Change the pacing here.
  *
  * Opening cutscene:
  *   fade in → feed scrolls (browseBeforeReminder) → reminder slides in,
@@ -17,8 +17,6 @@ export const NIGHT_BEFORE_TIMING = {
 
   /** Feed: time between thumb flicks while browsing. */
   flickEvery: 1250,
-  /** Feed: time between flicks after choosing to keep scrolling (a little faster). */
-  flickEveryScrolling: 900,
   /** Feed: how quickly each flick glides to a stop (higher = longer glide). */
   glide: 320,
 
@@ -27,8 +25,14 @@ export const NIGHT_BEFORE_TIMING = {
   /** ...then the room fades to black, then the morning screen. */
   fadeToBlack: 1500,
 
-  /** "Scroll for a bit": feed scrolls, then the message appears... */
-  scrollBeforeMessage: 2600,
-  /** ...and stays this long before Continue appears. */
-  messageBeforeContinue: 2200,
+  /**
+   * "Scroll for a bit": one continuous timelapse, then fade to black → next morning.
+   * Total ≈ timelapse + fadeToBlack ≈ 8.5 s. No click needed.
+   */
+  timelapse: 7000, // feed speeds up, clock races from 10:30 PM to lateTime, room goes dark
+  timelapseFeedStart: 0.35, // feed speed at the start, in phone-screens per second
+  timelapseFeedMax: 6, // feed speed at the end
+  roomDarken: 5500, // how long the room takes to fade into darkness (phone stays lit)
+  messageAfter: 2000, // "This action will have consequences…" starts fading in...
+  messageFade: 1800, // ...over this long
 };

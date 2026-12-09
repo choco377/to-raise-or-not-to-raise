@@ -39,6 +39,21 @@
   height: 100%;
 }
 
+/* "Scroll for a bit": the room slowly sinks into darkness; the phone (above) stays lit */
+.night__darken {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #020307;
+  opacity: 0;
+  transition: opacity var(--darken-ms, 5500ms) ease-in;
+}
+
+.night[data-phase='timelapse'] .night__darken,
+.night[data-phase='leaving'] .night__darken {
+  opacity: 0.94;
+}
+
 /* light from the phone screen spilling into the dark room */
 .night__glow {
   position: absolute;
@@ -175,10 +190,6 @@
   pointer-events: none;
 }
 
-.night__outcome > * {
-  pointer-events: auto;
-}
-
 .night__message {
   margin: 0;
   text-align: center;
@@ -188,19 +199,14 @@
   color: var(--paper);
   text-shadow: 0 2px 10px rgb(0 0 0 / 0.6);
   transform: rotate(-1deg);
+
+  /* fades in subtly during the timelapse */
+  opacity: 0;
+  transition: opacity var(--message-fade-ms, 1800ms) ease-in-out;
 }
 
-.night[data-phase='consequence'] .night__message {
-  animation: night-rise-in 900ms ease-out both;
-}
-
-.night__continue {
-  animation: night-rise-in 500ms ease-out both;
-}
-
-@keyframes night-rise-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: none; }
+.night__message[data-visible] {
+  opacity: 1;
 }
 
 /* ---------- fades ---------- */
@@ -218,11 +224,6 @@
 @keyframes night-from-black {
   from { opacity: 1; }
   to   { opacity: 0; }
-}
-
-@keyframes night-fade-only {
-  from { opacity: 0; }
-  to   { opacity: 1; }
 }
 
 /* ---------- screen sizes ---------- */
@@ -304,9 +305,12 @@
       visibility 0s !important;
   }
 
-  .night[data-phase='consequence'] .night__message,
-  .night__continue {
-    animation: night-fade-only 600ms ease both !important;
+  .night__message {
+    transition: opacity var(--message-fade-ms, 1800ms) ease-in-out !important;
+  }
+
+  .night__darken {
+    transition: opacity var(--darken-ms, 5500ms) ease-in !important;
   }
 
   .night__glow {

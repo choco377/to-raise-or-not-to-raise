@@ -1,17 +1,29 @@
-import Feed from './Feed';
+import { useEffect, useState } from 'react';
+import { formatClock, minutesBetween, parseClock } from '../../utils/clock';
+import Feed, { type FeedMode } from './Feed';
 import { Avatar, Icon } from './feedArt';
 import './Phone.css';
 
+interface ClockRun {
+  /** Clock time to end at, e.g. "3:07 AM". */
+  to: string;
+  /** How long the run takes, in ms. */
+  durationMs: number;
+}
+
 interface PhoneProps {
+  /** Clock time shown in the status bar, e.g. "10:30 PM". */
   time: string;
+  /** When set, the clock races forward from `time` to `clockRun.to`. */
+  clockRun: ClockRun | null;
   appName: string;
   reminder: { title: string; when: string };
   /** Slide the reminder notification down over the feed. */
   showReminder: boolean;
-  /** Feed keeps flicking (true) or glides to a stop (false). */
-  feedMoving: boolean;
+  feedMode: FeedMode;
   flickEvery: number;
   glide: number;
+  feedTimelapse: { rampMs: number; startSpeed: number; maxSpeed: number };
   /** Turn the screen down (putting the phone aside). */
   dimmed: boolean;
   reducedMotion: boolean;
@@ -29,7 +41,7 @@ export default function Phone(props: PhoneProps) {
       <div className="phone__body">
         <div className="phone__screen">
           <div className="phone__status">
-            <span className="phone__time">{time}</span>
+            <PhoneClock from={time} run={props.clockRun} reducedMotion={props.reducedMotion} />
             <StatusIcons />
           </div>
 
@@ -42,9 +54,10 @@ export default function Phone(props: PhoneProps) {
           </div>
 
           <Feed
-            moving={props.feedMoving}
+            mode={props.feedMode}
             flickEvery={props.flickEvery}
             glide={props.glide}
+            timelapse={props.feedTimelapse}
             reducedMotion={props.reducedMotion}
           />
 
@@ -73,6 +86,49 @@ export default function Phone(props: PhoneProps) {
       </div>
     </div>
   );
+}
+
+/**
+ * The status-bar clock. Normally shows `from`. With a `run`, it races forward to
+ * `run.to`, slowly at first and faster and faster (matching the feed), passing
+ * midnight correctly. With reduced motion it moves in a few calm steps instead.
+ * It keeps its own state so its rapid updates don't redraw the rest of the phone.
+ */
+function PhoneClock({ from, run, reducedMotion }: { from: string; run: ClockRun | null; reducedMotion: boolean }) {
+  const [label, setLabel] = useState(from);
+  const to = run?.to;
+  const durationMs = run?.durationMs ?? 0;
+
+  useEffect(() => {
+    setLabel(from);
+    if (!to) return;
+    const start = parseClock(from);
+    const span = minutesBetween(from, to);
+    const show = (progress: number) => setLabel(formatClock(start + span * progress));
+
+    if (reducedMotion) {
+      const steps = 4;
+      let step = 0;
+      const id = window.setInterval(() => {
+        step += 1;
+        show(step / steps);
+        if (step >= steps) window.clearInterval(id);
+      }, durationMs / steps);
+      return () => window.clearInterval(id);
+    }
+
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - t0) / durationMs, 1);
+      show(p * p); // speeds up over time
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [from, to, durationMs, reducedMotion]);
+
+  return <span className="phone__time">{label}</span>;
 }
 
 function StatusIcons() {
