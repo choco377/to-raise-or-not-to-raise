@@ -34,9 +34,9 @@ export const field = {
   instruction: 'Take a look around.',
   /** Hover / focus name tags on the objects lying on the grass. */
   labels: {
-    ball: 'Soccer ball',
+    ball: 'Soccer Ball',
     clipboard: 'Clipboard',
-    flag: 'Assistant referee flag',
+    flag: 'Linesman Flag',
   } satisfies Record<FieldObjectId, string>,
 
   /** The clipboard, seen up close: the match sheet. */
@@ -47,7 +47,7 @@ export const field = {
   },
 
   ball: {
-    title: 'Soccer ball',
+    title: 'Soccer Ball',
     paragraphs: [
       'Soccer is played between two teams of 11 players, including a goalkeeper on each side. Each team tries to score by getting the ball into the other team’s goal. Whoever scores more goals wins.',
       'The match lasts 90 minutes, split into two 45-minute halves. The referee can add time at the end of each half to make up for stoppages.',
