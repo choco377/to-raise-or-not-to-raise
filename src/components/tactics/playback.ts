@@ -128,5 +128,7 @@ export function usePlayback({ pauseAtPass, reducedMotion, lead = 500 }: Playback
   }, [run]);
 
   const replay = useCallback(() => setRun((r) => r + 1), []);
-  return { t, phase, replay, run };
+  /** True from the moment the ball is played (decisions can be made from here on). */
+  const passed = t >= PLAY_TIMES.pass;
+  return { t, phase, passed, replay, run };
 }

@@ -8,7 +8,7 @@ interface FieldPanelProps {
   variant?: 'paper' | 'clipboard';
   /** The panel's text. Scrolls on its own if the screen is short, so the controls stay visible. */
   children: ReactNode;
-  /** Buttons along the bottom, e.g. "What is offsides?" and "Skip". */
+  /** Buttons along the bottom, e.g. "What is offside?" and "Skip". */
   actions?: ReactNode;
 }
 

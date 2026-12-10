@@ -168,7 +168,7 @@ export const PRACTICE: PracticeExample[] = [
       goalkeeper: { pre: [50, -3], pass: [50, -3.5], recv: [49.5, -2], end: [49, -1] },
       defenders: [
         { pre: [34, -4], pass: [34, -5], recv: [35, -2], end: [36, -0.5] },
-        { pre: [29, -12], pass: [30, -12.5], recv: [31, -12], end: [31.5, -11.5] },
+        { pre: [25, -12], pass: [26, -12.5], recv: [27, -12], end: [27.5, -11.5] },
       ],
       ball: { pass: [41.6, -14.8], recv: [38.9, 4.2], end: [41.6, 3.1] },
     },

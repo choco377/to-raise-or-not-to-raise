@@ -243,6 +243,13 @@
   font-size: 1.2rem;
 }
 
+/* a call made during the play: locked in, the other option dimmed */
+.offside .offside__call--chosen:disabled {
+  opacity: 1;
+  background: var(--yellow);
+  box-shadow: 2px 3px 0 var(--ink);
+}
+
 .offside__start {
   flex: none;
 }

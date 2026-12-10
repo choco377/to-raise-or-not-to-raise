@@ -124,7 +124,10 @@ export default function TacticsBoard({
       const end: P = [lineA, land ? -LMAX + 1 : LMAX - 1];
       add('line', end, call.lineBy === 'ball' && overlays.ballLine ? L.ballLine : L.line, 'board-tag--line', 0, land ? ['right', 'left'] : ['above-left', 'below-left']);
     }
-    if (overlays.receiverMark) add('mark', receiver, overlays.receiverMark.text, `board-tag--${overlays.receiverMark.kind}`, R_PLAYER + 7, ['above', 'below']);
+    if (overlays.receiverMark) {
+      const text = show.has('receiver') ? `${L.receiver} · ${overlays.receiverMark.text}` : overlays.receiverMark.text;
+      add('mark', receiver, text, `board-tag--${overlays.receiverMark.kind}`, R_PLAYER + 7, ['above', 'below']);
+    }
     else if (show.has('receiver')) add('receiver', receiver, L.receiver, 'board-tag--red', R_PLAYER, ['above', 'below']);
     if (show.has('secondLast')) add('second', secondLast, L.secondLast, 'board-tag--blue', R_PLAYER, ['below', 'above']);
     if (show.has('passer')) add('passer', passer, L.passer, 'board-tag--red', R_PLAYER, ['above', 'below']);

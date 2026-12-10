@@ -59,7 +59,7 @@ export const field = {
     paragraphs: [
       'You’re the assistant referee. You’ll watch the touchline and help the center referee make calls. In this game, your most important responsibility is calling offsides.',
     ],
-    whatIsOffside: 'What is offsides?',
+    whatIsOffside: 'What is offside?',
     skip: 'Skip',
   },
 

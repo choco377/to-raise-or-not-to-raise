@@ -29,14 +29,21 @@ function markFor(call: OffsideCall): BoardOverlays['receiverMark'] {
  * Practice: four short passing plays. Watch, then raise the flag or keep it down.
  * No timer, no score; the answer comes only from the stored positions at the pass.
  * Nothing here is saved to the story.
+ *
+ * The call can be made from the moment the ball is played. A call made while the
+ * play is still running is locked in, the play finishes, and then the feedback
+ * appears: exactly the same feedback as a call made afterwards.
  */
 export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
   const orientation = useOrientation();
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<Choice | null>(null);
+  /** The feedback is showing (the call is in and the play has finished). */
+  const [revealed, setRevealed] = useState(false);
   const [run, setRun] = useState(0);
   const [phase, setPhase] = useState<PlaybackPhase>('ready');
+  const [passed, setPassed] = useState(false);
   const [watched, setWatched] = useState(false);
   /** After answering: the still freeze-frame, or a replay of the play. */
   const [view, setView] = useState<'freeze' | 'replay'>('freeze');
@@ -55,7 +62,9 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
   const goToExample = (i: number) => {
     setIndex(i);
     setChoice(null);
+    setRevealed(false);
     setWatched(false);
+    setPassed(false);
     setView('freeze');
     setPhase('ready');
   };
@@ -66,24 +75,34 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
 
   useEffect(() => {
     if (phase === 'done') setWatched(true);
-    if (phase === 'done' && choice && view === 'replay') {
+    // a call made during the play: show the feedback once the play has finished
+    if (phase === 'done' && choice && !revealed) setRevealed(true);
+    if (phase === 'done' && revealed && view === 'replay') {
       const id = window.setTimeout(() => setView('freeze'), 900);
       return () => clearTimeout(id);
     }
-  }, [phase, choice, view]);
+  }, [phase, choice, revealed, view]);
 
   useEffect(() => {
-    if (choice) verdictRef.current?.focus({ preventScroll: true });
-  }, [choice]);
+    if (revealed) verdictRef.current?.focus({ preventScroll: true });
+  }, [revealed]);
 
   const onPhase = useCallback((p: PlaybackPhase) => setPhase(p), []);
+  const onPassed = useCallback((v: boolean) => v && setPassed(true), []);
+  const decide = (c: Choice) => {
+    if (choice) return; // locked in
+    setChoice(c);
+    if (phase === 'done') setRevealed(true);
+  };
+  const canDecide = !choice && (passed || watched);
   const replay = () => {
-    if (choice) setView('replay');
+    if (revealed) setView('replay');
     setRun((r) => r + 1);
   };
 
+  // labels for the passer, receiver and second-last opponent appear only with the feedback
   const freezeOverlays: BoardOverlays = {
-    labels: ['passer', 'secondLast'],
+    labels: ['passer', 'receiver', 'secondLast'],
     line: 'emph',
     ballLine: true,
     receiverMark: markFor(call),
@@ -95,7 +114,7 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
 
   const board = finished ? (
     <TacticsBoard play={DEMO_ONSIDE} t={0} orientation={orientation} label={label} />
-  ) : choice && view === 'freeze' ? (
+  ) : revealed && view === 'freeze' ? (
     <TacticsBoard key={`freeze-${index}`} play={example.play} t={PLAY_TIMES.pass} orientation={orientation} overlays={freezeOverlays} label={`${label} Freeze-frame at the moment of the pass.`} />
   ) : (
     <PlayStage
@@ -103,9 +122,9 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
       play={example.play}
       orientation={orientation}
       reducedMotion={reducedMotion}
-      pauseAtPass={choice ? REPLAY_PAUSE : 0}
+      pauseAtPass={revealed ? REPLAY_PAUSE : 0}
       overlays={(p, t) =>
-        choice
+        revealed
           ? {
               labels: ['passer', 'receiver', 'secondLast'],
               line: p === 'paused' ? 'emph' : 'show',
@@ -114,15 +133,16 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
               ghost: t > PLAY_TIMES.pass ? (call.offside ? 'offside' : 'onside') : undefined,
               passTag: p === 'paused',
             }
-          : { labels: ['passer', 'receiver', 'secondLast'] }
+          : {}
       }
       label={label}
       onPhase={onPhase}
+      onPassed={onPassed}
     />
   );
 
   return (
-    <main className="scene scene--light offside offside--practice" data-example={finished ? 'done' : index + 1} data-answered={choice ?? undefined}>
+    <main className="scene scene--light offside offside--practice" data-example={finished ? 'done' : index + 1} data-answered={choice ?? undefined} data-revealed={revealed || undefined}>
       <BackToTitle onClick={() => goTo('title')} />
       <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
         {content.heading}
@@ -161,24 +181,33 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
                 {content.exampleOf(index + 1, PRACTICE.length)}
               </h2>
 
-              {!choice ? (
+              {!revealed ? (
                 <>
-                  <p className="offside__caption">{content.prompt}</p>
+                  <p className="offside__caption" aria-live="polite">
+                    {choice ? content.locked : content.prompt}
+                  </p>
                   <div className="offside__decide">
-                    <button type="button" className="hand-button offside__call" disabled={!watched} onClick={() => setChoice('raise')}>
-                      <FlagIcon up />
-                      {content.raise}
-                    </button>
-                    <button type="button" className="hand-button offside__call" disabled={!watched} onClick={() => setChoice('down')}>
-                      <FlagIcon up={false} />
-                      {content.keepDown}
-                    </button>
+                    {(['raise', 'down'] as const).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        className={`hand-button offside__call${choice === c ? ' offside__call--chosen' : ''}`}
+                        disabled={!canDecide}
+                        aria-pressed={choice ? choice === c : undefined}
+                        onClick={() => decide(c)}
+                      >
+                        <FlagIcon up={c === 'raise'} />
+                        {c === 'raise' ? content.raise : content.keepDown}
+                      </button>
+                    ))}
                   </div>
-                  <div className="offside__controls offside__controls--quiet">
-                    <button type="button" className="hand-button" onClick={replay}>
-                      {content.replay}
-                    </button>
-                  </div>
+                  {!choice && (
+                    <div className="offside__controls offside__controls--quiet">
+                      <button type="button" className="hand-button" onClick={replay}>
+                        {content.replay}
+                      </button>
+                    </div>
+                  )}
                 </>
               ) : (
                 <>

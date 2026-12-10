@@ -16,7 +16,7 @@ import './OffsideScreens.css';
 const PAUSE_AT_PASS = 2800;
 
 /**
- * "What is offsides?": a short visual tutorial on a tactics board.
+ * "What is offside?": a short visual tutorial on a tactics board.
  * setup → the invisible line → offside demo → onside demo → good to know → practice.
  * Next / Back / Replay let the player go at their own pace.
  */

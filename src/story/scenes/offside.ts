@@ -91,7 +91,8 @@ export const tutorial = {
 export const practice = {
   heading: 'Try it yourself',
   exampleOf: (n: number, total: number) => `Example ${n} of ${total}`,
-  prompt: 'Watch the pass. Then make your call.',
+  prompt: 'Watch the pass. Make your call once the ball is played.',
+  locked: 'Call made. Watch the play finish.',
   raise: 'Raise the flag',
   keepDown: 'Keep the flag down',
   correct: 'Correct',
