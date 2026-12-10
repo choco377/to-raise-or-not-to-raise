@@ -21,14 +21,16 @@
 
 .offside__board-slot {
   container-type: size;
-  height: min(52vh, calc((100vw - 2rem) * 460 / 520 + 0.5rem));
+  height: min(52vh, calc((100vw - 2rem) * 460 / 520 + 3.5rem));
   display: grid;
   place-items: center;
 }
 
 /* the board fits inside its slot, leaving room for its wooden frame */
 .offside__board {
-  width: min(calc(100cqw - 32px), calc((100cqh - 32px) * var(--board-ar)));
+  --strip-h: 2rem;
+  /* the field fits its slot, leaving room for its wooden frame and the strip above it */
+  width: min(calc(100cqw - 32px), calc((100cqh - 32px - var(--strip-h) - 0.95rem) * var(--board-ar)));
 }
 
 /* wide screens: captions on the left (under the back button), board on the right */
@@ -55,23 +57,63 @@
   }
 }
 
-/* the guided explanation uses a simpler board with its own shape (see ThroughBallBoard.tsx) */
-.offside--guide .offside__layout {
-  --board-ar: 580 / 660;
-}
+/* ---------- the guided explanation ---------- */
 
-.offside--guide .offside__board-slot {
-  height: min(36vh, calc((100vw - 2rem) * 660 / 580 + 0.5rem));
-}
-
-/* the explanation's own title already says "What is offside?" */
+/* its step title already says what it is */
 .offside--guide .offside__kicker {
   display: none;
 }
 
-/* the explanation's text sits a little tighter so the ending fits on phones */
+.offside__step {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.7;
+}
+
+/* the text sits a little tighter so each step fits on phones; it fills the card,
+   so the buttons below it never move as captions appear */
 .offside--guide .offside__captions {
   gap: 0.45rem;
+  flex: 1 1 auto;
+}
+
+.offside--guide .offside__links {
+  margin-top: 0;
+}
+
+/* Replay and Next sit in fixed slots, so they never move between steps
+   (the right-hand slot fits "Try it yourself" too) */
+.offside .offside__controls--guide {
+  display: grid;
+  grid-template-columns: auto 10.5rem;
+  justify-content: end;
+  align-items: center;
+}
+
+.offside .offside__controls--guide .hand-button--primary {
+  justify-self: stretch;
+}
+
+.offside .offside__controls--guide .hand-button {
+  white-space: nowrap;
+}
+
+/* the narrowest phones: slightly smaller buttons so both slots fit on one row */
+@media (max-width: 360px) {
+  .offside .offside__controls--guide {
+    grid-template-columns: auto 9rem;
+  }
+
+  .offside .offside__controls--guide .hand-button {
+    font-size: 1.02rem;
+    padding-inline: 0.7em;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .offside--guide .offside__side {
+    align-self: stretch;
+  }
 }
 
 .offside--guide .offside__caption--verdict {
@@ -79,23 +121,13 @@
 }
 
 .offside--guide .offside__side {
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 @media (max-height: 520px) {
   .offside--guide .offside__caption {
     font-size: 1rem;
     line-height: 1.32;
-  }
-}
-
-@media (min-aspect-ratio: 1/1) {
-  .offside--guide .offside__layout {
-    --board-ar: 660 / 580;
-  }
-
-  .offside--guide .offside__board-slot {
-    height: auto;
   }
 }
 
@@ -370,7 +402,25 @@
 /* short tall screens (small phones): a slightly smaller board */
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .offside__board-slot {
-    height: min(44vh, calc((100vw - 2rem) * 460 / 520 + 0.5rem));
+    height: min(32vh, calc((100vw - 2rem) * 460 / 520 + 3.5rem));
+  }
+
+  .offside--guide .offside__step {
+    display: none;
+  }
+
+  .offside .offside__title {
+    font-size: 1.2rem;
+  }
+
+  .offside__links {
+    gap: 0 0.6rem;
+  }
+
+  .offside__link {
+    font-size: 0.86rem;
+    min-height: 32px;
+    padding-block: 0.2rem;
   }
 
   .offside__layout {
@@ -388,9 +438,29 @@
   }
 }
 
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
-  .offside--guide .offside__board-slot {
-    height: min(34vh, calc((100vw - 2rem) * 660 / 580 + 0.5rem));
+/* narrow phones held upright: a slightly smaller field, tighter text, links on one row */
+@media (max-aspect-ratio: 1/1) and (max-width: 480px) {
+  .offside__board-slot {
+    height: min(40vh, calc((100vw - 2rem) * 460 / 520 + 3.5rem));
+  }
+
+  .offside__caption,
+  .offside__notes li {
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .offside__links {
+    gap: 0.1rem 0.75rem;
+  }
+
+  .offside__link {
+    font-size: 0.92rem;
+    min-height: 36px;
+  }
+
+  .offside__verdict {
+    font-size: 1.35rem;
   }
 }
 
@@ -402,11 +472,7 @@
   }
 
   .offside__board-slot {
-    width: calc((100vh - 1.5rem) * 460 / 520);
-  }
-
-  .offside--guide .offside__board-slot {
-    width: calc((100vh - 1.5rem) * 660 / 580 * 0.8);
+    width: calc((100vh - 4.5rem) * 460 / 520);
   }
 
   .offside__side {
@@ -422,7 +488,22 @@
 
   .offside__caption,
   .offside__notes li {
-    font-size: 1.02rem;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .offside__verdict {
+    font-size: 1.25rem;
+  }
+
+  .offside .flag-icon {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .offside__link {
+    font-size: 0.95rem;
+    min-height: 34px;
   }
 }
 

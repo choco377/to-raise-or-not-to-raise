@@ -147,7 +147,7 @@ export const PRACTICE: PracticeExample[] = [
       ],
       ball: { pass: [20.3, 10], recv: [40.6, -8.8], end: [44.6, -7.6] },
     },
-    explain: 'At the pass, the receiver was exactly level with the second-last opponent. Level is onside. Keep the flag down.',
+    explain: 'At the pass, the receiver was exactly level with the second-last opponent. Level means the attacker is the same distance from the goal line as the second-last opponent. Being level is allowed. Keep the flag down.',
   },
   {
     // behind the ball, though beyond the second-last opponent
@@ -162,7 +162,7 @@ export const PRACTICE: PracticeExample[] = [
       ],
       ball: { pass: [41.6, -14.8], recv: [38.9, 4.2], end: [41.6, 3.1] },
     },
-    explain: 'The ball was nearer the goal than the second-last opponent, so the ball set the line. At the pass, the receiver was behind the ball. Keep the flag down.',
+    explain: 'The ball was closer to the goal than the second-last opponent, so the line followed the ball. At the pass, the receiver was beyond the defender but behind the ball, so not beyond both. Keep the flag down.',
   },
 ];
 

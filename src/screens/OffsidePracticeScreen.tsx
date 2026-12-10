@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import BackToTitle from '../components/BackToTitle';
 import PlayStage from '../components/tactics/PlayStage';
 import TacticsBoard, { type BoardOverlays } from '../components/tactics/TacticsBoard';
+import { frameFromPlay } from '../components/tactics/frames';
 import { FlagIcon } from '../components/tactics/FlagIcon';
 import type { PlaybackPhase } from '../components/tactics/playback';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -20,7 +21,7 @@ const REPLAY_PAUSE = 1800;
 function markFor(call: OffsideCall): BoardOverlays['receiverMark'] {
   if (call.offside) return { kind: 'offside', text: L.beyond };
   if (call.lineBy === 'ball' && call.behindBall) return { kind: 'onside', text: L.behindBall };
-  if (call.level) return { kind: 'onside', text: L.levelOnside };
+  if (call.level) return { kind: 'onside', text: L.level };
   return { kind: 'onside', text: L.behind };
 }
 
@@ -106,15 +107,16 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
     ballLine: true,
     receiverMark: markFor(call),
     passTag: true,
+    level: call.level,
   };
   const label = finished
     ? content.done
-    : `${content.exampleOf(index + 1, PRACTICE.length)}. A red passer plays the ball to a red receiver.`;
+    : `${content.exampleOf(index + 1, PRACTICE.length)}. A blue passer plays the ball to a blue receiver.`;
 
   const board = finished ? (
-    <TacticsBoard play={DEMO_ONSIDE} t={0} orientation={orientation} label={label} />
+    <TacticsBoard frame={frameFromPlay(DEMO_ONSIDE, 0)} orientation={orientation} label={label} />
   ) : revealed && view === 'freeze' ? (
-    <TacticsBoard key={`freeze-${index}`} play={example.play} t={PLAY_TIMES.pass} orientation={orientation} overlays={freezeOverlays} label={`${label} Freeze-frame at the moment of the pass.`} />
+    <TacticsBoard key={`freeze-${index}`} frame={frameFromPlay(example.play, PLAY_TIMES.pass)} orientation={orientation} overlays={freezeOverlays} label={`${label} Freeze-frame at the moment of the pass.`} />
   ) : (
     <PlayStage
       key={`${index}-${run}`}
@@ -131,6 +133,7 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
               receiverMark: p === 'paused' ? markFor(call) : undefined,
               ghost: t > PLAY_TIMES.pass ? (call.offside ? 'offside' : 'onside') : undefined,
               passTag: p === 'paused',
+              level: p === 'paused' && call.level,
             }
           : {}
       }

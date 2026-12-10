@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Play } from '../../story/scenes/offside.plays';
 import TacticsBoard, { type BoardOverlays, type Orientation } from './TacticsBoard';
+import { frameFromPlay } from './frames';
 import { usePlayback, type PlaybackPhase } from './playback';
 
 interface PlayStageProps {
@@ -31,7 +32,7 @@ export default function PlayStage({ play, orientation, reducedMotion, pauseAtPas
   }, [passed, onPassed]);
   return (
     <div className="play-stage" data-phase={phase} data-passed={passed || undefined}>
-      <TacticsBoard play={play} t={t} orientation={orientation} overlays={overlays(phase, t)} label={label} />
+      <TacticsBoard frame={frameFromPlay(play, t)} orientation={orientation} overlays={overlays(phase, t)} label={label} />
     </div>
   );
 }

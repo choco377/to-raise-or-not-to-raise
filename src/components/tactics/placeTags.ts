@@ -16,6 +16,8 @@ export interface TagSpec {
   /** Radius of what the tag points at (0 for a point). */
   r: number;
   prefer: Side[];
+  /** Always show (even if it has to touch another label). */
+  keep?: boolean;
 }
 
 export interface PlacedTag extends TagSpec {
@@ -82,16 +84,19 @@ export function placeTags(
     const w = Math.ceil(textWidth(s.text, fontPx, s.cls.includes('chalk')) + fontPx + 6);
     const remembered = memory.get(s.key);
     const order = [...(remembered ? [remembered] : []), ...s.prefer, ...ALL].filter((v, i, arr) => arr.indexOf(v) === i);
-    let best: { side: Side; rect: Rect; cost: number } | null = null;
+    let best: { side: Side; rect: Rect; cost: number; onTags: number } | null = null;
     for (const side of order) {
       const rect = rectFor(s, side, w, h, W, H);
-      let cost = 0;
-      for (const p of placed) cost += overlapRR(rect, p) * 3;
+      let onTags = 0;
+      for (const p of placed) onTags += overlapRR(rect, p);
+      let cost = onTags * 3;
       for (const c of obstacles) cost += overlapRC(rect, c);
-      if (!best || cost < best.cost) best = { side, rect, cost };
+      if (!best || cost < best.cost) best = { side, rect, cost, onTags };
       if (cost === 0) break;
     }
     if (!best) continue;
+    // on a crowded (small) board, leave a label out rather than stack it on another one
+    if (best.onTags > 0 && !s.keep) continue;
     memory.set(s.key, best.side);
     placed.push(best.rect);
     out.push({ ...s, left: best.rect.x, top: best.rect.y, side: best.side });

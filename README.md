@@ -31,8 +31,8 @@ npm run preview  # preview the production build
 | Waking up late (dead end, Try again) | `src/screens/WokeLateScreen.tsx` + `.css` |
 | The soccer field (explore 3 objects) | `src/screens/FieldScreen.tsx` + `.css` |
 | Offside tutorial and practice | `src/screens/OffsideTutorialScreen.tsx`, `OffsidePracticeScreen.tsx` + `OffsideScreens.css` |
-| Offside wording / stored plays (positions at the pass) | `src/story/scenes/offside.ts`, `offside.throughBall.ts` (explanation), `offside.plays.ts` (practice) |
-| Boards, playback (incl. the explanation's slow-downs), label placement | `src/components/tactics/` |
+| Offside wording / stored plays (positions at the pass) | `src/story/scenes/offside.ts`, `offside.throughBall.ts` (guided steps), `offside.plays.ts` (practice) |
+| The shared field (`TacticsBoard`), frames, playback (incl. the guided slow-downs), label placement | `src/components/tactics/` |
 | Temporary "Ready for kickoff." stop (Skip, Start Match) | `src/screens/KickoffScreen.tsx` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
@@ -76,11 +76,12 @@ npm run preview  # preview the production build
      sheet, up close), the ball and the assistant referee flag lie on the grass; each can
      be clicked, tapped or reached with Tab. The flag's panel has **What is offside?**
      and **Skip** (temporary stop: "Ready for kickoff.", with **Back to field**).
-4. **What is offside?** A simple animated explanation: one red defender, a blue passer and
-   receiver, the ball, and a dashed line through the defender (blue attacks; the goalkeeper
-   is off the diagram). The same through ball is shown twice, offside then onside, as one
-   continuous animation that slows into the pass, holds, speeds up, and slows into the
-   touch. Then **Try it yourself**: four practice plays
+4. **What is offside?** Four short guided steps on the same field as practice (blue
+   attacks, red defends, red goalkeeper "GK"): who's who and the line through the
+   second-last opponent; an offside through ball; the onside version; and what happens
+   when the ball is closer to the goal than the second-last opponent (the line follows the
+   ball). Each play slows into the pass, holds, speeds up, and slows into the touch.
+   Replay and Next work at any moment. Then **Try it yourself**: four practice plays
    (raise the flag or keep it down, no timer, no score). The call can be made from the
    moment the ball is played; an early call is locked in and the play finishes first.
    Player labels appear only with the feedback, alongside a freeze-frame of the

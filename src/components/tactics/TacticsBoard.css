@@ -1,4 +1,50 @@
-/* The tactics board: green felt in a wooden frame, chalk lines, magnet-style players. */
+/* The field for the offside explanation and practice: green felt in a wooden frame,
+   chalk lines, magnet-style players, with the direction of play in a strip above. */
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem; /* clears the wooden frame */
+}
+
+.pitch__strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: var(--strip-h, 2rem);
+}
+
+.pitch--portrait .pitch__strip {
+  justify-content: center;
+}
+
+.pitch__attack,
+.pitch__goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.1em 0.65em;
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgb(251 248 241 / 0.92);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 1.5px 2px 0 rgb(29 29 27 / 0.45);
+}
+
+.pitch__goal {
+  background: #ffe1dc;
+}
+
+.pitch__arrow {
+  width: 1.6em;
+  height: 0.8em;
+  flex: none;
+}
 
 .tactics-board {
   position: relative;
@@ -35,13 +81,38 @@
 }
 
 .board-player--keeper {
-  fill: #2f5fae;
+  fill: #b83a35;
 }
 
+/* "GK" on the goalkeeper */
+.board-keeper-label {
+  fill: #fff;
+  font-family: var(--font-marker);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* the ball: a plain white dot */
 .board-ball {
-  fill: #fdfcf8;
-  stroke: var(--ink);
-  stroke-width: 2.5;
+  fill: #ffffff;
+  stroke: rgb(29 29 27 / 0.55);
+  stroke-width: 1.5;
+}
+
+.board-glow {
+  pointer-events: none;
+}
+
+/* "level": the receiver and the second-last opponent side by side on the line */
+.board-level {
+  fill: rgb(255 226 122 / 0.3);
+  stroke: #ffd45c;
+  stroke-width: 3;
+}
+
+.board-ring--level {
+  stroke: #ffd45c;
 }
 
 /* the offside line */
