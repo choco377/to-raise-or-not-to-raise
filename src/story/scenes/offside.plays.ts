@@ -80,22 +80,12 @@ export function offsideCall(play: Play): OffsideCall {
   };
 }
 
-/* ---------- tutorial demonstrations ---------- */
+/* ---------- the board shown after the last practice example ---------- */
 
 const GK: Track = { pre: [50, 0], pass: [50, 0.5], recv: [49, 2], end: [48.5, 3] };
 const MIDFIELDER: Track = { pre: [21, -4], pass: [22, -5.5], recv: [23, -7.5], end: [23.5, -8.5] };
 
-/** Demo 1: the receiver is beyond the line when the ball is played → offside. */
-export const DEMO_OFFSIDE: Play = {
-  id: 'demo-offside',
-  passer: { pre: [16.5, -14], pass: [18.5, -13], recv: [19.5, -12.5], end: [20, -12] },
-  receiver: { pre: [35, 10], pass: [36.5, 9], recv: [41, 6.5], end: [43.5, 5.5] },
-  goalkeeper: GK,
-  defenders: [{ pre: [30.5, 3], pass: [31, 2.5], recv: [33, 3.5], end: [34.5, 4.5] }, MIDFIELDER],
-  ball: { pass: [19.3, -12.4], recv: [40.6, 6.4], end: [44.6, 5.2] },
-};
-
-/** Demo 2: the receiver is behind the line at the pass, then runs beyond it → onside. */
+/** A neutral play (used as the background of the practice wrap-up). */
 export const DEMO_ONSIDE: Play = {
   id: 'demo-onside',
   passer: { pre: [16.5, -14], pass: [18.5, -13], recv: [19.5, -12.5], end: [20, -12] },
@@ -176,9 +166,3 @@ export const PRACTICE: PracticeExample[] = [
   },
 ];
 
-/** For "Good to know": the receiver exactly level with the second-last opponent at the pass. */
-export const DEMO_LEVEL: Play = {
-  ...DEMO_ONSIDE,
-  id: 'demo-level',
-  receiver: { pre: [29, 10], pass: [31, 9], recv: [40, 6.5], end: [42.5, 5.5] },
-};

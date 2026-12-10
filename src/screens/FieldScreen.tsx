@@ -7,7 +7,6 @@ import { OutView } from '../components/field/OutsideViews';
 import { applyPose, cameraPose, crossfadePose, playCamera, type CameraRig } from '../components/field/fieldCamera';
 import MotionLines from '../components/field/MotionLines';
 import { GroundBall, GroundClipboard } from '../components/field/fieldArt';
-import { tutorialMemory } from '../components/tactics/memory';
 import { useTimers } from '../hooks/useTimers';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { field as content, type FieldObjectId } from '../story/scenes/morning';
@@ -169,10 +168,7 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
           onClose={close}
           actions={
             <>
-              <button type="button" className="hand-button hand-button--primary" onClick={() => {
-                  tutorialMemory.step = 0;
-                  goTo('offside-tutorial');
-                }}>
+              <button type="button" className="hand-button hand-button--primary" onClick={() => goTo('offside-tutorial')}>
                 {content.flag.whatIsOffside}
               </button>
               <button type="button" className="hand-button" onClick={() => goTo('kickoff')}>

@@ -55,6 +55,50 @@
   }
 }
 
+/* the guided explanation uses a simpler board with its own shape (see ThroughBallBoard.tsx) */
+.offside--guide .offside__layout {
+  --board-ar: 580 / 660;
+}
+
+.offside--guide .offside__board-slot {
+  height: min(36vh, calc((100vw - 2rem) * 660 / 580 + 0.5rem));
+}
+
+/* the explanation's own title already says "What is offside?" */
+.offside--guide .offside__kicker {
+  display: none;
+}
+
+/* the explanation's text sits a little tighter so the ending fits on phones */
+.offside--guide .offside__captions {
+  gap: 0.45rem;
+}
+
+.offside--guide .offside__caption--verdict {
+  padding: 0.4rem 0.6rem;
+}
+
+.offside--guide .offside__side {
+  gap: 0.55rem;
+}
+
+@media (max-height: 520px) {
+  .offside--guide .offside__caption {
+    font-size: 1rem;
+    line-height: 1.32;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .offside--guide .offside__layout {
+    --board-ar: 660 / 580;
+  }
+
+  .offside--guide .offside__board-slot {
+    height: auto;
+  }
+}
+
 /* ---------- the caption card ---------- */
 
 .offside__side {
@@ -170,6 +214,18 @@
   flex: none;
   width: 2rem;
   height: 2rem;
+}
+
+.offside__note {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  opacity: 0.8;
+  font-style: italic;
+}
+
+.offside__compare {
+  animation: offside-in 400ms ease-out both;
 }
 
 .offside__notes {
@@ -332,6 +388,12 @@
   }
 }
 
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .offside--guide .offside__board-slot {
+    height: min(34vh, calc((100vw - 2rem) * 660 / 580 + 0.5rem));
+  }
+}
+
 /* short landscape screens (phones turned sideways) */
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {
   .offside__layout {
@@ -341,6 +403,10 @@
 
   .offside__board-slot {
     width: calc((100vh - 1.5rem) * 460 / 520);
+  }
+
+  .offside--guide .offside__board-slot {
+    width: calc((100vh - 1.5rem) * 660 / 580 * 0.8);
   }
 
   .offside__side {

@@ -31,8 +31,8 @@ npm run preview  # preview the production build
 | Waking up late (dead end, Try again) | `src/screens/WokeLateScreen.tsx` + `.css` |
 | The soccer field (explore 3 objects) | `src/screens/FieldScreen.tsx` + `.css` |
 | Offside tutorial and practice | `src/screens/OffsideTutorialScreen.tsx`, `OffsidePracticeScreen.tsx` + `OffsideScreens.css` |
-| Offside wording / stored plays (positions at the pass) | `src/story/scenes/offside.ts`, `offside.plays.ts` |
-| Tactics board, playback, label placement | `src/components/tactics/` |
+| Offside wording / stored plays (positions at the pass) | `src/story/scenes/offside.ts`, `offside.throughBall.ts` (explanation), `offside.plays.ts` (practice) |
+| Boards, playback (incl. the explanation's slow-downs), label placement | `src/components/tactics/` |
 | Temporary "Ready for kickoff." stop (Skip, Start Match) | `src/screens/KickoffScreen.tsx` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
@@ -76,9 +76,11 @@ npm run preview  # preview the production build
      sheet, up close), the ball and the assistant referee flag lie on the grass; each can
      be clicked, tapped or reached with Tab. The flag's panel has **What is offside?**
      and **Skip** (temporary stop: "Ready for kickoff.", with **Back to field**).
-4. **What is offside?** A tactics-board tutorial in five steps (the setup, the invisible
-   line, an offside demo, an onside demo, good to know) with Next / Back / Replay. The
-   demos pause at the moment of the pass. Then **Try it yourself**: four practice plays
+4. **What is offside?** A simple animated explanation: one red defender, a blue passer and
+   receiver, the ball, and a dashed line through the defender (blue attacks; the goalkeeper
+   is off the diagram). The same through ball is shown twice, offside then onside, as one
+   continuous animation that slows into the pass, holds, speeds up, and slows into the
+   touch. Then **Try it yourself**: four practice plays
    (raise the flag or keep it down, no timer, no score). The call can be made from the
    moment the ball is played; an early call is locked in and the play finishes first.
    Player labels appear only with the feedback, alongside a freeze-frame of the

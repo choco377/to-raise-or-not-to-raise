@@ -3,11 +3,10 @@ import BackToTitle from '../components/BackToTitle';
 import PlayStage from '../components/tactics/PlayStage';
 import TacticsBoard, { type BoardOverlays } from '../components/tactics/TacticsBoard';
 import { FlagIcon } from '../components/tactics/FlagIcon';
-import { tutorialMemory } from '../components/tactics/memory';
 import type { PlaybackPhase } from '../components/tactics/playback';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useOrientation } from '../hooks/useOrientation';
-import { offsideLabels as L, practice as content, tutorial } from '../story/scenes/offside';
+import { offsideLabels as L, practice as content } from '../story/scenes/offside';
 import { DEMO_ONSIDE, PLAY_TIMES, PRACTICE, offsideCall, type OffsideCall } from '../story/scenes/offside.plays';
 import type { ScreenProps } from './types';
 import './OffsideScreens.css';
@@ -237,10 +236,7 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
             <button
               type="button"
               className="offside__link"
-              onClick={() => {
-                tutorialMemory.step = tutorial.steps.length - 1;
-                goTo('offside-tutorial');
-              }}
+              onClick={() => goTo('offside-tutorial')}
             >
               ← {content.backToTutorial}
             </button>
