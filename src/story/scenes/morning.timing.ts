@@ -18,11 +18,11 @@ export const MORNING_TIMING = {
   field: {
     fadeIn: 1200, // black → looking across the field
     hold: 2000, // watch the warm-up before the camera moves
-    move: 3400, // the whole camera move: turning around, then tilting down (one smooth curve)
-    turnUntil: 0.6, // the turn uses the first 60% of the move...
-    tiltFrom: 0.32, // ...the tilt starts at 32% and runs to the end, overlapping smoothly
-    settle: 300, // a beat after the camera stops, then the objects wake up
-    crossfade: 1400, // reduced motion: the two views simply crossfade
+    move: 1800, // the whole camera move: pan sideways, then pan down
+    sideUntil: 0.56, // the sideways pan uses the first 56% of the move...
+    downFrom: 0.44, // ...the downward pan starts at 44%, overlapping it so there's no hard stop
+    settle: 150, // the view is still and sharp; then the objects wake up
+    crossfade: 700, // reduced motion: a short crossfade instead
     instructionFade: 900,
   },
 };

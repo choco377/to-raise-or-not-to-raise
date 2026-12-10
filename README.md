@@ -37,7 +37,7 @@ npm run preview  # preview the production build
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
 | After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
-| The arrival camera move (one smooth timeline) | `src/components/field/fieldCamera.ts` |
+| The arrival camera move (pan sideways, then down, with blur and movement lines) | `src/components/field/fieldCamera.ts` |
 | Objects on the grass (clipboard, ball) and the panels | `src/components/field/fieldArt.tsx`, `FieldPanel.tsx` (the flag is `RefereeFlag` with `pose="lying"`) |
 | Phone frame / lock screen | `src/components/bedroom/PhoneFrame.tsx`, `LockScreen.tsx` |
 | Shared full-screen scene styles | `src/styles/scene.css` |
@@ -69,17 +69,20 @@ npm run preview  # preview the production build
      "Just one more video, you said." and **Try again**, which restarts the night
      (not the title) with the bedtime choice cleared. This branch never reaches the field.
    - **Went to sleep → the soccer field.** A short establishing shot: looking across the
-     field at stick-figure players warming up, then the view turns around toward the
-     outside of the field and tilts down to the grass just past the touchline (reduced
-     motion: a gentle crossfade). Then "Take a look around." The clipboard (the match
+     field at stick-figure players warming up, then a quick stylised move (about 1.8 s):
+     a sideways pan toward the grass outside the touchline, flowing into a downward pan
+     onto the objects, with a brief motion blur and hand-drawn movement lines near the
+     screen edges (reduced motion: a short crossfade). Then "Take a look around." The clipboard (the match
      sheet, up close), the ball and the assistant referee flag lie on the grass; each can
-     be clicked, tapped or reached with Tab. The flag's panel has **What is offsides?**
+     be clicked, tapped or reached with Tab. The flag's panel has **What is offside?**
      and **Skip** (temporary stop: "Ready for kickoff.", with **Back to field**).
-4. **What is offsides?** A tactics-board tutorial in five steps (the setup, the invisible
+4. **What is offside?** A tactics-board tutorial in five steps (the setup, the invisible
    line, an offside demo, an onside demo, good to know) with Next / Back / Replay. The
    demos pause at the moment of the pass. Then **Try it yourself**: four practice plays
-   (raise the flag or keep it down, no timer, no score), each followed by a freeze-frame
-   of the passing moment. The call is worked out from the stored positions at the pass.
+   (raise the flag or keep it down, no timer, no score). The call can be made from the
+   moment the ball is played; an early call is locked in and the play finishes first.
+   Player labels appear only with the feedback, alongside a freeze-frame of the
+   passing moment. The call is worked out from the stored positions at the pass.
    **Start Match** (always available in practice) goes to "Ready for kickoff." Practice
    answers are not saved and don't affect the story.
 

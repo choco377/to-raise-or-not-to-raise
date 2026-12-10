@@ -27,6 +27,40 @@
 
 .field-cam__across {
   height: 100%;
+  /* its right edge (beyond the screen at rest) fades out, so during the sideways
+     pan the field softly blends into the view outside instead of a hard seam */
+  -webkit-mask-image: linear-gradient(to right, #000 77.78%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 77.78%, transparent 100%);
+}
+
+.field-cam__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* hand-drawn movement lines near the screen edges (only while panning) */
+.field-motion-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.field-motion-lines g {
+  fill: none;
+  stroke: rgb(29 29 27 / 0.5);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  will-change: opacity, transform;
+}
+
+.field-motion-lines path {
+  vector-effect: non-scaling-stroke;
 }
 
 /* 2007 / 1000 screens tall (see OUT in OutsideViews.tsx) */

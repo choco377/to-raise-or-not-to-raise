@@ -4,7 +4,8 @@ import RefereeFlag from '../components/RefereeFlag';
 import FieldBackdrop from '../components/field/FieldBackdrop';
 import FieldPanel from '../components/field/FieldPanel';
 import { OutView } from '../components/field/OutsideViews';
-import { applyPose, cameraPose, crossfadePose, playCamera } from '../components/field/fieldCamera';
+import { applyPose, cameraPose, crossfadePose, playCamera, type CameraRig } from '../components/field/fieldCamera';
+import MotionLines from '../components/field/MotionLines';
 import { GroundBall, GroundClipboard } from '../components/field/fieldArt';
 import { tutorialMemory } from '../components/tactics/memory';
 import { useTimers } from '../hooks/useTimers';
@@ -24,7 +25,7 @@ const T = MORNING_TIMING.field;
  * looking at the grass just past the touchline. Three things lie there to click:
  * the clipboard, the ball, and your flag.
  *
- * Camera: 'across' → 'turning' → 'down' (see fieldCamera.ts). Coming back from
+ * Camera: 'across' → 'turning' (pan sideways, then down; see fieldCamera.ts) → 'down'. Coming back from
  * another screen starts straight at 'down' (game.fieldIntroSeen).
  */
 type Cam = 'across' | 'turning' | 'down';
@@ -36,14 +37,26 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
   const [cam, setCam] = useState<Cam>(skipIntro ? 'down' : 'across');
   const [open, setOpen] = useState<FieldObjectId | null>(null);
   const openers = useRef<Partial<Record<FieldObjectId, HTMLButtonElement | null>>>({});
+  const camRef = useRef<HTMLDivElement>(null);
   const acrossRef = useRef<HTMLDivElement>(null);
   const outRef = useRef<HTMLDivElement>(null);
+  const blurRef = useRef<SVGFEGaussianBlurElement>(null);
+  const linesHRef = useRef<SVGGElement>(null);
+  const linesVRef = useRef<SVGGElement>(null);
+  const rig = (): CameraRig => ({
+    cam: camRef.current,
+    across: acrossRef.current,
+    out: outRef.current,
+    blur: blurRef.current,
+    linesH: linesHRef.current,
+    linesV: linesVRef.current,
+  });
   const ready = cam === 'down';
 
   // Place the camera before the first paint: looking across, or already looking down.
   useLayoutEffect(() => {
     const start = skipIntro ? 1 : 0;
-    applyPose(acrossRef.current, outRef.current, reducedMotion ? crossfadePose(start) : cameraPose(start, T.turnUntil, T.tiltFrom));
+    applyPose(rig(), reducedMotion ? crossfadePose(start) : cameraPose(start, T.sideUntil, T.downFrom));
   }, []); // once per visit
 
   useEffect(() => {
@@ -51,10 +64,10 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
     let cancel = () => {};
     schedule(() => {
       setCam('turning');
-      const pose = (t: number) => (reducedMotion ? crossfadePose(t) : cameraPose(t, T.turnUntil, T.tiltFrom));
+      const pose = (t: number) => (reducedMotion ? crossfadePose(t) : cameraPose(t, T.sideUntil, T.downFrom));
       cancel = playCamera(
         reducedMotion ? T.crossfade : T.move,
-        (t) => applyPose(acrossRef.current, outRef.current, pose(t)),
+        (t) => applyPose(rig(), pose(t)),
         () =>
           schedule(() => {
             setCam('down');
@@ -105,7 +118,13 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
       </p>
 
       {/* The camera: the view outside the field underneath, the view across the field on top. */}
-      <div className="field-cam">
+      {/* the camera's motion blur (its strength is set every frame while moving) */}
+      <svg className="field-cam__defs" aria-hidden="true" focusable="false">
+        <filter id="field-cam-blur" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur ref={blurRef} stdDeviation="0 0" edgeMode="duplicate" />
+        </filter>
+      </svg>
+      <div className="field-cam" ref={camRef}>
         <div className="field-cam__out" ref={outRef}>
           <OutView />
           <div className="field-ground" aria-hidden={!ready || undefined}>
@@ -119,6 +138,7 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
           <FieldBackdrop />
         </div>
       </div>
+      <MotionLines hRef={linesHRef} vRef={linesVRef} />
 
       {open === 'clipboard' && (
         <FieldPanel key="clipboard" variant="clipboard" title={content.clipboard.match} closeLabel={content.closeLabel} onClose={close}>
