@@ -18,10 +18,10 @@ export const MORNING_TIMING = {
   field: {
     fadeIn: 1200, // black → looking across the field
     hold: 2000, // watch the warm-up before the camera moves
-    turn: 1700, // turn around toward the outside of the field...
-    tiltDelay: 650, // ...start tilting down this far into the turn...
-    tilt: 1500, // ...and settle looking down at the grass
-    settle: 250, // a beat after the camera stops, then the objects wake up
+    move: 3400, // the whole camera move: turning around, then tilting down (one smooth curve)
+    turnUntil: 0.6, // the turn uses the first 60% of the move...
+    tiltFrom: 0.32, // ...the tilt starts at 32% and runs to the end, overlapping smoothly
+    settle: 300, // a beat after the camera stops, then the objects wake up
     crossfade: 1400, // reduced motion: the two views simply crossfade
     instructionFade: 900,
   },

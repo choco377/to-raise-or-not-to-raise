@@ -66,12 +66,6 @@ export const field = {
   closeLabel: 'Close',
 };
 
-/** Temporary stop before the tutorial is built ("What is offsides?"). */
-export const howToPlay = {
-  text: 'Your flag. Your call.',
-  backToField: 'Back to field',
-};
-
 /** Temporary stop before the match is built ("Skip"). */
 export const kickoff = {
   text: 'Ready for kickoff.',

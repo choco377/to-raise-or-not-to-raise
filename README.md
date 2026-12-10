@@ -30,10 +30,14 @@ npm run preview  # preview the production build
 | "The next morning…" card (routes by the bedtime choice) | `src/screens/NextMorningScreen.tsx` + `.css` |
 | Waking up late (dead end, Try again) | `src/screens/WokeLateScreen.tsx` + `.css` |
 | The soccer field (explore 3 objects) | `src/screens/FieldScreen.tsx` + `.css` |
-| Temporary stops ("What is offsides?", "Skip") | `src/screens/HowToPlayScreen.tsx`, `KickoffScreen.tsx` |
+| Offside tutorial and practice | `src/screens/OffsideTutorialScreen.tsx`, `OffsidePracticeScreen.tsx` + `OffsideScreens.css` |
+| Offside wording / stored plays (positions at the pass) | `src/story/scenes/offside.ts`, `offside.plays.ts` |
+| Tactics board, playback, label placement | `src/components/tactics/` |
+| Temporary "Ready for kickoff." stop (Skip, Start Match) | `src/screens/KickoffScreen.tsx` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
-| After turning around (looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
+| After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
+| The arrival camera move (one smooth timeline) | `src/components/field/fieldCamera.ts` |
 | Objects on the grass (clipboard, ball) and the panels | `src/components/field/fieldArt.tsx`, `FieldPanel.tsx` (the flag is `RefereeFlag` with `pose="lying"`) |
 | Phone frame / lock screen | `src/components/bedroom/PhoneFrame.tsx`, `LockScreen.tsx` |
 | Shared full-screen scene styles | `src/styles/scene.css` |
@@ -70,8 +74,14 @@ npm run preview  # preview the production build
      motion: a gentle crossfade). Then "Take a look around." The clipboard (the match
      sheet, up close), the ball and the assistant referee flag lie on the grass; each can
      be clicked, tapped or reached with Tab. The flag's panel has **What is offsides?**
-     (temporary stop: "Your flag. Your call.") and **Skip** (temporary stop: "Ready for
-     kickoff."); both have **Back to field**.
+     and **Skip** (temporary stop: "Ready for kickoff.", with **Back to field**).
+4. **What is offsides?** A tactics-board tutorial in five steps (the setup, the invisible
+   line, an offside demo, an onside demo, good to know) with Next / Back / Replay. The
+   demos pause at the moment of the pass. Then **Try it yourself**: four practice plays
+   (raise the flag or keep it down, no timer, no score), each followed by a freeze-frame
+   of the passing moment. The call is worked out from the stored positions at the pass.
+   **Start Match** (always available in practice) goes to "Ready for kickoff." Practice
+   answers are not saved and don't affect the story.
 
 All pacing is in `src/story/scenes/nightBefore.timing.ts` and `morning.timing.ts`; all wording is in `src/story/scenes/`. "Back to title" is always
 available; leaving mid-scene cancels pending timers and stops the feed animation.

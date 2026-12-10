@@ -70,13 +70,18 @@ export function Avatar({ which }: { which: AvatarKey }) {
 /* ---------- post illustrations (viewBox 0 0 100 100, square) ---------- */
 
 // Pizza: [x, y, radius] of each pepperoni, spaced so none overlap or touch the crust.
-const PEPPERONI: [number, number, number][] = [
-  [44, 52, 4],
-  [57.5, 51.5, 4],
-  [50.5, 60, 3.8],
-  [38, 47.5, 2.8],
-  [64, 47.5, 2.8],
-  [51.5, 69, 3],
+/* Pepperoni, placed by hand: uneven gaps, mixed sizes, a few overlapping. Every
+   slice sits fully inside the cheese (the clip below is only a safety net).
+   [x, y, radius, colour] — later slices sit on top of earlier ones. */
+const PEPPERONI: [number, number, number, string][] = [
+  [41, 50.2, 3.9, '#c8553d'],
+  [47.2, 47.6, 3.3, '#c24e37'],
+  [60.3, 51.2, 4.3, '#c8553d'],
+  [65.6, 47.3, 2.8, '#cd5a40'],
+  [50.8, 57, 2.6, '#c24e37'],
+  [45.6, 59.3, 3.4, '#cd5a40'],
+  [55, 64.4, 3.1, '#c8553d'],
+  [51.7, 71.2, 2.4, '#c24e37'],
 ];
 
 const ART: Record<PostArtKey, ReactNode> = {
@@ -100,8 +105,8 @@ const ART: Record<PostArtKey, ReactNode> = {
       <path d="M26 40 C 40 32, 62 32, 76 40 L 74 45 C 60 38, 42 38, 28 45 Z" fill="#d98b3a" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
       {/* toppings are clipped to the cheese, so nothing can sit on the crust or past the edge */}
       <g clipPath="url(#feedart-pizza-cheese)">
-        {PEPPERONI.map(([cx, cy, r], i) => (
-          <circle key={i} cx={cx} cy={cy} r={r} fill="#c8553d" stroke={INK} strokeWidth="1" />
+        {PEPPERONI.map(([cx, cy, r, fill], i) => (
+          <circle key={i} cx={cx} cy={cy} r={r} fill={fill} stroke={INK} strokeWidth="1" />
         ))}
       </g>
     </>

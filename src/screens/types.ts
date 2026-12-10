@@ -11,8 +11,9 @@ export type ScreenId =
   | 'next-morning' // "The next morning…" card; routes by game.nightBefore
   | 'woke-late' // branch: kept scrolling
   | 'field' // branch: went to sleep
-  | 'how-to-play' // temporary stop before the tutorial ("What is offsides?")
-  | 'kickoff'; // temporary stop before the match ("Skip")
+  | 'offside-tutorial' // "What is offsides?": the visual tutorial
+  | 'offside-practice' // "Try it yourself": four practice examples
+  | 'kickoff'; // temporary stop before the match ("Skip", "Start Match")
 
 /** Props every screen receives from App. */
 export interface ScreenProps {

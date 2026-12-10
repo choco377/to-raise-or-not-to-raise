@@ -5,7 +5,8 @@ import NightBeforeScreen from './NightBeforeScreen';
 import NextMorningScreen from './NextMorningScreen';
 import WokeLateScreen from './WokeLateScreen';
 import FieldScreen from './FieldScreen';
-import HowToPlayScreen from './HowToPlayScreen';
+import OffsideTutorialScreen from './OffsideTutorialScreen';
+import OffsidePracticeScreen from './OffsidePracticeScreen';
 import KickoffScreen from './KickoffScreen';
 
 /** Maps each screen id to the component that draws it. */
@@ -15,7 +16,8 @@ export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   'next-morning': NextMorningScreen,
   'woke-late': WokeLateScreen,
   field: FieldScreen,
-  'how-to-play': HowToPlayScreen,
+  'offside-tutorial': OffsideTutorialScreen,
+  'offside-practice': OffsidePracticeScreen,
   kickoff: KickoffScreen,
 };
 

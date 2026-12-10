@@ -1,0 +1,176 @@
+/* The tactics board: green felt in a wooden frame, chalk lines, magnet-style players. */
+
+.tactics-board {
+  position: relative;
+  width: 100%;
+  border: 3px solid var(--ink);
+  border-radius: 14px 10px 16px 12px / 12px 16px 10px 14px;
+  box-shadow:
+    0 0 0 0.55rem #b98352,
+    0 0 0 calc(0.55rem + 3px) var(--ink),
+    6px 8px 0 calc(0.55rem + 3px) rgb(29 29 27 / 0.35);
+  overflow: visible;
+  background: #2c6a43;
+}
+
+.tactics-board__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* players are round magnets with an ink edge */
+.board-player {
+  stroke: var(--ink);
+  stroke-width: 3.5;
+}
+
+.board-player--red {
+  fill: #e0524d;
+}
+
+.board-player--blue {
+  fill: #4a7fd4;
+}
+
+.board-player--keeper {
+  fill: #2f5fae;
+}
+
+.board-ball {
+  fill: #fdfcf8;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+/* the offside line */
+.board-line {
+  fill: none;
+  stroke: #ffd45c;
+  stroke-width: 4;
+  stroke-dasharray: 14 10;
+  stroke-linecap: round;
+  animation: board-fade 500ms ease-out both;
+}
+
+.board-line--emph {
+  stroke-width: 7;
+  filter: drop-shadow(0 0 6px rgb(255 212 92 / 0.9));
+}
+
+.board-line--faint {
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 3;
+}
+
+/* ring around the receiver at the pass */
+.board-ring {
+  fill: none;
+  stroke-width: 6;
+  animation: board-ring 1.1s ease-in-out infinite alternate;
+}
+
+.board-ring--offside {
+  stroke: #ff7a3d;
+}
+
+.board-ring--onside {
+  stroke: #9ff0a8;
+}
+
+@keyframes board-ring {
+  from { stroke-opacity: 1; }
+  to   { stroke-opacity: 0.45; }
+}
+
+.board-ghost {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-dasharray: 6 6;
+  opacity: 0.85;
+}
+
+.board-ghost--offside {
+  stroke: #ff9a6a;
+}
+
+.board-ghost--onside {
+  stroke: #b6f5bc;
+}
+
+@keyframes board-fade {
+  from { opacity: 0; }
+}
+
+/* ---------- tags (HTML over the drawing) ---------- */
+
+.tactics-board__tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.board-tag {
+  position: absolute;
+  padding: 0.05em 0.5em 0.1em;
+  font-family: var(--font-hand);
+  font-size: clamp(0.8rem, 2.2vmin, 1.05rem); /* keep in step with fontPx in TacticsBoard.tsx */
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 1.5px 2px 0 rgb(29 29 27 / 0.45);
+  animation: board-fade 350ms ease-out both;
+}
+
+.board-tag--red {
+  background: #ffe1dc;
+}
+
+.board-tag--blue {
+  background: #dfe9fb;
+}
+
+.board-tag--chalk {
+  color: #fff6dc;
+  background: none;
+  border: none;
+  box-shadow: none;
+  font-family: var(--font-marker);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+}
+
+.board-tag--line {
+  background: #ffe9a6;
+}
+
+.board-tag--faint {
+  opacity: 0.85;
+  background: rgb(251 248 241 / 0.8);
+}
+
+.board-tag--offside {
+  background: #ffcfb8;
+  font-weight: 600;
+}
+
+.board-tag--onside {
+  background: #cdf5d1;
+  font-weight: 600;
+}
+
+.board-tag--pass {
+  background: #fff3c4;
+}
+
+/* reduced motion: fades only (still frames) */
+@media (prefers-reduced-motion: reduce) {
+  .board-line,
+  .board-tag {
+    animation: board-fade 400ms ease-out both !important;
+  }
+}
