@@ -7,7 +7,7 @@ import WokeLateScreen from './WokeLateScreen';
 import FieldScreen from './FieldScreen';
 import OffsideTutorialScreen from './OffsideTutorialScreen';
 import OffsidePracticeScreen from './OffsidePracticeScreen';
-import KickoffScreen from './KickoffScreen';
+import MatchScreen from './MatchScreen';
 
 /** Maps each screen id to the component that draws it. */
 export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
@@ -18,7 +18,7 @@ export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   field: FieldScreen,
   'offside-tutorial': OffsideTutorialScreen,
   'offside-practice': OffsidePracticeScreen,
-  kickoff: KickoffScreen,
+  match: MatchScreen,
 };
 
 /** Where the app opens. */

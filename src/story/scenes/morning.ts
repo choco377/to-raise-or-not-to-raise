@@ -65,9 +65,3 @@ export const field = {
 
   closeLabel: 'Close',
 };
-
-/** Temporary stop before the match is built ("Skip"). */
-export const kickoff = {
-  text: 'Ready for kickoff.',
-  backToField: 'Back to field',
-};

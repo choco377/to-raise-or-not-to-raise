@@ -13,7 +13,7 @@ export type ScreenId =
   | 'field' // branch: went to sleep
   | 'offside-tutorial' // "What is offside?": the visual tutorial
   | 'offside-practice' // "Try it yourself": four practice examples
-  | 'kickoff'; // temporary stop before the match ("Skip", "Start Match")
+  | 'match'; // the first match decision ("Skip", "Start Match")
 
 /** Props every screen receives from App. */
 export interface ScreenProps {

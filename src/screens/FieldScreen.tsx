@@ -171,7 +171,7 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
               <button type="button" className="hand-button hand-button--primary" onClick={() => goTo('offside-tutorial')}>
                 {content.flag.whatIsOffside}
               </button>
-              <button type="button" className="hand-button" onClick={() => goTo('kickoff')}>
+              <button type="button" className="hand-button" onClick={() => goTo('match')}>
                 {content.flag.skip}
               </button>
             </>

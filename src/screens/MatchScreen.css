@@ -1,0 +1,210 @@
+/* The first match decision: the view from the touchline, with the controls kept to the edges. */
+
+.match {
+  background: #9fd0f2;
+  overflow: hidden;
+}
+
+.match__stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* score: a small paper tag in the top-right corner */
+.match__score {
+  position: absolute;
+  z-index: 20;
+  top: max(0.6rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--font-hand);
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: rgb(251 248 241 / 0.94);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 3px 0 rgb(29 29 27 / 0.5);
+}
+
+.match__team::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.3em;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  vertical-align: -0.05em;
+}
+
+.match__team--red::before {
+  background: #d9534f;
+}
+
+.match__team--blue::before {
+  background: #4a7fd4;
+}
+
+.match__goals {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.3rem;
+  min-width: 2.6em;
+  text-align: center;
+}
+
+.match__goals[data-scored] {
+  animation: match-score 700ms ease-out both;
+}
+
+@keyframes match-score {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); color: #c0392b; }
+  100% { transform: scale(1); }
+}
+
+/* the instruction, briefly, before the play begins */
+.match__instruction {
+  position: absolute;
+  z-index: 20;
+  top: calc(max(0.6rem, env(safe-area-inset-top)) + 3.2rem);
+  left: 50%;
+  width: min(calc(100% - 2rem), 34rem);
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  transform: translateX(-50%);
+  font-size: 1.2rem;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink);
+  background: rgb(251 248 241 / 0.95);
+  border: 2px solid var(--ink);
+  border-radius: 14px 10px 14px 12px / 12px 14px 10px 14px;
+  box-shadow: 3px 4px 0 rgb(29 29 27 / 0.55);
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+
+.match__instruction[data-visible] {
+  opacity: 1;
+}
+
+@media (min-width: 900px) {
+  .match__instruction {
+    top: max(0.6rem, env(safe-area-inset-top));
+  }
+}
+
+/* the decision: two buttons and a thin countdown, along the bottom edge */
+.match__decide {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: max(0.6rem, env(safe-area-inset-bottom));
+  width: min(calc(100% - 1.5rem), 34rem);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: opacity 400ms ease;
+}
+
+.match__decide[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.match__timer {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(29 29 27 / 0.25);
+  overflow: hidden;
+}
+
+.match__timer span {
+  display: block;
+  height: 100%;
+  background: #ffd45c;
+  transform-origin: left center;
+}
+
+.match__timer:not([data-running]) span {
+  background: rgb(255 255 255 / 0.55);
+}
+
+.match__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.match .match__call {
+  min-width: 0;
+  padding: 0.4em 0.6em;
+  font-size: 1.15rem;
+  min-height: 48px;
+}
+
+.match .match__call:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+  box-shadow: 1.5px 2px 0 var(--ink);
+}
+
+.match .match__call--chosen:disabled {
+  opacity: 1;
+  background: var(--yellow);
+}
+
+.match__call kbd {
+  margin-left: 0.3em;
+  padding: 0 0.3em;
+  font-family: inherit;
+  font-size: 0.85em;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.7;
+}
+
+/* your flag rising into the edge of the view */
+.match__flag {
+  position: absolute;
+  z-index: 15;
+  right: 3vw;
+  bottom: -4vh;
+  height: min(46vh, 60vw);
+  transform: translateY(105%) rotate(6deg);
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  pointer-events: none;
+}
+
+.match__flag .ref-flag {
+  height: 100%;
+  width: auto;
+}
+
+.match__flag[data-up] {
+  transform: translateY(0) rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match__flag {
+    transform: none;
+    opacity: 0;
+    transition: opacity 400ms ease !important;
+  }
+
+  .match__flag[data-up] {
+    opacity: 1;
+  }
+
+  .match__instruction,
+  .match__decide {
+    transition: opacity 400ms ease !important;
+  }
+}

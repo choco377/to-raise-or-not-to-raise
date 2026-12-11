@@ -33,7 +33,9 @@ npm run preview  # preview the production build
 | Offside tutorial and practice | `src/screens/OffsideTutorialScreen.tsx`, `OffsidePracticeScreen.tsx` + `OffsideScreens.css` |
 | Offside wording / stored plays (positions at the pass) | `src/story/scenes/offside.ts`, `offside.throughBall.ts` (guided steps), `offside.plays.ts` (practice) |
 | The shared field (`TacticsBoard`), frames, playback (incl. the guided slow-downs), label placement | `src/components/tactics/` |
-| Temporary "Ready for kickoff." stop (Skip, Start Match) | `src/screens/KickoffScreen.tsx` |
+| The first match decision (sideline view, decision window, outcome) | `src/screens/MatchScreen.tsx` + `.css` |
+| Match incident: wording, timeline, player paths, decision window setting | `src/story/scenes/match1.ts` |
+| Match world (positions, offside at the pass), camera, perspective drawing | `src/components/match/` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
 | After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
@@ -75,7 +77,7 @@ npm run preview  # preview the production build
      screen edges (reduced motion: a short crossfade). Then "Take a look around." The clipboard (the match
      sheet, up close), the ball and the assistant referee flag lie on the grass; each can
      be clicked, tapped or reached with Tab. The flag's panel has **What is offside?**
-     and **Skip** (temporary stop: "Ready for kickoff.", with **Back to field**).
+     and **Skip** (straight to the match).
 4. **What is offside?** Four short guided steps on the same field as practice (blue
    attacks, red defends, red goalkeeper "GK"): who's who and the line through the
    second-last opponent; an offside through ball; the onside version; and what happens
@@ -86,8 +88,16 @@ npm run preview  # preview the production build
    moment the ball is played; an early call is locked in and the play finishes first.
    Player labels appear only with the feedback, alongside a freeze-frame of the
    passing moment. The call is worked out from the stored positions at the pass.
-   **Start Match** (always available in practice) goes to "Ready for kickoff." Practice
+   **Start Match** (always available in practice) goes to the match. Practice
    answers are not saved and don't affect the story.
+5. **The match: the first decision.** A first-person view from the near touchline at eye
+   level (real perspective; the camera keeps level with the second-last defender). Red
+   attacks, blue defends. A red through ball: the buttons enable at the pass and a short
+   decision window starts (`MATCH1_SETTINGS.decisionWindowMs`, 3 s); time running out
+   keeps the flag down. Raise the flag → your flag rises, the referee whistles, play
+   stops, 0–0. Keep it down → the receiver scores, Red 1–0 Blue. The decision, whether
+   it timed out, whether it matched the offside call (made from the world positions at
+   the pass) and the score are saved in `game.match1`.
 
 All pacing is in `src/story/scenes/nightBefore.timing.ts` and `morning.timing.ts`; all wording is in `src/story/scenes/`. "Back to title" is always
 available; leaving mid-scene cancels pending timers and stops the feed animation.

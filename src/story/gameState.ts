@@ -9,14 +9,27 @@ export type NightBeforeChoice =
   | 'sleep' // "Put your phone aside and try to sleep."  -> arrives at the soccer field
   | 'scroll'; // "Scroll for a bit, then go to bed."      -> wakes up late (dead end, try again)
 
+/** The first match incident (a through ball; the receiver was offside). */
+export interface Match1Result {
+  decision: 'raise' | 'down';
+  /** The decision window ran out and the flag stayed down automatically. */
+  timedOut: boolean;
+  /** Matches the offside call made from the positions at the pass. */
+  correct: boolean;
+  score: { red: number; blue: number };
+}
+
 export interface GameState {
   /** null until the player chooses in scene 1. */
   nightBefore: NightBeforeChoice | null;
   /** The field's opening (fade in + pause) has played, so coming back from "How to play" skips it. */
   fieldIntroSeen: boolean;
+  /** null until the first match decision is made. */
+  match1: Match1Result | null;
 }
 
 export const INITIAL_GAME_STATE: GameState = {
   nightBefore: null,
   fieldIntroSeen: false,
+  match1: null,
 };

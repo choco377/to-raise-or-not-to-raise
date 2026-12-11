@@ -200,7 +200,7 @@ export default function OffsideTutorialScreen({ goTo }: ScreenProps) {
                   ← {content.previous}
                 </button>
               )}
-              <button type="button" className="offside__link" onClick={() => goTo('kickoff')}>
+              <button type="button" className="offside__link" onClick={() => goTo('match')}>
                 {content.skip} →
               </button>
               <button type="button" className="offside__link" onClick={() => goTo('field')}>

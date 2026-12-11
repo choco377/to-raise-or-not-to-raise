@@ -158,7 +158,7 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
         <section className="offside__side" aria-labelledby="practice-title">
           <div className="offside__topline">
             <p className="offside__kicker">{content.heading}</p>
-            <button type="button" className="hand-button offside__start" onClick={() => goTo('kickoff')}>
+            <button type="button" className="hand-button offside__start" onClick={() => goTo('match')}>
               {content.startMatch}
             </button>
           </div>
@@ -172,7 +172,7 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
                 <button type="button" className="hand-button" onClick={() => goToExample(0)}>
                   {content.again}
                 </button>
-                <button type="button" className="hand-button hand-button--primary" onClick={() => goTo('kickoff')}>
+                <button type="button" className="hand-button hand-button--primary" onClick={() => goTo('match')}>
                   {content.startMatch}
                 </button>
               </div>
