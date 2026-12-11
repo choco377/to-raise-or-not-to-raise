@@ -108,6 +108,7 @@ export default function OffsideTutorialScreen({ goTo }: ScreenProps) {
       receiverMark: p === 'atPass' ? { kind, text: kind === 'offside' ? L.beyond : L.behind } : undefined,
       ghost: f.passed ? kind : undefined,
     });
+  // step 4: at the pass, the line sits on the ball and the receiver is marked behind it
   const ballOverlays = (p: DemoPhase, f: BoardFrame): BoardOverlays => ({
     labels: ['secondLast'],
     line: p === 'atPass' ? 'emph' : 'show',
@@ -149,72 +150,73 @@ export default function OffsideTutorialScreen({ goTo }: ScreenProps) {
           </div>
         </div>
 
-        <section className="offside__side" aria-labelledby="offside-step-title">
-          <p className="offside__step">{content.stepOf(index + 1, STEPS.length)}</p>
-          <h2 className="offside__title" id="offside-step-title" ref={titleRef} tabIndex={-1}>
-            {step.title}
-          </h2>
+        <div className="offside__side-col">
+          {/* the text panel: just as tall as its text */}
+          <section className="offside__side" aria-labelledby="offside-step-title">
+            <p className="offside__step">{content.stepOf(index + 1, STEPS.length)}</p>
+            <h2 className="offside__title" id="offside-step-title" ref={titleRef} tabIndex={-1}>
+              {step.title}
+            </h2>
 
-          <div className="offside__captions" aria-live="polite" key={`${id}-${run}`}>
-            {id === 'setup' &&
-              content.steps.setup.lines.map((c, i) => (
-                <p key={c} className={`offside__caption${i === 1 ? ' offside__caption--key' : ''}${i === 2 ? ' offside__note' : ''}`}>
-                  {c}
+            <div className="offside__captions" aria-live="polite" key={`${id}-${run}`}>
+              {id === 'setup' && (
+                <>
+                  {content.steps.setup.lines.map((c, i) => (
+                    <p key={c} className={`offside__caption${i === 0 ? ' offside__caption--key' : ''}`}>
+                      {c}
+                    </p>
+                  ))}
+                  <p className="offside__note">{content.steps.setup.note}</p>
+                </>
+              )}
+
+              {(id === 'offside' || id === 'onside') && (
+                <>
+                  {passSeen && <p className={`offside__caption offside__caption--at-pass offside__caption--${id}`}>{content.steps[id].atPass}</p>}
+                  {phase === 'done' && (
+                    <p className={`offside__caption offside__caption--verdict offside__caption--${id}`}>
+                      <FlagIcon up={id === 'offside'} />
+                      <span>{content.steps[id].verdict}</span>
+                    </p>
+                  )}
+                  {id === 'onside' && phase === 'done' && <p className="offside__caption offside__caption--key offside__compare">{content.steps.onside.compare}</p>}
+                </>
+              )}
+
+              {id === 'ball' && phase === 'done' && (
+                <p className="offside__caption offside__caption--verdict offside__caption--onside">
+                  <FlagIcon up={false} />
+                  <span>{content.steps.ball.verdict}</span>
                 </p>
-              ))}
+              )}
+            </div>
+          </section>
 
-            {(id === 'offside' || id === 'onside') && (
-              <>
-                {passSeen && <p className={`offside__caption offside__caption--at-pass offside__caption--${id}`}>{content.steps[id].atPass}</p>}
-                {phase === 'done' && (
-                  <p className={`offside__caption offside__caption--verdict offside__caption--${id}`}>
-                    <FlagIcon up={id === 'offside'} />
-                    <span>{content.steps[id].verdict}</span>
-                  </p>
-                )}
-                {id === 'onside' && phase === 'done' && <p className="offside__caption offside__caption--key offside__compare">{content.steps.onside.compare}</p>}
-              </>
-            )}
-
-            {id === 'ball' && (
-              <>
-                {phase !== 'done' && <p className="offside__caption">{content.steps.ball.both}</p>}
-                {(info.ballAhead || passSeen || phase === 'done') && <p className="offside__caption offside__caption--key offside__compare">{content.steps.ball.followsBall}</p>}
-                {passSeen && <p className="offside__caption offside__caption--at-pass offside__caption--onside">{content.steps.ball.atPass}</p>}
-                {phase === 'done' && (
-                  <p className="offside__caption offside__caption--verdict offside__caption--onside">
-                    <FlagIcon up={false} />
-                    <span>{content.steps.ball.verdict}</span>
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-
-          <div className="offside__links">
-            {index > 0 && (
-              <button type="button" className="offside__link" onClick={previous}>
-                ← {content.previous}
+          {/* navigation in its own compact bar: always in the same place, always available, even mid-animation */}
+          <nav className="offside__nav" aria-label="Tutorial">
+            <div className="offside__links">
+              {index > 0 && (
+                <button type="button" className="offside__link" onClick={previous}>
+                  ← {content.previous}
+                </button>
+              )}
+              <button type="button" className="offside__link" onClick={() => goTo('kickoff')}>
+                {content.skip} →
               </button>
-            )}
-            <button type="button" className="offside__link" onClick={() => goTo('kickoff')}>
-              {content.skip} →
-            </button>
-            <button type="button" className="offside__link" onClick={() => goTo('field')}>
-              ← {content.backToField}
-            </button>
-          </div>
-          {/* pinned to the bottom of the card: always in the same place, always available, even mid-animation */}
-          <div className="offside__controls offside__controls--guide">
-            <button type="button" className="hand-button" onClick={replay}>
-              {content.replay}
-            </button>
-            <button type="button" className="hand-button hand-button--primary" onClick={next}>
-              {last ? content.tryIt : content.next}
-            </button>
-          </div>
-
-        </section>
+              <button type="button" className="offside__link" onClick={() => goTo('field')}>
+                ← {content.backToField}
+              </button>
+            </div>
+            <div className="offside__controls offside__controls--guide">
+              <button type="button" className="hand-button" onClick={replay}>
+                {content.replay}
+              </button>
+              <button type="button" className="hand-button hand-button--primary" onClick={next}>
+                {last ? content.tryIt : content.next}
+              </button>
+            </div>
+          </nav>
+        </div>
       </div>
     </main>
   );

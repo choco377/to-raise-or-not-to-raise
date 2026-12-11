@@ -51,7 +51,7 @@ export function frameFromPlay(play: Play, t: number): BoardFrame {
     ball: ballAt(play, t),
     secondLastIndex: call.secondLastIndex,
     ...line(trackAt(secondLastTrack, tLine)[0], ballAt(play, tLine)[0]),
-    kick: glow(t - PLAY_TIMES.pass, 420),
+    kick: 0, // practice: the ball stays a plain white dot (the glow is only for the guided explanation)
     receiverAtPass: play.receiver.pass,
     ballAtPass: play.ball.pass,
     passed: t > PLAY_TIMES.pass,

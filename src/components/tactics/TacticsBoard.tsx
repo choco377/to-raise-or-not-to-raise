@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { offsideLabels as L } from '../../story/scenes/offside';
 import { GOAL_LINE, type P } from '../../story/scenes/offside.plays';
 import type { BoardFrame } from './frames';
-import { placeTags, type Side, type TagSpec } from './placeTags';
+import { placeTags, textWidth, type Rect, type Side, type TagSpec } from './placeTags';
 import './TacticsBoard.css';
 
 /**
@@ -11,9 +11,9 @@ import './TacticsBoard.css';
  * attackers, red defenders and a red goalkeeper ("GK"). Wide screens: blue attacks
  * to the right. Tall screens: blue attacks up the screen.
  *
- * The attacking direction and the goal are named in a strip above the field, so
- * they never cover the drawing. Other labels are HTML placed over the drawing
- * where they don't cover each other or the players (see placeTags).
+ * "Red goal" sits right beside the goal and "Blue attacks →" along the edge of the
+ * field (both in spaces kept free of players and markings). Other labels are HTML
+ * placed over the drawing where they don't cover each other or the players (see placeTags).
  */
 export type Orientation = 'landscape' | 'portrait';
 export type LabelId = 'passer' | 'receiver' | 'secondLast';
@@ -35,8 +35,8 @@ export interface BoardOverlays {
 }
 
 const S = 10; // drawing units per metre
-const A0 = 10; // the field starts 10 m into red's half...
-const A1 = 56; // ...and ends 3.5 m behind the goal line
+const A0 = 5; // the field starts 5 m into red's half (no player comes closer than 13.5 m, so the edge stays free for the "Blue attacks" label)...
+const A1 = 68; // ...and ends 15.5 m behind the goal line (room to name the goal beside it)
 const LMAX = 26; // 26 m either side of the middle (the penalty area is 20 m)
 
 export function boardSize(o: Orientation) {
@@ -55,7 +55,7 @@ const R_GLOW = 2.6 * S;
 
 function Arrow({ dir }: { dir: 'right' | 'up' }) {
   return (
-    <svg className="pitch__arrow" viewBox="0 0 40 20" aria-hidden="true" style={dir === 'up' ? { transform: 'rotate(-90deg)' } : undefined}>
+    <svg className="board-pin__arrow" viewBox="0 0 40 20" aria-hidden="true" style={dir === 'up' ? { transform: 'rotate(-90deg)' } : undefined}>
       <path d="M3 10 L 33 10 M 25 3 L 34 10 L 25 17" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -108,6 +108,50 @@ export default function TacticsBoard({
     return () => ro.disconnect();
   }, []);
 
+  // ---- the two fixed labels: "Red goal" beside the goal, "Blue attacks →" along the field's edge ----
+  const fixed = (() => {
+    if (!px) return null;
+    const k = px.W / w;
+    const fontPx = Math.min(16.8, Math.max(12.8, 0.022 * Math.min(window.innerWidth, window.innerHeight)));
+    const lh = Math.round(fontPx * 1.4 + 6);
+    const goalW = Math.ceil(textWidth(L.goal, fontPx) + fontPx + 6);
+    // only if the full label wouldn't fit across the field: just the team dot and the arrow
+    const compactAttack = textWidth(L.attack, fontPx) + fontPx * 3.1 + 6 > px.W - 16;
+    const attackW = Math.ceil((compactAttack ? 0 : textWidth(L.attack, fontPx)) + fontPx * 3.1 + 6); // text + dot + arrow
+    const gap = 12; // clear of the goal's outline
+    const [gx1, gy1] = proj([GOAL_LINE, -3.66]).map((n) => n * k);
+    const [gx2, gy2] = proj([GOAL_LINE + 2.2, 3.66]).map((n) => n * k);
+    const goal = { left: Math.min(gx1, gx2), right: Math.max(gx1, gx2), top: Math.min(gy1, gy2), bottom: Math.max(gy1, gy2) };
+    let goalTag: Rect;
+    let connector: { x: number; y: number; w: number; h: number };
+    const lineX = proj([GOAL_LINE, 0])[0] * k;
+    if (land && goal.right + gap + goalW <= px.W - 4) {
+      // behind the goal, level with it
+      goalTag = { x: goal.right + gap, y: (goal.top + goal.bottom) / 2 - lh / 2, w: goalW, h: lh };
+      connector = { x: goal.right + 2, y: goalTag.y + lh / 2 - 1, w: gap - 4, h: 2 };
+    } else if (land) {
+      // small boards: just above the goal, still behind the goal line
+      goalTag = { x: Math.max(lineX + 3, Math.min(goal.left, px.W - goalW - 4)), y: goal.top - lh - gap, w: goalW, h: lh };
+      connector = { x: (goal.left + goal.right) / 2 - 1, y: goalTag.y + lh, w: 2, h: gap - 2 };
+    } else if (goal.right + gap + goalW > px.W - 4) {
+      // very narrow fields: just above the goal (behind the goal line), centred on it
+      const g = 6;
+      goalTag = { x: (goal.left + goal.right) / 2 - goalW / 2, y: Math.max(2, goal.top - lh - g), w: goalW, h: lh };
+      connector = { x: (goal.left + goal.right) / 2 - 1, y: goalTag.y + lh, w: 2, h: Math.max(0, goal.top - goalTag.y - lh - 1) };
+    } else {
+      // beside the goal, fully behind the goal line
+      const lineY = proj([GOAL_LINE, 0])[1] * k;
+      goalTag = { x: goal.right + gap, y: Math.max(4, Math.min((goal.top + goal.bottom) / 2 - lh / 2, lineY - lh - 6)), w: goalW, h: lh };
+      connector = { x: goal.right + 2, y: goalTag.y + lh / 2 - 1, w: gap - 4, h: 2 };
+    }
+    // along the edge nearest halfway, in the strip no player reaches
+    const attackTag: Rect = land
+      ? { x: 6, y: px.H - lh - 6, w: attackW, h: lh }
+      : { x: 6, y: px.H - lh - 6, w: attackW, h: lh };
+    return { goalTag, attackTag, connector, compactAttack };
+  })();
+  const fixedRects: Rect[] = fixed ? [fixed.goalTag, fixed.attackTag] : [];
+
   const tags = (() => {
     if (!px) return [];
     const k = px.W / w;
@@ -127,14 +171,16 @@ export default function TacticsBoard({
     if (show.has('secondLast')) add('second', secondLast, L.secondLast, 'board-tag--red', R_PLAYER, ['below', 'above']);
     if (show.has('passer')) add('passer', passer, L.passer, 'board-tag--blue', R_PLAYER, ['above', 'below']);
     if (overlays.line) {
-      // at the top end of the line (wide screens) or its left end (tall screens), away from the play
-      const end: P = [lineA, -LMAX + 1];
-      add('line', end, ballSetsLine ? L.ballLine : L.line, 'board-tag--line', 0, land ? ['right', 'left'] : ['above-right', 'below-right']);
+      // at whichever end of the line is away from where the ball was played (stays put during the play)
+      const farSide = frame.ballAtPass[1] < 0 ? 1 : -1;
+      const end: P = [lineA, farSide * (LMAX - 1)];
+      const prefer: Side[] = land ? ['right', 'left'] : farSide > 0 ? ['above-left', 'below-left'] : ['above-right', 'below-right'];
+      add('line', end, ballSetsLine ? L.ballLine : L.line, 'board-tag--line', 0, prefer);
     }
     if (overlays.passTag) add('pass', frame.ballAtPass, L.passMoment, 'board-tag--pass', R_GLOW * 0.6, ['below', 'below-right', 'below-left']);
     const obstacles = [passer, receiver, keeper, ...defenders].map((p) => ({ ...at(p), r: R_PLAYER * k + 2 }));
     obstacles.push({ ...at(ball), r: R_BALL * k + 2 });
-    return placeTags(specs, obstacles, px.W, px.H, fontPx, memory.current);
+    return placeTags(specs, obstacles, px.W, px.H, fontPx, memory.current, fixedRects);
   })();
 
   // the "level" highlight: a band along the line, from the second-last opponent to the receiver
@@ -150,26 +196,8 @@ export default function TacticsBoard({
 
   return (
     <div className={`pitch pitch--${orientation}`}>
-      {/* the direction of play, in its own space above the field */}
-      <div className="pitch__strip" aria-hidden="true">
-        {land ? (
-          <>
-            <span className="pitch__attack">
-              {L.attack} <Arrow dir="right" />
-            </span>
-            <span className="pitch__goal">
-              {L.goal} <Arrow dir="right" />
-            </span>
-          </>
-        ) : (
-          <span className="pitch__attack">
-            <Arrow dir="up" /> {L.attack} toward {L.goal}
-          </span>
-        )}
-      </div>
-
       <div ref={boxRef} className={`tactics-board tactics-board--${orientation}`} style={{ aspectRatio: `${w} / ${h}` }}>
-        <svg className="tactics-board__svg" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${L.attack} toward ${L.goal}. ${label}`}>
+        <svg className="tactics-board__svg" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${L.attack} toward the ${L.goal.toLowerCase()}. ${label}`}>
           <defs>
             <radialGradient id="board-felt" cx="50%" cy="45%" r="75%">
               <stop offset="0" stopColor="#3f8a57" />
@@ -228,6 +256,20 @@ export default function TacticsBoard({
         </svg>
 
         <div className="tactics-board__tags" aria-hidden="true">
+          {fixed && (
+            <>
+              <span className="board-pin board-pin--goal" data-tag="goal" style={{ left: fixed.goalTag.x, top: fixed.goalTag.y }}>
+                {L.goal}
+              </span>
+              {/* a short line joining the label to the goal */}
+              <span className="board-pin__connector" style={{ left: fixed.connector.x, top: fixed.connector.y, width: Math.max(0, fixed.connector.w), height: Math.max(0, fixed.connector.h) }} />
+              <span className="board-pin board-pin--attack" data-tag="attack" style={{ left: fixed.attackTag.x, top: fixed.attackTag.y }}>
+                <span className="board-pin__dot" />
+                {fixed.compactAttack ? <span className="visually-hidden">{L.attack}</span> : L.attack}
+                <Arrow dir={land ? 'right' : 'up'} />
+              </span>
+            </>
+          )}
           {tags.map((g) => (
             <span key={g.key} className={`board-tag ${g.cls}`} data-tag={g.key} style={{ left: g.left, top: g.top }}>
               {g.text}

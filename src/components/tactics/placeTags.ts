@@ -26,7 +26,7 @@ export interface PlacedTag extends TagSpec {
   side: Side;
 }
 
-interface Rect {
+export interface Rect {
   x: number;
   y: number;
   w: number;
@@ -76,8 +76,10 @@ export function placeTags(
   H: number,
   fontPx: number,
   memory: Map<string, Side>,
+  /** Spaces already taken (e.g. the goal and direction labels). */
+  reserved: Rect[] = [],
 ): PlacedTag[] {
-  const placed: Rect[] = [];
+  const placed: Rect[] = [...reserved];
   const out: PlacedTag[] = [];
   const h = Math.round(fontPx * 1.4 + 6);
   for (const s of specs) {

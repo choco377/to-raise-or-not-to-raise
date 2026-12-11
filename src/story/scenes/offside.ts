@@ -7,9 +7,9 @@ export const offsideLabels = {
   secondLast: 'Second-last opponent',
   line: 'Offside line',
   ballLine: 'Line follows the ball',
-  /** The strip above the field (blue always attacks, toward red's goal). */
+  /** On the field: the attacking direction (with an arrow) and the goal. */
   attack: 'Blue attacks',
-  goal: 'Red’s goal',
+  goal: 'Red goal',
   passMoment: 'Moment of the pass',
   beyond: 'Beyond the line',
   behind: 'Behind the line',
@@ -27,10 +27,11 @@ export const tutorial = {
     setup: {
       title: 'What is offside?',
       lines: [
-        'The line follows the second-last opponent. Here, that’s the red defender.',
-        'What matters is where the blue receiver is when their teammate plays the ball.',
-        'We count the last two opponents, including the goalkeeper. In these examples, the goalkeeper is closest to the goal, so the red outfield defender is the second-last opponent.',
+        'Watch where the blue receiver is when their teammate plays the ball.',
+        'The offside line is set by whichever is closer to the goal: the ball or the second-last opponent. A receiver must be beyond both to be in an offside position.',
+        'Here, the goalkeeper is the last opponent and the red outfield defender is second-last. Because that defender is closer to the goal than the ball, the line runs through the defender.',
       ],
+      note: 'Being in an offside position only becomes an offence when the player gets involved in play.',
     },
     offside: {
       title: 'Example 1: offside',
@@ -44,11 +45,8 @@ export const tutorial = {
       compare: 'Both passes ended beyond the defender. The difference was when the receiver made their run.',
     },
     ball: {
-      title: 'When the ball is ahead',
-      both: 'The attacker must be beyond BOTH the ball and the second-last opponent to be in an offside position.',
-      followsBall: 'If the ball is closer to the goal than the second-last opponent, the line follows the ball instead.',
-      atPass: 'A receiver who is level with or behind the ball when it is played is onside.',
-      verdict: 'Onside. The receiver was beyond the defender but behind the ball when it was played. Keep the flag down.',
+      title: 'Example 3: behind the ball',
+      verdict: 'Onside. When the pass was played, the receiver was behind the ball—even though they were beyond the defender.',
     },
   },
   replay: 'Replay',

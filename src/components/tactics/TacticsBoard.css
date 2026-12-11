@@ -1,49 +1,56 @@
 /* The field for the offside explanation and practice: green felt in a wooden frame,
-   chalk lines, magnet-style players, with the direction of play in a strip above. */
+   chalk lines, magnet-style players; the goal and attacking direction are labelled on the field. */
 
 .pitch {
-  display: flex;
-  flex-direction: column;
-  gap: 0.95rem; /* clears the wooden frame */
+  display: block;
 }
 
-.pitch__strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  height: var(--strip-h, 2rem);
-}
-
-.pitch--portrait .pitch__strip {
-  justify-content: center;
-}
-
-.pitch__attack,
-.pitch__goal {
+/* "Red goal" beside the goal and "Blue attacks →" along the field's edge */
+.board-pin {
+  position: absolute;
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
-  padding: 0.1em 0.65em;
+  gap: 0.3em;
+  padding: 0.05em 0.5em 0.1em;
   font-family: var(--font-hand);
-  font-size: 1.02rem;
-  line-height: 1.2;
+  font-size: clamp(0.8rem, 2.2vmin, 1.05rem); /* keep in step with fontPx in TacticsBoard.tsx */
+  line-height: 1.25;
   white-space: nowrap;
   color: var(--ink);
-  background: rgb(251 248 241 / 0.92);
   border: 2px solid var(--ink);
   border-radius: 999px;
   box-shadow: 1.5px 2px 0 rgb(29 29 27 / 0.45);
 }
 
-.pitch__goal {
+.board-pin--goal {
   background: #ffe1dc;
 }
 
-.pitch__arrow {
-  width: 1.6em;
-  height: 0.8em;
+.board-pin--attack {
+  background: #dfe9fb;
+}
+
+/* the blue team's colour, so the label reads as "this team attacks this way" */
+.board-pin__dot {
   flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: #4a7fd4;
+  border: 1.5px solid var(--ink);
+}
+
+.board-pin__arrow {
+  flex: none;
+  width: 1.5em;
+  height: 0.75em;
+}
+
+/* joins "Red goal" to the goal */
+.board-pin__connector {
+  position: absolute;
+  background: rgb(255 255 255 / 0.9);
+  border-radius: 1px;
 }
 
 .tactics-board {
