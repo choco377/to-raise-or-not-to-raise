@@ -30,7 +30,7 @@ export interface BoardOverlays {
   ghost?: 'offside' | 'onside';
   /** "Moment of the pass" tag at the ball. */
   passTag?: boolean;
-  /** Highlight that the receiver and the second-last opponent are exactly level. */
+  /** Highlight that the receiver is in line with the second-last opponent. */
   level?: boolean;
 }
 
@@ -183,7 +183,7 @@ export default function TacticsBoard({
     return placeTags(specs, obstacles, px.W, px.H, fontPx, memory.current, fixedRects);
   })();
 
-  // the "level" highlight: a band along the line, from the second-last opponent to the receiver
+  // the "in line" highlight: a band along the line, from the second-last opponent to the receiver
   const levelBand = (() => {
     if (!overlays.level) return null;
     const [x1, y1] = proj(secondLast);

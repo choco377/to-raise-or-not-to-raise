@@ -13,7 +13,7 @@ export const offsideLabels = {
   passMoment: 'Moment of the pass',
   beyond: 'Beyond the line',
   behind: 'Behind the line',
-  level: 'Level',
+  level: 'In line',
   behindBall: 'Behind the ball',
 };
 
@@ -27,9 +27,9 @@ export const tutorial = {
     setup: {
       title: 'What is offside?',
       lines: [
-        'Watch where the blue receiver is when their teammate plays the ball.',
-        'The offside line is set by whichever is closer to the goal: the ball or the second-last opponent. A receiver must be beyond both to be in an offside position.',
-        'Here, the goalkeeper is the last opponent and the red outfield defender is second-last. Because that defender is closer to the goal than the ball, the line runs through the defender.',
+        'An attacker is onside if they are in line with or behind the second-last opponent when the ball is played, or in line with or behind the ball.',
+        'The dashed offside line runs parallel to the goal line, through whichever is closer to the goal: the ball or the second-last opponent.',
+        'Here, the goalkeeper is last and the red defender is second-last. The defender is closer to the goal than the ball, so the line runs through the defender.',
       ],
       note: 'Being in an offside position only becomes an offence when the player gets involved in play.',
     },

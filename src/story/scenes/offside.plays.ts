@@ -135,7 +135,7 @@ export const PRACTICE: PracticeExample[] = [
     explain: 'At the pass, the receiver was behind the second-last opponent. Running past the defenders afterward is allowed. Keep the flag down.',
   },
   {
-    // level with the second-last opponent
+    // in line with the second-last opponent
     play: {
       id: 'practice-3',
       passer: { pre: [17, 12], pass: [19.5, 10.5], recv: [20.5, 10], end: [21, 9.5] },
@@ -147,7 +147,7 @@ export const PRACTICE: PracticeExample[] = [
       ],
       ball: { pass: [20.3, 10], recv: [40.6, -8.8], end: [44.6, -7.6] },
     },
-    explain: 'At the pass, the receiver was exactly level with the second-last opponent. Level means the attacker is the same distance from the goal line as the second-last opponent. Being level is allowed. Keep the flag down.',
+    explain: 'At the pass, the receiver was in line with the second-last opponent: the same distance from the goal line. An attacker who is in line with the second-last opponent is onside. Keep the flag down.',
   },
   {
     // behind the ball, though beyond the second-last opponent

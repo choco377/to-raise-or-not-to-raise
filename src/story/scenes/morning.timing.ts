@@ -18,9 +18,9 @@ export const MORNING_TIMING = {
   field: {
     fadeIn: 1200, // black → looking across the field
     hold: 2000, // watch the warm-up before the camera moves
-    move: 1800, // the whole camera move: pan sideways, then pan down
-    sideUntil: 0.56, // the sideways pan uses the first 56% of the move...
-    downFrom: 0.44, // ...the downward pan starts at 44%, overlapping it so there's no hard stop
+    move: 2350, // the whole camera move: pan sideways, then pan down (unhurried)
+    sideUntil: 0.6, // the sideways pan uses the first 60% of the move...
+    downFrom: 0.36, // ...the downward pan starts at 36%: they overlap, so one flows into the other
     settle: 150, // the view is still and sharp; then the objects wake up
     crossfade: 700, // reduced motion: a short crossfade instead
     instructionFade: 900,

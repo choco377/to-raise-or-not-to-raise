@@ -171,6 +171,15 @@
   opacity: 0.7;
 }
 
+/* the dip to black between the live play and the cutscene (under the score and your flag) */
+.match__cut {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  background: #0d0f0c;
+  pointer-events: none;
+}
+
 /* your flag rising into the edge of the view */
 .match__flag {
   position: absolute;

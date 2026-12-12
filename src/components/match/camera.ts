@@ -1,13 +1,14 @@
-import { MOVERS } from '../../story/scenes/match1';
-import { ballAt, moverAt } from './world';
+import { LIVE_MOVERS, type Shot } from '../../story/scenes/match1';
+import { liveBallAt, moverAt } from './world';
 
 /**
- * The assistant referee's eyes: a real perspective camera standing just outside
- * the near touchline at eye level, looking across the pitch.
+ * Cameras for the match. Both are real perspective cameras on the same world.
  *
- * It keeps level with the second-last defender (smooth sideways tracking) and
- * turns its head a little toward the ball, with a very small running bob.
- * No roll, no zoom: the lens never changes during the scene.
+ *  - LIVE: the assistant referee's eyes, just outside the near touchline at eye level,
+ *    looking across the pitch. It keeps in line with the second-last defender (smooth
+ *    sideways tracking) and turns the head a little toward the ball, with a very small
+ *    running bob. No roll, no zoom: the lens never changes during the live play.
+ *  - SHOT: a cutscene camera that stands still and looks at one point.
  */
 export interface CamState {
   x: number; // along the touchline (m)
@@ -25,39 +26,45 @@ export interface Lens {
 
 const EYE = 1.7;
 const STAND_Z = -5; // 5 m outside the near touchline: the touchline shows along the bottom of the view
-const MAX_YAW = (12 * Math.PI) / 180;
+const MAX_YAW = (20 * Math.PI) / 180; // the head turns, but the view stays mostly across the pitch
+const RM = { x: 28, z: STAND_Z - 3 }; // reduced motion: one steady view
 
-const defender = MOVERS.find((m) => m.role === 'secondLast')!;
-const receiver = MOVERS.find((m) => m.role === 'receiver')!;
+const defender = LIVE_MOVERS.find((m) => m.role === 'secondLast')!;
+const receiver = LIVE_MOVERS.find((m) => m.role === 'receiver')!;
 
-/** Where the camera is and where it looks, at scene time t. */
+const deg = (d: number) => (d * Math.PI) / 180;
+const focal = (W: number, hfov: number) => W / 2 / Math.tan(deg(hfov / 2));
+
+/** Where the live camera is and where it looks, at scene time t. */
 export function cameraAt(t: number, reducedMotion: boolean): CamState {
   if (reducedMotion) {
-    // no tracking, no bob: one steady view that holds the whole play
-    return { x: 33, z: STAND_Z - 3, h: EYE, yaw: (4 * Math.PI) / 180 };
+    // no tracking, no bob: one steady, wider view that holds the whole play
+    return { x: RM.x, z: RM.z, h: EYE, yaw: 0 };
   }
-  // keep level with the second-last defender (a short lag reads as running alongside)
+  // keep in line with the second-last defender (a short lag reads as running alongside)
   const x = moverAt(defender, t - 220)[0];
   // turn the head gently toward the action: midway between the ball and the runner (slightly lagged)
-  const ball = ballAt(t - 300);
+  const ball = liveBallAt(t - 300);
   const runner = moverAt(receiver, t - 300);
   const aimX = (ball[0] + runner[0]) / 2;
-  const yaw = Math.max(-MAX_YAW, Math.min(MAX_YAW, Math.atan2(aimX - x, 18 - STAND_Z)));
+  const yaw = Math.max(-MAX_YAW, Math.min(MAX_YAW, Math.atan2(aimX - x, 14 - STAND_Z)));
   // a very small bob while moving (≈ 2 cm), scaled by how fast the camera travels
   const speed = Math.abs(moverAt(defender, t - 170)[0] - moverAt(defender, t - 270)[0]) * 10; // m/s
   const bob = 0.02 * Math.min(1, speed / 5) * Math.sin((t / 1000) * Math.PI * 2 * 2.6);
   return { x, z: STAND_Z, h: EYE + bob, yaw };
 }
 
-/** The lens for a screen size: same field of view through the whole scene. */
+/** The live lens for a screen size: the same field of view through the whole live play. */
 export function lensFor(W: number, H: number, reducedMotion: boolean): Lens {
   const aspect = W / H;
-  let hfov = aspect >= 1.3 ? 60 : aspect >= 0.9 ? 62 : 68; // tall screens: a little wider, so the ball, the runner and the defender all stay in view
-  if (reducedMotion) hfov += 14; // the steady view is wider, so nothing leaves it
-  const f = W / 2 / Math.tan(((hfov / 2) * Math.PI) / 180);
+  // wide enough that the passer, the runner and the defender (close to you) all stay in view;
+  // narrow screens look at less of the pitch, so the players stay a readable size
+  let hfov = aspect >= 1.3 ? 66 : aspect >= 0.9 ? 60 : 50;
+  if (reducedMotion) hfov += aspect >= 1.3 ? 14 : aspect >= 0.9 ? 18 : 24; // the steady view is wider, so nothing leaves it
+  const f = focal(W, hfov);
   // tilt so the near touchline (straight ahead) sits near the bottom of the screen
-  const target = H * (aspect >= 1 ? 0.84 : 0.54); // wide screens: just above the buttons; tall screens: higher, so the play isn't lost under a huge sky
-  const standZ = reducedMotion ? STAND_Z - 3 : STAND_Z;
+  const target = H * (aspect >= 1 ? 0.84 : 0.6); // wide screens: just above the buttons; tall screens: higher, so the play isn't lost under a huge sky
+  const standZ = reducedMotion ? RM.z : STAND_Z;
   const yAt = (p: number) => {
     const y1 = -EYE;
     const z1 = -standZ;
@@ -74,6 +81,18 @@ export function lensFor(W: number, H: number, reducedMotion: boolean): Lens {
     else hi = mid;
   }
   return { W, H, f, pitch: (lo + hi) / 2 };
+}
+
+/** A cutscene's still camera and lens: it looks straight at the shot's look point. */
+export function shotView(W: number, H: number, shot: Shot): { cam: CamState; lens: Lens } {
+  const aspect = W / H;
+  const c = aspect < 0.9 && shot.camera.portrait ? shot.camera.portrait : shot.camera;
+  const hfov = aspect >= 0.9 && aspect < 1.3 ? c.hfov + 4 : c.hfov;
+  const dist = Math.hypot(c.lookX - c.x, c.lookZ - c.z);
+  return {
+    cam: { x: c.x, z: c.z, h: c.h, yaw: Math.atan2(c.lookX - c.x, c.lookZ - c.z) },
+    lens: { W, H, f: focal(W, hfov), pitch: Math.atan2(c.h, dist) },
+  };
 }
 
 /** World point → camera space [right, up, forward]. */
@@ -101,17 +120,4 @@ export const toScreen = (lens: Lens, c: [number, number, number]): [number, numb
 export const horizonY = (lens: Lens) => lens.H / 2 - lens.f * Math.tan(lens.pitch);
 
 /** World point (x along, y up, z across) → screen [px, py, depth]; depth ≤ 0 means behind the eye. */
-export function project(lens: Lens, cam: CamState, x: number, y: number, z: number): [number, number, number] {
-  const dx = x - cam.x;
-  const dz = z - cam.z;
-  const dy = y - cam.h;
-  const cy = Math.cos(cam.yaw);
-  const sy = Math.sin(cam.yaw);
-  const x1 = dx * cy - dz * sy;
-  const z1 = dx * sy + dz * cy;
-  const cp = Math.cos(lens.pitch);
-  const sp = Math.sin(lens.pitch);
-  const y2 = dy * cp + z1 * sp;
-  const z2 = z1 * cp - dy * sp;
-  return [lens.W / 2 + (lens.f * x1) / z2, lens.H / 2 - (lens.f * y2) / z2, z2];
-}
+export const project = (lens: Lens, cam: CamState, x: number, y: number, z: number) => toScreen(lens, toCamera(lens, cam, x, y, z));

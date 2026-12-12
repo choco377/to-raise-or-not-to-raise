@@ -5,7 +5,6 @@ import FieldBackdrop from '../components/field/FieldBackdrop';
 import FieldPanel from '../components/field/FieldPanel';
 import { OutView } from '../components/field/OutsideViews';
 import { applyPose, cameraPose, crossfadePose, playCamera, type CameraRig } from '../components/field/fieldCamera';
-import MotionLines from '../components/field/MotionLines';
 import { GroundBall, GroundClipboard } from '../components/field/fieldArt';
 import { useTimers } from '../hooks/useTimers';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -40,15 +39,11 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
   const acrossRef = useRef<HTMLDivElement>(null);
   const outRef = useRef<HTMLDivElement>(null);
   const blurRef = useRef<SVGFEGaussianBlurElement>(null);
-  const linesHRef = useRef<SVGGElement>(null);
-  const linesVRef = useRef<SVGGElement>(null);
   const rig = (): CameraRig => ({
     cam: camRef.current,
     across: acrossRef.current,
     out: outRef.current,
     blur: blurRef.current,
-    linesH: linesHRef.current,
-    linesV: linesVRef.current,
   });
   const ready = cam === 'down';
 
@@ -117,7 +112,7 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
       </p>
 
       {/* The camera: the view outside the field underneath, the view across the field on top. */}
-      {/* the camera's motion blur (its strength is set every frame while moving) */}
+      {/* the camera's motion blur: a directional smear of the scenery, set every frame while moving */}
       <svg className="field-cam__defs" aria-hidden="true" focusable="false">
         <filter id="field-cam-blur" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
           <feGaussianBlur ref={blurRef} stdDeviation="0 0" edgeMode="duplicate" />
@@ -137,7 +132,6 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
           <FieldBackdrop />
         </div>
       </div>
-      <MotionLines hRef={linesHRef} vRef={linesVRef} />
 
       {open === 'clipboard' && (
         <FieldPanel key="clipboard" variant="clipboard" title={content.clipboard.match} closeLabel={content.closeLabel} onClose={close}>

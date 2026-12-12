@@ -2,39 +2,42 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import BackToTitle from '../components/BackToTitle';
 import RefereeFlag from '../components/RefereeFlag';
 import MatchView from '../components/match/MatchView';
-import { cameraAt, lensFor } from '../components/match/camera';
-import { offsideAtPass } from '../components/match/world';
+import { cameraAt, lensFor, shotView } from '../components/match/camera';
+import { liveBallAt, offsideAtPass, shotBallAt, shotBallHeightAt } from '../components/match/world';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { MATCH1_SETTINGS, T, match1 as content } from '../story/scenes/match1';
+import { GOAL_AT, GOAL_SHOT, LIVE_MOVERS, MATCH1_SETTINGS, STOP_SHOT, T, WHISTLE_AT, match1 as content } from '../story/scenes/match1';
 import type { ScreenProps } from './types';
 import './MatchScreen.css';
 
 type Decision = 'raise' | 'down';
 interface Choice {
   kind: Decision;
-  at: number; // scene time
+  at: number; // live scene time
   timedOut: boolean;
 }
 type Outcome = { kind: 'stopped' | 'goal'; at: number };
+/** live: the playable part (and the short beat after it); out: dipping to black; shot: the cutscene. */
+type Mode = 'live' | 'out' | 'shot';
 
-/** How long after the flag goes up the referee whistles (scene ms), and how quickly play then stops (real ms). */
-const WHISTLE_AFTER = 300;
-const STOP_EASE_MS = 320;
+/** With the flag down (or time up), the short beat before the cut (real ms). */
+const DOWN_BEAT_MS = 350;
 
 /**
  * The first match decision: a through ball seen from the touchline, in real time.
- * One scene clock drives the players, the ball, the camera and the decision
- * window. It doesn't advance while the tab is hidden.
+ * One clock drives the live play (players, ball, camera, decision window); once
+ * your call is locked in and the receiver has played the ball, the view dips to
+ * black and a separate cutscene shows what follows. The clock doesn't advance
+ * while the tab is hidden.
  */
 export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
   const [size, setSize] = useState({ W: window.innerWidth, H: window.innerHeight });
-  const [t, setT] = useState(0);
+  const [frame, setFrame] = useState({ t: 0, s: 0, mode: 'live' as Mode, fade: 0 });
   const [choice, setChoice] = useState<Choice | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const call = useMemo(() => offsideAtPass(), []);
-  const live = useRef({ t: 0, choice: null as Choice | null, outcome: null as Outcome | null, stopping: 0 });
-  const windowMs = MATCH1_SETTINGS.decisionWindowMs;
+  const live = useRef({ t: 0, s: 0, mode: 'live' as Mode, after: 0, cut: 0, choice: null as Choice | null, outcome: null as Outcome | null });
+  const { decisionWindowMs: windowMs, cutFadeMs, flagHoldMs } = MATCH1_SETTINGS;
   const save = useRef(updateGame);
   save.current = updateGame;
 
@@ -47,7 +50,7 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
 
   const decide = useCallback((kind: Decision, timedOut = false) => {
     const L = live.current;
-    if (L.choice || L.t < T.pass) return; // locked after the first choice; nothing before the pass
+    if (L.choice || L.t < T.pass || L.mode !== 'live') return; // locked after the first choice; nothing before the pass
     L.choice = { kind, at: L.t, timedOut };
     setChoice(L.choice);
   }, []);
@@ -69,44 +72,60 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
       const dt = last === null ? 0 : Math.min(now - last, 50);
       last = now;
       const L = live.current;
+      let fade = 0;
 
-      // after the whistle, play slows smoothly to a stop
-      let rate = 1;
-      if (L.outcome?.kind === 'stopped' && L.t >= L.outcome.at + WHISTLE_AFTER) {
-        L.stopping += dt;
-        rate = Math.exp(-L.stopping / STOP_EASE_MS);
-        if (rate < 0.01) rate = 0;
+      if (L.mode === 'live') {
+        L.t = Math.min(T.end, L.t + dt);
+        // time's up: the flag stays down
+        if (!L.choice && L.t >= T.pass + windowMs) {
+          L.choice = { kind: 'down', at: L.t, timedOut: true };
+          setChoice(L.choice);
+        }
+        // the call takes effect once the receiver has become involved (played the ball)
+        if (L.choice && !L.outcome && L.t >= Math.max(L.choice.at, T.touch)) {
+          const raise = L.choice.kind === 'raise';
+          L.outcome = { kind: raise ? 'stopped' : 'goal', at: L.t };
+          setOutcome(L.outcome);
+          save.current({
+            match1: {
+              decision: L.choice.kind,
+              timedOut: L.choice.timedOut,
+              correct: raise === call.offside,
+              score: raise ? { red: 0, blue: 0 } : { red: 1, blue: 0 },
+            },
+          });
+        }
+        // then, after a beat (your raised flag, or play simply going on), cut away
+        if (L.outcome) {
+          L.after += dt;
+          if (L.after >= (L.outcome.kind === 'stopped' ? flagHoldMs : DOWN_BEAT_MS)) {
+            L.mode = 'out';
+            L.cut = 0;
+          }
+        }
+      } else if (L.mode === 'out') {
+        L.cut += dt;
+        fade = Math.min(1, L.cut / cutFadeMs);
+        if (L.cut >= cutFadeMs) {
+          L.mode = 'shot';
+          L.cut = 0;
+          L.s = 0;
+        }
+      } else {
+        L.cut += dt;
+        fade = Math.max(0, 1 - L.cut / cutFadeMs);
+        const shot = L.outcome?.kind === 'goal' ? GOAL_SHOT : STOP_SHOT;
+        L.s = Math.min(shot.duration, L.s + dt);
+        if (L.s >= shot.duration) cancelAnimationFrame(raf);
       }
-      L.t = Math.min(T.end, L.t + dt * rate);
-
-      // time's up: the flag stays down
-      if (!L.choice && L.t >= T.pass + windowMs) {
-        L.choice = { kind: 'down', at: L.t, timedOut: true };
-        setChoice(L.choice);
-      }
-      // the result plays out once the receiver has become involved (touched the ball)
-      if (L.choice && !L.outcome && L.t >= Math.max(L.choice.at, T.touch)) {
-        const raise = L.choice.kind === 'raise';
-        L.outcome = { kind: raise ? 'stopped' : 'goal', at: L.t };
-        setOutcome(L.outcome);
-        save.current({
-          match1: {
-            decision: L.choice.kind,
-            timedOut: L.choice.timedOut,
-            correct: raise === call.offside,
-            score: raise ? { red: 0, blue: 0 } : { red: 1, blue: 0 },
-          },
-        });
-      }
-      setT(L.t);
-      if (rate === 0 || (L.t >= T.end && L.outcome)) cancelAnimationFrame(raf);
+      setFrame({ t: L.t, s: L.s, mode: L.mode, fade });
     };
     raf = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [call.offside, windowMs]);
+  }, [call.offside, windowMs, cutFadeMs, flagHoldMs]);
 
   // keyboard: ↑ / R raises the flag, ↓ / K keeps it down
   useEffect(() => {
@@ -125,20 +144,33 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [decide]);
 
-  const cam = cameraAt(t, reducedMotion);
-  const enabled = t >= T.pass && !choice;
+  const { t, s: st, mode, fade } = frame;
+  const inShot = mode === 'shot';
+  const shot = outcome?.kind === 'goal' ? GOAL_SHOT : STOP_SHOT;
+  const enabled = mode === 'live' && t >= T.pass && !choice;
   const remaining = Math.max(0, Math.min(1, (T.pass + windowMs - t) / windowMs));
   const flagUp = outcome?.kind === 'stopped';
-  const whistle = flagUp && t >= outcome.at + WHISTLE_AFTER;
-  const scored = outcome?.kind === 'goal' && t >= T.goal;
+  const whistle = inShot && outcome?.kind === 'stopped' && st >= WHISTLE_AT;
+  const scored = inShot && outcome?.kind === 'goal' && st >= GOAL_AT;
   const score = scored ? { red: 1, blue: 0 } : { red: 0, blue: 0 };
-  const phase = t < T.playStart ? 'establish' : t < T.pass ? 'build-up' : !outcome ? 'deciding' : 'outcome';
+  const phase = inShot ? 'cutscene' : mode === 'out' ? 'cut' : t < T.playStart ? 'establish' : t < T.pass ? 'build-up' : !outcome ? 'deciding' : 'outcome';
+
+  let view;
+  if (inShot) {
+    const v = shotView(size.W, size.H, shot);
+    view = <MatchView lens={v.lens} cam={v.cam} t={st} movers={shot.movers} ball={shotBallAt(shot, st)} ballHeight={shotBallHeightAt(shot, st)} showGoal={shot.showGoal} whistle={whistle} scored={scored} />;
+  } else {
+    view = <MatchView lens={lens} cam={cameraAt(t, reducedMotion)} t={t} movers={LIVE_MOVERS} ball={liveBallAt(t)} showGoal={false} whistle={false} scored={false} />;
+  }
 
   return (
     <main
       className="scene match"
       data-phase={phase}
+      data-mode={inShot ? 'cutscene' : 'live'}
+      data-shot={inShot ? (outcome?.kind === 'goal' ? 'goal' : 'stop') : undefined}
       data-t={Math.round(t)}
+      data-s={inShot ? Math.round(st) : undefined}
       data-enabled={enabled || undefined}
       data-choice={choice?.kind}
       data-timed-out={choice?.timedOut || undefined}
@@ -147,11 +179,12 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
       data-score={`${score.red}-${score.blue}`}
       data-correct={outcome ? String((choice?.kind === 'raise') === call.offside) : undefined}
     >
-      <div className="match__stage">
-        <MatchView lens={lens} cam={cam} t={t} whistle={whistle} scored={scored} />
-      </div>
+      <div className="match__stage">{view}</div>
 
-      {/* your own flag, rising into view */}
+      {/* the dip to black between the live play and the cutscene */}
+      <div className="match__cut" style={{ opacity: fade }} aria-hidden="true" />
+
+      {/* your own flag, rising into view (above the dip, so it stays raised through the cut) */}
       <div className="match__flag" data-up={flagUp || undefined} aria-hidden="true">
         <RefereeFlag decorative />
       </div>
@@ -169,7 +202,7 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
         <span className="match__team match__team--blue">{content.teams.blue}</span>
       </div>
 
-      <p className="match__instruction" data-visible={t < T.playStart + 400 || undefined}>
+      <p className="match__instruction" data-visible={(mode === 'live' && t < T.playStart + 400) || undefined}>
         {content.instruction}
       </p>
 

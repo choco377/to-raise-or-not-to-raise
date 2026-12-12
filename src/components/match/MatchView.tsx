@@ -1,6 +1,6 @@
-import { GOAL_LINE, MOVERS, PITCH_WIDTH, type Mover } from '../../story/scenes/match1';
+import { GOAL_LINE, PITCH_WIDTH, type Mover } from '../../story/scenes/match1';
 import { horizonY, project, toCamera, toScreen, type CamState, type Lens } from './camera';
-import { ballAt, ballHeightAt, moverAt, type V2 } from './world';
+import { moverAt, type V2 } from './world';
 import './MatchView.css';
 
 /**
@@ -15,7 +15,14 @@ const SHIRTS: Record<string, string> = { red: '#d9534f', blue: '#4a7fd4', keeper
 interface Props {
   lens: Lens;
   cam: CamState;
+  /** Time on this view's own timeline (the live play, or a cutscene). */
   t: number;
+  movers: Mover[];
+  /** Where the ball is on the ground, and how high it is (m). */
+  ball: V2;
+  ballHeight?: number;
+  /** The goal is drawn only in the cutscene that needs it. */
+  showGoal: boolean;
   /** The referee has blown the whistle (arm up, whistle marks). */
   whistle: boolean;
   /** A goal has been scored (the scorer's arms go up). */
@@ -24,7 +31,10 @@ interface Props {
 
 type P3 = [number, number, number];
 
-export default function MatchView({ lens, cam, t, whistle, scored }: Props) {
+/** The ball is drawn a little larger than life (radius in m), so it reads clearly at a glance. */
+const BALL_R = 0.16;
+
+export default function MatchView({ lens, cam, t, movers, ball, ballHeight = 0, showGoal, whistle, scored }: Props) {
   const { W, H } = lens;
   const pr = (x: number, y: number, z: number) => project(lens, cam, x, y, z);
   const pt = (p: P3) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
@@ -101,20 +111,20 @@ export default function MatchView({ lens, cam, t, whistle, scored }: Props) {
   };
 
   // people, farthest first
-  const people = MOVERS.map((m) => {
+  const people = movers.filter((m) => !m.hidden).map((m) => {
     const [x, z] = moverAt(m, t);
     const foot = pr(x, 0, z);
     return { m, x, z, foot, depth: foot[2] };
-  }).sort((a, b) => b.depth - a.depth);
+  })
+    .filter((q) => q.depth > 1) // never draw anyone behind (or right at) the eye
+    .sort((a, b) => b.depth - a.depth);
 
-  const ball = ballAt(t);
-  const bh = ballHeightAt(t);
-  const ballP = pr(ball[0], 0.11 + bh, ball[1]);
+  const ballP = pr(ball[0], BALL_R + ballHeight, ball[1]);
   const ballShadow = pr(ball[0], 0, ball[1]);
-  const ballR = Math.max(3, (lens.f * 0.11) / ballP[2]);
+  const ballR = Math.max(5, (lens.f * BALL_R) / ballP[2]);
 
   return (
-    <svg className="match-view" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Looking across the pitch from the touchline: red attackers, blue defenders and the referee.">
+    <svg className="match-view" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={showGoal ? 'Near blue’s goal: the red attacker, the blue defender and the goalkeeper.' : 'Looking across the pitch from the touchline: red attackers, blue defenders and the referee.'}>
       {/* sky and the far edge of the ground */}
       <defs>
         <linearGradient id="mv-sky" x1="0" y1="0" x2="0" y2="1">
@@ -154,15 +164,19 @@ export default function MatchView({ lens, cam, t, whistle, scored }: Props) {
       {/* the near touchline, right in front of you: thicker, along the bottom */}
       <path d={line([[-80, 0], [GOAL_LINE, 0]])} stroke="#f6f8f0" strokeWidth="6" fill="none" />
 
-      {/* blue's goal */}
-      <path d={goal.back} fill="rgb(255 255 255 / 0.12)" />
-      <g stroke="#e6ebe4" strokeWidth="1.2" fill="none" opacity="0.8">
-        {goal.net.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </g>
-      <path d={goal.frame} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-      <path d={goal.frame} fill="none" stroke="#ffffff" strokeWidth="3" strokeLinejoin="round" />
+      {/* blue's goal (only in the cutscene where the attacker shoots) */}
+      {showGoal && (
+        <g className="match-goal">
+          <path d={goal.back} fill="rgb(255 255 255 / 0.12)" />
+          <g stroke="#e6ebe4" strokeWidth="1.2" fill="none" opacity="0.8">
+            {goal.net.map((d, i) => (
+              <path key={i} d={d} />
+            ))}
+          </g>
+          <path d={goal.frame} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+          <path d={goal.frame} fill="none" stroke="#ffffff" strokeWidth="3" strokeLinejoin="round" />
+        </g>
+      )}
 
       {/* players and the referee, farthest first, then the ball */}
       {people.map(({ m, x, z, foot }) => (
@@ -193,7 +207,7 @@ function Figure({ mover, x, z, foot, scale, t, whistle, cheer }: { mover: Mover;
       ? 'M-3 -76 L -12 -64 L -14 -52 M 3 -76 L 12 -94 L 13 -110'
       : `M-3 -76 L ${(-10 - swing * 0.3).toFixed(1)} -62 L ${(-12 - swing * 0.4).toFixed(1)} -50 M 3 -76 L ${(10 + swing * 0.3).toFixed(1)} -62 L ${(12 + swing * 0.4).toFixed(1)} -50`;
   return (
-    <g className="match-figure" data-id={mover.id} data-depth={foot[2].toFixed(1)} transform={`translate(${foot[0].toFixed(1)} ${foot[1].toFixed(1)})`}>
+    <g className="match-figure" data-id={mover.id} data-x={x.toFixed(2)} data-depth={foot[2].toFixed(1)} transform={`translate(${foot[0].toFixed(1)} ${foot[1].toFixed(1)})`}>
       <ellipse cx="0" cy="0" rx={(s * 22).toFixed(2)} ry={(s * 6).toFixed(2)} fill="#2f5a2c" opacity="0.3" />
       <g transform={`scale(${(s * facing).toFixed(4)} ${s.toFixed(4)})`} fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
         <path d={`${leg(swing)} ${leg(-swing)}`} strokeWidth="4.6" />

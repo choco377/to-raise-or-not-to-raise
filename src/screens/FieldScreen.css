@@ -39,30 +39,6 @@
   height: 0;
 }
 
-/* hand-drawn movement lines near the screen edges (only while panning) */
-.field-motion-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 5;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.field-motion-lines g {
-  fill: none;
-  stroke: rgb(29 29 27 / 0.5);
-  stroke-width: 3;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  will-change: opacity, transform;
-}
-
-.field-motion-lines path {
-  vector-effect: non-scaling-stroke;
-}
-
 /* 2007 / 1000 screens tall (see OUT in OutsideViews.tsx) */
 .field-cam__out {
   height: 200.7%;

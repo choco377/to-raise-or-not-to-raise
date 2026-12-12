@@ -71,16 +71,18 @@ npm run preview  # preview the production build
      "Just one more video, you said." and **Try again**, which restarts the night
      (not the title) with the bedtime choice cleared. This branch never reaches the field.
    - **Went to sleep → the soccer field.** A short establishing shot: looking across the
-     field at stick-figure players warming up, then a quick stylised move (about 1.8 s):
+     field at stick-figure players warming up, then an unhurried stylised move (about 2.35 s):
      a sideways pan toward the grass outside the touchline, flowing into a downward pan
-     onto the objects, with a brief motion blur and hand-drawn movement lines near the
-     screen edges (reduced motion: a short crossfade). Then "Take a look around." The clipboard (the match
+     onto the objects. Directional motion blur smears the scenery itself into soft streaks
+     along the direction of travel, building with speed and gone once the view settles
+     (reduced motion: a short crossfade). Then "Take a look around." The clipboard (the match
      sheet, up close), the ball and the assistant referee flag lie on the grass; each can
      be clicked, tapped or reached with Tab. The flag's panel has **What is offside?**
      and **Skip** (straight to the match).
 4. **What is offside?** Four short guided steps on the same field as practice (blue
-   attacks, red defends, red goalkeeper "GK"): who's who and the line through the
-   second-last opponent; an offside through ball; the onside version; and what happens
+   attacks, red defends, red goalkeeper "GK"): who's who, "in line with or behind" the
+   second-last opponent or the ball is onside, and the dashed line (parallel to the goal
+   line) through whichever is closer to the goal; an offside through ball; the onside version; and what happens
    when the ball is closer to the goal than the second-last opponent (the line follows the
    ball). Each play slows into the pass, holds, speeds up, and slows into the touch.
    Replay and Next work at any moment. Then **Try it yourself**: four practice plays
@@ -90,14 +92,23 @@ npm run preview  # preview the production build
    passing moment. The call is worked out from the stored positions at the pass.
    **Start Match** (always available in practice) goes to the match. Practice
    answers are not saved and don't affect the story.
-5. **The match: the first decision.** A first-person view from the near touchline at eye
-   level (real perspective; the camera keeps level with the second-last defender). Red
-   attacks, blue defends. A red through ball: the buttons enable at the pass and a short
-   decision window starts (`MATCH1_SETTINGS.decisionWindowMs`, 3 s); time running out
-   keeps the flag down. Raise the flag → your flag rises, the referee whistles, play
-   stops, 0–0. Keep it down → the receiver scores, Red 1–0 Blue. The decision, whether
-   it timed out, whether it matched the offside call (made from the world positions at
-   the pass) and the score are saved in `game.match1`.
+5. **The match: the first decision.** Two parts.
+   - **Live (playable):** a first-person view from the near touchline at eye level (real
+     perspective; the camera keeps in line with the second-last defender), framed on the
+     area between halfway and the edge of the penalty area. The goal and the goalkeeper
+     aren't shown (the goalkeeper still counts for the offside call). Red attacks, blue
+     defends. A red through ball: at the pass the receiver is about 1.5 yards beyond the
+     second-last defender. The buttons enable at the pass and a short decision window
+     starts (`MATCH1_SETTINGS.decisionWindowMs`, 3 s); time running out keeps the flag down.
+   - **Cutscene:** once the call is locked in and the receiver has played the ball, the
+     view dips to black (`cutFadeMs`) into a separate shot. Raise the flag → you see your
+     flag go up first (`flagHoldMs`), then the referee whistles and play stops, 0–0. Keep it
+     down or time out → the attacker runs on and scores past the goalkeeper, Red 1–0 Blue.
+     Shots, cameras and paths are `GOAL_SHOT` / `STOP_SHOT` in `match1.ts`.
+
+   The decision, whether it timed out, whether it matched the offside call (made from the
+   world positions at the pass) and the score are saved in `game.match1`. Nothing on screen
+   says whether the call was right.
 
 All pacing is in `src/story/scenes/nightBefore.timing.ts` and `morning.timing.ts`; all wording is in `src/story/scenes/`. "Back to title" is always
 available; leaving mid-scene cancels pending timers and stops the feed animation.

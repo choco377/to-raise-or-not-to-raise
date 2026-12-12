@@ -11,10 +11,11 @@ import { OUT } from './OutsideViews';
  * 2. PAN DOWNWARD: the outside view slides up until the grass with the
  *    clipboard, ball and flag fills the screen: the existing ground composition.
  *
- * Both stages ease in and out (smootherstep) and overlap a little, so the move
- * never comes to a hard stop between them, and never bounces or overshoots.
- * A brief blur in the direction of travel and a few hand-drawn movement lines
- * near the screen edges follow the speed: they grow while moving and are gone
+ * Both stages ease in and out (smootherstep) and overlap, so one flows into the
+ * other without a stop between them, and the move never bounces or overshoots.
+ * Motion blur along the direction of travel smears the scenery itself into soft
+ * streaks (sideways while panning across, vertical while panning down). It follows
+ * the speed: it builds as the view accelerates, fades as it slows, and is gone
  * completely when the view settles. pose(1) is exactly the resting layout of the
  * interactive scene, so nothing moves when the objects wake up.
  */
@@ -23,19 +24,14 @@ export interface CameraPose {
   acrossOpacity: number;
   outX: number; // vw
   outY: number; // % of the outside view's own height
-  blurX: number; // px
-  blurY: number; // px
-  linesH: number; // 0–1: horizontal movement lines (sideways pan)
-  linesV: number; // 0–1: vertical movement lines (downward pan)
-  /** How far along each pan is (for drifting the movement lines). */
-  side: number;
-  down: number;
+  blurX: number; // px, along the sideways pan
+  blurY: number; // px, along the downward pan
 }
 
 /** Each view is 180% wide and centred, so a 140vw pan takes one fully off screen as the other arrives. */
 export const PAN_SIDE = 140; // vw
 const PAN_DOWN = -(OUT.finalTop / OUT.height) * 100; // % of the outside view's height
-const MAX_BLUR = 7; // px, at the fastest moment of each pan
+const MAX_BLUR = 16; // px along the direction of travel, at the fastest moment of each pan (none across it)
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** Starts and stops with zero speed and zero acceleration. */
@@ -65,18 +61,16 @@ export function cameraPose(t: number, sideUntil: number, downFrom: number): Came
     acrossOpacity: side >= 1 ? 0 : 1,
     outX: PAN_SIDE * (1 - side),
     outY: PAN_DOWN * down,
-    blurX: MAX_BLUR * vs ** 1.5,
-    blurY: MAX_BLUR * vd ** 1.5,
-    linesH: vs ** 1.2,
-    linesV: vd ** 1.2,
-    side,
-    down,
+    // grows with speed (so it builds through the acceleration and fades through the
+    // deceleration), and is zero at rest
+    blurX: MAX_BLUR * vs ** 1.6,
+    blurY: MAX_BLUR * vd ** 1.6,
   };
 }
 
 /** Reduced motion: nothing moves; the field view fades away over the final view. */
 export function crossfadePose(q: number): CameraPose {
-  return { acrossX: 0, acrossOpacity: 1 - smootherstep(q), outX: 0, outY: PAN_DOWN, blurX: 0, blurY: 0, linesH: 0, linesV: 0, side: 1, down: 1 };
+  return { acrossX: 0, acrossOpacity: 1 - smootherstep(q), outX: 0, outY: PAN_DOWN, blurX: 0, blurY: 0 };
 }
 
 export interface CameraRig {
@@ -85,12 +79,10 @@ export interface CameraRig {
   out: HTMLElement | null;
   /** The feGaussianBlur inside the camera's blur filter. */
   blur: SVGFEGaussianBlurElement | null;
-  linesH: SVGGElement | null;
-  linesV: SVGGElement | null;
 }
 
 export function applyPose(rig: CameraRig, pose: CameraPose) {
-  const { cam, across, out, blur, linesH, linesV } = rig;
+  const { cam, across, out, blur } = rig;
   if (across) {
     across.style.transform = `translate3d(${pose.acrossX.toFixed(3)}vw, 0, 0)`;
     across.style.opacity = pose.acrossOpacity.toFixed(4);
@@ -101,14 +93,6 @@ export function applyPose(rig: CameraRig, pose: CameraPose) {
   const blurring = pose.blurX > 0.05 || pose.blurY > 0.05;
   if (blur) blur.setAttribute('stdDeviation', `${pose.blurX.toFixed(2)} ${pose.blurY.toFixed(2)}`);
   if (cam) cam.style.filter = blurring ? 'url(#field-cam-blur)' : '';
-  if (linesH) {
-    linesH.style.opacity = pose.linesH.toFixed(3);
-    linesH.style.transform = `translateX(${(-pose.side * 6).toFixed(2)}%)`;
-  }
-  if (linesV) {
-    linesV.style.opacity = pose.linesV.toFixed(3);
-    linesV.style.transform = `translateY(${(-pose.down * 6).toFixed(2)}%)`;
-  }
 }
 
 /**
