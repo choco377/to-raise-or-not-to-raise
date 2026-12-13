@@ -19,6 +19,16 @@ export interface Match1Result {
   score: { red: number; blue: number };
 }
 
+/** After the first call: who came at you, and how you responded. */
+export interface ConfrontationResult {
+  /** The team that confronted you (red if the flag went up, blue if it stayed down). */
+  team: 'red' | 'blue';
+  /** You looked toward the other team at least once. */
+  lookedAway: boolean;
+  /** null until you choose. */
+  response: 'explain' | 'ignore' | null;
+}
+
 export interface GameState {
   /** null until the player chooses in scene 1. */
   nightBefore: NightBeforeChoice | null;
@@ -26,10 +36,13 @@ export interface GameState {
   fieldIntroSeen: boolean;
   /** null until the first match decision is made. */
   match1: Match1Result | null;
+  /** null until the confrontation after the first call begins. */
+  confrontation: ConfrontationResult | null;
 }
 
 export const INITIAL_GAME_STATE: GameState = {
   nightBefore: null,
   fieldIntroSeen: false,
   match1: null,
+  confrontation: null,
 };

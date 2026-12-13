@@ -23,7 +23,8 @@
   50%      { opacity: 0.35; transform: translateX(-4px); }
 }
 
-/* lying on the grass: the cloth stays still */
-.ref-flag--lying .ref-flag__cloth {
+/* lying on the grass, or held low: the cloth stays still */
+.ref-flag--lying .ref-flag__cloth,
+.ref-flag--held .ref-flag__cloth {
   animation: none;
 }

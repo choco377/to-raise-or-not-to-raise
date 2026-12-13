@@ -37,8 +37,8 @@ export default function App() {
 
   // key={screen} remounts the screen on every visit, so a scene always starts fresh.
   return (
-    // data-match1 mirrors the saved first-match result (no visible effect; handy for checking it was saved)
-    <div className="screen-frame" ref={frameRef} key={screen} data-match1={game.match1 ? JSON.stringify(game.match1) : undefined}>
+    // data-match1 / data-confrontation mirror the saved results (no visible effect; handy for checking it was saved)
+    <div className="screen-frame" ref={frameRef} key={screen} data-match1={game.match1 ? JSON.stringify(game.match1) : undefined} data-confrontation={game.confrontation ? JSON.stringify(game.confrontation) : undefined}>
       <Screen goTo={goTo} game={game} updateGame={updateGame} newGame={newGame} />
     </div>
   );

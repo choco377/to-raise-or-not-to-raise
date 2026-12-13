@@ -36,6 +36,11 @@ npm run preview  # preview the production build
 | The first match decision (sideline view, decision window, outcome) | `src/screens/MatchScreen.tsx` + `.css` |
 | Match incident: wording, timeline, player paths, decision window setting | `src/story/scenes/match1.ts` |
 | Match world (positions, offside at the pass), camera, perspective drawing | `src/components/match/` |
+| After the call: the confrontation, your response, the aftermath | `src/screens/ConfrontationScreen.tsx` + `.css` |
+| Confrontation wording, cast, paths, gestures, dialogue timing | `src/story/scenes/confrontation.ts` |
+| Stick figures with faces, numbers, coaches, gestures | `src/components/match/MatchView.tsx` (`Look`) |
+| Sound (generated in the browser: whistle, footsteps, crowd, voices, heartbeat) and the mute button | `src/audio/sound.ts`, `src/components/SoundToggle.tsx` |
+| (Temporary) memory screen | `src/screens/MemoryPlaceholderScreen.tsx` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
 | After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
@@ -109,6 +114,23 @@ npm run preview  # preview the production build
    The decision, whether it timed out, whether it matched the offside call (made from the
    world positions at the pass) and the score are saved in `game.match1`. Nothing on screen
    says whether the call was right.
+   After the outcome, "This action will have consequences…" fades in over the cutscene,
+   then the view fades to the touchline.
+6. **After the call.** First person, standing on the touchline. Flag up → the red team
+   comes at you (the attacker turns, a teammate throws his arms up, two more arrive, the
+   red coach shouts from across the pitch). Flag down or time out → the blue team (the
+   defender's arm goes up, the keeper is furious, the blue coach shouts). Short speech
+   bubbles near whoever is talking; faces, shirt numbers and gestures; the edges of the
+   view soften and darken, the crowd gets muffled and a heartbeat comes in (all
+   restrained). After a few seconds an arrow lets you look toward the other team (←/→ or
+   tap), who quietly get on with it; one glances at you. Then two choices, no timer:
+   **Explain your decision.** (you're cut off before you finish; they walk away) or
+   **Ignore them and move on.** (they keep on, the referee steps in: "That's enough.
+   Back up."). Both end the same way: everyone goes back, the noise fades, the view lowers
+   to the flag in your hand, a moment of quiet, then **Try to remember what happened.**
+   (a temporary screen for now). Saved in `game.confrontation`: the team that confronted
+   you, whether you looked at the other team, and your response. Sound has a mute button
+   (remembered in this browser); everything is understandable without it.
 
 All pacing is in `src/story/scenes/nightBefore.timing.ts` and `morning.timing.ts`; all wording is in `src/story/scenes/`. "Back to title" is always
 available; leaving mid-scene cancels pending timers and stops the feed animation.

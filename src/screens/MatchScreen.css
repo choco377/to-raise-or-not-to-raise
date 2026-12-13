@@ -217,3 +217,37 @@
     transition: opacity 400ms ease !important;
   }
 }
+
+/* "This action will have consequences…": fades in over the ongoing cutscene, as in the bedroom */
+.match__consequence {
+  position: absolute;
+  z-index: 18;
+  left: 50%;
+  bottom: 16%;
+  width: min(calc(100% - 2rem), 40rem);
+  margin: 0;
+  padding: 0.6em 1em;
+  translate: -50% 0;
+  text-align: center;
+  font-family: var(--font-marker);
+  font-size: clamp(1.3rem, 3.4vw, 1.9rem);
+  line-height: 1.2;
+  color: var(--paper);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.7), 0 0 2px rgb(0 0 0 / 0.6);
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, rgb(0 0 0 / 0.32), transparent 75%);
+  transform: rotate(-1deg);
+  opacity: 0;
+  transition: opacity 1600ms ease-in-out;
+  pointer-events: none;
+}
+
+.match__consequence[data-visible] {
+  opacity: 1;
+}
+
+.match .match__sound {
+  position: absolute;
+  z-index: 30;
+  top: calc(max(0.6rem, env(safe-area-inset-top)) + 2.9rem);
+  right: max(0.75rem, env(safe-area-inset-right));
+}

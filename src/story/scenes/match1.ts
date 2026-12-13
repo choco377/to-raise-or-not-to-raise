@@ -36,6 +36,12 @@ export const MATCH1_SETTINGS = {
   cutFadeMs: 320,
   /** With the flag up, how long you see your raised flag before the cutscene (ms). */
   flagHoldMs: 900,
+  /** In the cutscene: when "This action will have consequences…" fades in (ms into the shot)... */
+  consequenceAt: { stop: 1700, goal: 3300 },
+  /** ...how long it stays before the view fades out to the touchline... */
+  consequenceHoldMs: 2800,
+  /** ...and that fade to black (ms). */
+  exitFadeMs: 600,
 };
 
 /** The live timeline (ms). */
@@ -55,6 +61,12 @@ export interface Mover {
   keys: Key[];
   /** Exists in the world (e.g. for the offside call) but isn't drawn. */
   hidden?: boolean;
+  /** Shirt number (shown on the shirt when the scene draws faces and details). */
+  number?: number;
+  /** Relative height (1 = 1.8 m). */
+  height?: number;
+  /** A coach: jacket and cap instead of a kit. */
+  kind?: 'player' | 'coach';
 }
 
 const P = T.playStart;

@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import BackToTitle from '../components/BackToTitle';
+import SoundToggle from '../components/SoundToggle';
+import type { Look } from '../components/match/MatchView';
+import { SceneSound } from '../audio/sound';
+import { nightBefore } from '../story/scenes/nightBefore';
+import type { Mover } from '../story/scenes/match1';
 import RefereeFlag from '../components/RefereeFlag';
 import MatchView from '../components/match/MatchView';
 import { cameraAt, lensFor, shotView } from '../components/match/camera';
@@ -18,6 +23,7 @@ interface Choice {
 type Outcome = { kind: 'stopped' | 'goal'; at: number };
 /** live: the playable part (and the short beat after it); out: dipping to black; shot: the cutscene. */
 type Mode = 'live' | 'out' | 'shot';
+const consequenceText = nightBefore.consequence;
 
 /** With the flag down (or time up), the short beat before the cut (real ms). */
 const DOWN_BEAT_MS = 350;
@@ -37,9 +43,23 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const call = useMemo(() => offsideAtPass(), []);
   const live = useRef({ t: 0, s: 0, mode: 'live' as Mode, after: 0, cut: 0, choice: null as Choice | null, outcome: null as Outcome | null });
-  const { decisionWindowMs: windowMs, cutFadeMs, flagHoldMs } = MATCH1_SETTINGS;
+  const { decisionWindowMs: windowMs, cutFadeMs, flagHoldMs, consequenceAt, consequenceHoldMs, exitFadeMs } = MATCH1_SETTINGS;
   const save = useRef(updateGame);
   save.current = updateGame;
+  const next = useRef(goTo);
+  next.current = goTo;
+  const sound = useRef<SceneSound | null>(null);
+
+  // the crowd in the stands throughout; the whistle and the goal in the cutscene
+  useEffect(() => {
+    const s = new SceneSound();
+    sound.current = s;
+    s.startCrowd(0.55);
+    return () => {
+      s.dispose();
+      sound.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const onResize = () => setSize({ W: window.innerWidth, H: window.innerHeight });
@@ -114,9 +134,22 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
       } else {
         L.cut += dt;
         fade = Math.max(0, 1 - L.cut / cutFadeMs);
-        const shot = L.outcome?.kind === 'goal' ? GOAL_SHOT : STOP_SHOT;
-        L.s = Math.min(shot.duration, L.s + dt);
-        if (L.s >= shot.duration) cancelAnimationFrame(raf);
+        const goal = L.outcome?.kind === 'goal';
+        const prevS = L.s;
+        L.s += dt;
+        // sound: the whistle stopping play, or the crowd as the ball goes in
+        if (!goal && prevS < WHISTLE_AT && L.s >= WHISTLE_AT) sound.current?.whistle('long');
+        if (goal && prevS < GOAL_AT && L.s >= GOAL_AT) sound.current?.cheer();
+        // "This action will have consequences…" over the cutscene, then on to the touchline
+        const leaveAt = consequenceAt[goal ? 'goal' : 'stop'] + consequenceHoldMs;
+        if (L.s >= leaveAt) {
+          fade = Math.min(1, (L.s - leaveAt) / exitFadeMs);
+          if (L.s >= leaveAt + exitFadeMs + 120) {
+            cancelAnimationFrame(raf);
+            next.current('confrontation');
+            return;
+          }
+        }
       }
       setFrame({ t: L.t, s: L.s, mode: L.mode, fade });
     };
@@ -125,7 +158,7 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [call.offside, windowMs, cutFadeMs, flagHoldMs]);
+  }, [call.offside, windowMs, cutFadeMs, flagHoldMs, consequenceAt, consequenceHoldMs, exitFadeMs]);
 
   // keyboard: ↑ / R raises the flag, ↓ / K keeps it down
   useEffect(() => {
@@ -153,12 +186,24 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
   const whistle = inShot && outcome?.kind === 'stopped' && st >= WHISTLE_AT;
   const scored = inShot && outcome?.kind === 'goal' && st >= GOAL_AT;
   const score = scored ? { red: 1, blue: 0 } : { red: 0, blue: 0 };
-  const phase = inShot ? 'cutscene' : mode === 'out' ? 'cut' : t < T.playStart ? 'establish' : t < T.pass ? 'build-up' : !outcome ? 'deciding' : 'outcome';
+  const kindKey = outcome?.kind === 'goal' ? 'goal' : 'stop';
+  const consequenceShown = inShot && st >= consequenceAt[kindKey];
+  const leaving = inShot && st >= consequenceAt[kindKey] + consequenceHoldMs;
+  const phase = leaving ? 'exit' : inShot ? 'cutscene' : mode === 'out' ? 'cut' : t < T.playStart ? 'establish' : t < T.pass ? 'build-up' : !outcome ? 'deciding' : 'outcome';
+  // the people react a little in the cutscene (no faces yet)
+  const cutLooks = (m: Mover, s: number): Look | undefined => {
+    if (outcome?.kind === 'goal') {
+      if (m.id === 'receiver' && s >= GOAL_AT) return { arms: 'cheer', bob: 0.8 };
+      if (m.id === 'defender' && s >= GOAL_AT + 250) return { arms: 'appeal' };
+      if (m.id === 'keeper' && s >= GOAL_AT + 450) return { arms: 'headHands' };
+    } else if (m.id === 'receiver' && s >= 1700) return { arms: 'palms' };
+    return undefined;
+  };
 
   let view;
   if (inShot) {
     const v = shotView(size.W, size.H, shot);
-    view = <MatchView lens={v.lens} cam={v.cam} t={st} movers={shot.movers} ball={shotBallAt(shot, st)} ballHeight={shotBallHeightAt(shot, st)} showGoal={shot.showGoal} whistle={whistle} scored={scored} />;
+    view = <MatchView lens={v.lens} cam={v.cam} t={st} movers={shot.movers} ball={shotBallAt(shot, st)} ballHeight={shotBallHeightAt(shot, st)} showGoal={shot.showGoal} whistle={whistle} scored={scored} looks={cutLooks} />;
   } else {
     view = <MatchView lens={lens} cam={cameraAt(t, reducedMotion)} t={t} movers={LIVE_MOVERS} ball={liveBallAt(t)} showGoal={false} whistle={false} scored={false} />;
   }
@@ -184,12 +229,18 @@ export default function MatchScreen({ goTo, updateGame }: ScreenProps) {
       {/* the dip to black between the live play and the cutscene */}
       <div className="match__cut" style={{ opacity: fade }} aria-hidden="true" />
 
+      {/* over the ongoing cutscene, as in the bedroom */}
+      <p className="match__consequence" aria-live="polite" data-visible={consequenceShown || undefined}>
+        {consequenceShown ? consequenceText : ''}
+      </p>
+
       {/* your own flag, rising into view (above the dip, so it stays raised through the cut) */}
       <div className="match__flag" data-up={flagUp || undefined} aria-hidden="true">
         <RefereeFlag decorative />
       </div>
 
       <BackToTitle onClick={() => goTo('title')} />
+      <SoundToggle className="match__sound" />
       <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
         {content.heading}
       </h1>

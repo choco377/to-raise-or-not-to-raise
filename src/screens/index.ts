@@ -8,6 +8,8 @@ import FieldScreen from './FieldScreen';
 import OffsideTutorialScreen from './OffsideTutorialScreen';
 import OffsidePracticeScreen from './OffsidePracticeScreen';
 import MatchScreen from './MatchScreen';
+import ConfrontationScreen from './ConfrontationScreen';
+import MemoryPlaceholderScreen from './MemoryPlaceholderScreen';
 
 /** Maps each screen id to the component that draws it. */
 export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
@@ -19,6 +21,8 @@ export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   'offside-tutorial': OffsideTutorialScreen,
   'offside-practice': OffsidePracticeScreen,
   match: MatchScreen,
+  confrontation: ConfrontationScreen,
+  memory: MemoryPlaceholderScreen,
 };
 
 /** Where the app opens. */

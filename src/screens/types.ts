@@ -13,7 +13,9 @@ export type ScreenId =
   | 'field' // branch: went to sleep
   | 'offside-tutorial' // "What is offside?": the visual tutorial
   | 'offside-practice' // "Try it yourself": four practice examples
-  | 'match'; // the first match decision ("Skip", "Start Match")
+  | 'match' // the first match decision ("Skip", "Start Match")
+  | 'confrontation' // after the first call: the players and coaches, and your response
+  | 'memory'; // (temporary) "Try to remember what happened." — built next
 
 /** Props every screen receives from App. */
 export interface ScreenProps {
