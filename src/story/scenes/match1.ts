@@ -20,6 +20,8 @@ export const match1 = {
   instruction: 'Watch the pass and the runner. Raise your flag if it’s offside.',
   raise: 'Raise the flag',
   keepDown: 'Keep the flag down',
+  confirmRaise: 'You raised the flag.',
+  confirmDown: 'You kept the flag down.',
   raiseKey: '↑',
   keepDownKey: '↓',
   teams: { red: 'Red', blue: 'Blue' },
@@ -32,8 +34,13 @@ export const match1 = {
 export const MATCH1_SETTINGS = {
   /** How long the player has to decide, from the moment the ball is played. */
   decisionWindowMs: 3000,
-  /** "This action will have consequences…": shown the moment the call is made, over the held frame (ms). */
-  messageMs: 1800,
+  /**
+   * The moment you decide (all ms), over the held frame:
+   * 1. "You raised the flag." / "You kept the flag down." (the chosen button emphasised, the other fading)
+   * 2. that fades, a short pause, then "This action will have consequences…"
+   * 3. that fades, then the dip to black into the outcome.
+   */
+  decision: { confirmMs: 1300, confirmFadeMs: 350, pauseMs: 300, messageMs: 2000, messageFadeMs: 500 },
   /** Dip to black between the held frame and the cutscene (ms, each way). */
   cutFadeMs: 320,
   /** At the end of the cutscene: the fade to black before the touchline (ms). */

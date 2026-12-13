@@ -201,8 +201,12 @@ export type Arms =
   | 'up' // thrown up in frustration
   | 'cheer'
   | 'hips'
-  | 'palms' // "what?!"
-  | 'point' // pointing back toward the field
+  | 'palms' // questioning: both arms raised a little, palms up
+  | 'disbelief' // both hands raised, open, in disbelief
+  | 'point' // pointing out toward the field
+  | 'pointBack' // pointing back toward where the pass was played (to your left)
+  | 'fling' // one arm thrown outward in frustration
+  | 'toRef' // an open hand toward the referee
   | 'cross'
   | 'appeal' // one arm straight up
   | 'headHands'
@@ -218,64 +222,90 @@ export interface Look {
   face?: Face;
   /** Turned away from you (the number on the back shows; no face). */
   back?: boolean;
-  /** Shaking the head: 0–1. */
+  /** A brief shake of the head when this pose begins (then still): 0–1. */
   shake?: number;
   /** Leaning in toward you: 0–1. */
   lean?: number;
+  /** Head tilt (degrees; small). */
+  tilt?: number;
   /** Jumping up and down (celebrating): 0–1. */
   bob?: number;
-  /** Talking: the mouth moves. */
+  /** Talking: the mouth moves (and the head comes forward a little). */
   talk?: boolean;
+  /** When this pose began (scene ms), and the pose before it: movements ease from one to the next. */
+  since?: number;
+  prev?: Look;
+  /** When the current line started (for the small lean while speaking). */
+  talkSince?: number;
 }
 
-/** Elbow and hand for each arm, per gesture, in figure units (shoulders at (±7.6, −79)). */
+/** Elbow and hand for each arm, per gesture, in figure units (shoulders at (±6.9, −79)). */
 function armJoints(arms: Arms, swing: number, wob: number): [Arm, Arm] {
   const mirror = (a: Arm): Arm => [[-a[0][0], a[0][1]], [-a[1][0], a[1][1]]];
   const both = (l: Arm): [Arm, Arm] => [l, mirror(l)];
-  const down: Arm = [[-11, -65], [-13, -52]];
+  const down: Arm = [[-10.5, -65], [-12.5, -52]];
   switch (arms) {
     case 'run':
       return [
-        [[-11 - swing * 0.3, -64], [-13 - swing * 0.4, -52]],
-        [[11 + swing * 0.3, -64], [13 + swing * 0.4, -52]],
+        [[-10.5 - swing * 0.3, -64], [-12.5 - swing * 0.4, -52]],
+        [[10.5 + swing * 0.3, -64], [12.5 + swing * 0.4, -52]],
       ];
     case 'up':
-      return [[[-17, -90], [-22 - wob, -104]], [[17, -90], [22 + wob, -104]]];
+      return [[[-16, -90], [-21, -104]], [[16, -90], [21, -104]]];
     case 'cheer':
-      return [[[-15, -93], [-16, -108 - wob]], [[15, -93], [16, -108 + wob]]];
+      return [[[-14, -93], [-15, -108 - wob]], [[14, -93], [15, -108 + wob]]];
     case 'hips':
-      return both([[-17, -67], [-8.5, -57]]);
+      return both([[-16.5, -67], [-8, -57]]);
     case 'palms':
-      return [[[-15, -67], [-24, -70 - wob]], [[15, -67], [24, -70 - wob]]];
+      return both([[-14, -67], [-22.5, -71]]);
+    case 'disbelief':
+      return both([[-15.5, -78], [-18.5, -92]]);
     case 'point':
-      return [down, [[18, -80], [31, -82 - wob * 0.5]]];
+      return [down, [[17.5, -80], [30.5, -82]]];
+    case 'pointBack':
+      return [[[-18, -81], [-31, -84]], mirror(down)];
+    case 'fling':
+      return [down, [[16.5, -70], [28.5, -63]]];
+    case 'toRef':
+      return [[[-17, -84], [-27.5, -90]], [[16.5, -67], [8, -57]]];
     case 'cross':
-      return [[[-12, -66], [7.5, -64]], [[12, -67], [-7.5, -65]]];
+      return [[[-11.5, -66], [7, -64]], [[11.5, -67], [-7, -65]]];
     case 'appeal':
-      return [down, [[9, -95], [10 + wob * 0.4, -113]]];
+      return [down, [[8.5, -95], [9.5, -113]]];
     case 'headHands':
-      return both([[-18, -88], [-9, -101]]);
+      return both([[-17.5, -88], [-8.5, -101]]);
     case 'wave':
-      return [[[-16, -88], [-19 - wob, -100]], [[18, -74], [29, -72 + wob]]];
+      return [[[-15.5, -88], [-18.5 - wob, -100]], [[17.5, -74], [28.5, -72 + wob]]];
     case 'calm':
-      return [[[-18, -72], [-29, -74 + wob * 0.3]], [[18, -72], [29, -74 + wob * 0.3]]];
+      return both([[-17.5, -72], [-28.5, -74]]);
     case 'whistle':
-      return [[[-14, -65], [-15, -53]], [[13, -94], [13, -110]]];
+      return [[[-13.5, -65], [-14.5, -53]], [[12.5, -94], [12.5, -110]]];
     default:
       return both(down);
   }
 }
 
+const smooth = (x: number) => {
+  const u = Math.min(1, Math.max(0, x));
+  return u * u * (3 - 2 * u);
+};
+const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+const mixArm = (a: Arm, b: Arm, k: number): Arm => [
+  [mix(a[0][0], b[0][0], k), mix(a[0][1], b[0][1], k)],
+  [mix(a[1][0], b[1][0], k), mix(a[1][1], b[1][1], k)],
+];
+
 function FaceMarks({ face, talkOpen, sw }: { face: Face; talkOpen: boolean; sw: number }) {
   const eyeR = 1.25;
   const happy = face === 'happy';
+  // brows sit close above the eyes
   const brows: Record<Face, string> = {
-    neutral: 'M-5.6 -98.6 L -1.8 -98.6 M 1.8 -98.6 L 5.6 -98.6',
-    flat: 'M-5.6 -97.8 L -1.8 -97.6 M 1.8 -97.6 L 5.6 -97.8',
-    angry: 'M-6 -100 L -1.6 -97.2 M 1.6 -97.2 L 6 -100',
-    shout: 'M-6.2 -100.6 L -1.5 -97 M 1.5 -97 L 6.2 -100.6',
-    frown: 'M-5.8 -99.6 L -1.8 -97.8 M 1.8 -97.8 L 5.8 -99.6',
-    happy: 'M-5.6 -99.4 Q -3.7 -101 -1.8 -99.4 M 1.8 -99.4 Q 3.7 -101 5.6 -99.4',
+    neutral: 'M-5.6 -97.4 L -1.8 -97.4 M 1.8 -97.4 L 5.6 -97.4',
+    flat: 'M-5.6 -96.8 L -1.8 -96.6 M 1.8 -96.6 L 5.6 -96.8',
+    angry: 'M-6 -98.8 L -1.6 -96.3 M 1.6 -96.3 L 6 -98.8',
+    shout: 'M-6.2 -99.3 L -1.5 -96.1 M 1.5 -96.1 L 6.2 -99.3',
+    frown: 'M-5.8 -98.4 L -1.8 -96.8 M 1.8 -96.8 L 5.8 -98.4',
+    happy: 'M-5.6 -98.2 Q -3.7 -99.7 -1.8 -98.2 M 1.8 -98.2 Q 3.7 -99.7 5.6 -98.2',
   };
   let mouth: JSX.Element;
   const open = face === 'shout' || (face === 'angry' && talkOpen) || (face !== 'happy' && talkOpen);
@@ -291,7 +321,7 @@ function FaceMarks({ face, talkOpen, sw }: { face: Face; talkOpen: boolean; sw: 
   }
   return (
     <g className="match-face" data-face={face}>
-      <path d={brows[face]} fill="none" strokeWidth={sw} />
+      <path className="match-face__brows" d={brows[face]} fill="none" strokeWidth={sw} />
       {happy ? (
         <path d="M-5 -93.4 Q -3.6 -95.4 -2.2 -93.4 M 2.2 -93.4 Q 3.6 -95.4 5 -93.4" fill="none" strokeWidth={sw * 0.9} />
       ) : (
@@ -307,8 +337,8 @@ function FaceMarks({ face, talkOpen, sw }: { face: Face; talkOpen: boolean; sw: 
 
 function Figure({ mover, x, z, foot, scale, t, whistle, cheer, look }: { mover: Mover; x: number; z: number; foot: P3; scale: number; t: number; whistle: boolean; cheer: boolean; look?: Look }) {
   // running: legs and arms swing with distance covered, so they stop when the player stops
-  const prev: V2 = moverAt(mover, t - 120);
-  const speed = Math.hypot(x - prev[0], z - prev[1]) / 0.12; // m/s
+  const prevPos: V2 = moverAt(mover, t - 120);
+  const speed = Math.hypot(x - prevPos[0], z - prevPos[1]) / 0.12; // m/s
   const stride = Math.min(1, speed / 4);
   const phase = ((x + z * 0.7) / 1.15) * Math.PI;
   const swing = Math.sin(phase) * 24 * stride;
@@ -322,41 +352,55 @@ function Figure({ mover, x, z, foot, scale, t, whistle, cheer, look }: { mover: 
   const fine = Math.min(2.6, 7 / s);
   const faceStroke = Math.min(1.5, 5.5 / s);
   const seed = (mover.id.charCodeAt(0) * 7 + mover.id.length * 13) % 17;
+  // only waving and celebrating keep moving; every other gesture settles and holds
   const wob = Math.sin(t / 260 + seed) * 2.2;
   // legs: straight, swinging from each hip
   const legAt = (hip: Pt, deg: number): Leg => {
     const r = (deg * Math.PI) / 180;
-    const foot: Pt = [hip[0] + Math.sin(r) * 50, hip[1] + Math.cos(r) * 50];
-    return [hip, [(hip[0] + foot[0]) / 2, (hip[1] + foot[1]) / 2], foot];
+    const ft: Pt = [hip[0] + Math.sin(r) * 50, hip[1] + Math.cos(r) * 50];
+    return [hip, [(hip[0] + ft[0]) / 2, (hip[1] + ft[1]) / 2], ft];
   };
   const standing = stride < 0.15;
   const legs: [Leg, Leg] = standing && look ? [legAt(HIP_L, 6), legAt(HIP_R, -6)] : [legAt(HIP_L, swing), legAt(HIP_R, -swing)];
-  let armsKind: Arms = cheer ? 'cheer' : whistle ? 'whistle' : 'run';
-  if (look?.arms) armsKind = look.arms;
-  else if (look && standing) armsKind = 'down';
-  const arms = armJoints(armsKind, swing, wob);
-  const shakeX = look?.shake ? Math.sin((t / 1000) * Math.PI * 2 * 2.6) * 2.4 * look.shake : 0;
-  const lean = look?.lean ?? 0;
+  const resolve = (l?: Look): Arms => (l?.arms ? l.arms : cheer ? 'cheer' : whistle ? 'whistle' : l && standing ? 'down' : 'run');
+  const armsKind = resolve(look);
+  // ease from the previous gesture into this one (quick start, gentle finish)
+  const since = look?.since ?? -1e9;
+  const k = smooth((t - since) / 320);
+  let arms = armJoints(armsKind, swing, wob);
+  if (look?.prev && k < 1) {
+    const from = armJoints(resolve(look.prev), swing, wob);
+    arms = [mixArm(from[0], arms[0], k), mixArm(from[1], arms[1], k)];
+  }
+  // head: a brief, damped shake when the pose begins, then still; a small tilt; forward while speaking
+  const dt = t - since;
+  const shakeX = look?.shake && dt >= 0 && dt < 900 ? Math.sin((dt / 1000) * Math.PI * 2 * 2.8) * 1.3 * look.shake * (1 - dt / 900) ** 2 : 0;
+  const tilt = mix(look?.prev?.tilt ?? 0, look?.tilt ?? 0, smooth((t - since) / 420));
+  const talkIn = look?.talk && look.talkSince !== undefined ? smooth((t - look.talkSince) / 200) * (1 - smooth((t - look.talkSince - 1100) / 400)) : 0;
+  const lean = mix(look?.prev?.lean ?? 0, look?.lean ?? 0, smooth((t - since) / 400)) + 0.3 * talkIn;
+  const nod = 0.9 * talkIn; // the head drops forward a touch while speaking
   const bobPx = look?.bob ? Math.abs(Math.sin((t / 1000) * Math.PI * 1.7 + seed)) * 14 * look.bob * s : 0;
   const talkOpen = !!look?.talk && Math.sin(t / 55 + seed) > -0.2;
   const back = !!look?.back;
   const numberText = mover.number !== undefined && look ? String(mover.number) : null;
   const kit: Kit = coach ? { shirt, shorts: shirt, socks: shirt } : mover.role === 'keeper' ? KITS.keeper : KITS[mover.team] ?? KITS.red;
+  const headT = [shakeX ? `translate(${shakeX.toFixed(2)} 0)` : '', nod ? `translate(0 ${nod.toFixed(2)})` : '', tilt ? `rotate(${tilt.toFixed(2)} 0 -83)` : ''].join(' ').trim();
   return (
     <g className="match-figure" data-id={mover.id} data-x={x.toFixed(2)} data-depth={foot[2].toFixed(1)} data-arms={look ? armsKind : undefined} data-face={look?.face && !back ? look.face : undefined} data-back={back || undefined} transform={`translate(${foot[0].toFixed(1)} ${(foot[1] - bobPx).toFixed(1)})`}>
       <ellipse cx="0" cy={bobPx.toFixed(1)} rx={(s * 22).toFixed(2)} ry={(s * 6).toFixed(2)} fill="#2f5a2c" opacity="0.3" />
       <g transform={`scale(${(s * facing).toFixed(4)} ${s.toFixed(4)})`} fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
         <Legs legs={legs} kit={kit} limb={limb} fine={fine} trousers={coach ? '#3a3d44' : undefined} />
         {/* the upper body leans in toward you a little */}
-        <g transform={lean ? `translate(0 -48) scale(${(1 + lean * 0.07).toFixed(3)}) translate(0 ${(48 + lean * 2.5).toFixed(2)})` : undefined}>
+        <g transform={lean > 0.005 ? `translate(0 -48) scale(${(1 + lean * 0.07).toFixed(3)}) translate(0 ${(48 + lean * 2.5).toFixed(2)})` : undefined}>
           <Upper arms={arms} kit={kit} limb={limb} fine={fine} back={back} number={numberText} coach={coach} />
-          {armsKind === 'cheer' && look && (
-            <g fill={INK} stroke="none">
-              <circle cx="-16" cy={(-109 - wob).toFixed(1)} r="2.6" />
-              <circle cx="16" cy={(-109 + wob).toFixed(1)} r="2.6" />
+          {/* simple round hands on the closer, expressive figures */}
+          {look && !coach && (
+            <g fill="#fdfcf8" strokeWidth={fine}>
+              <circle cx={arms[0][1][0].toFixed(2)} cy={arms[0][1][1].toFixed(2)} r="1.9" />
+              <circle cx={arms[1][1][0].toFixed(2)} cy={arms[1][1][1].toFixed(2)} r="1.9" />
             </g>
           )}
-          <g transform={shakeX ? `translate(${shakeX.toFixed(2)} 0)` : undefined}>
+          <g transform={headT || undefined}>
             <circle cx="0" cy="-93" r="10.5" fill="#fdfcf8" strokeWidth={Math.min(3, 8 / s)} />
             {coach && (
               <g fill={shirt} strokeWidth={fine}>

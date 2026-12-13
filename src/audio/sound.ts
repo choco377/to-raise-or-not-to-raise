@@ -96,6 +96,27 @@ export function useMuted() {
   );
 }
 
+/** For short interface sounds: the shared context and an output that follows the mute setting ('muted' / null when there's to be no sound). */
+let uiGain: GainNode | null = null;
+export function uiOutput(): { c: AudioContext; out: AudioNode } | 'muted' | null {
+  if (muted) return 'muted';
+  const activated = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
+  if (!activated) return null; // browsers allow sound only after the visitor has interacted
+  const c = audio();
+  if (!c || !master || held) return null;
+  if (!uiGain) {
+    uiGain = c.createGain();
+    uiGain.gain.value = 0.9;
+    uiGain.connect(master);
+  }
+  return { c, out: uiGain };
+}
+
+/** Shared white noise for short sounds. */
+export function noiseSource(c: AudioContext) {
+  return noise(c);
+}
+
 /* ---------------------------------------------------------------- */
 
 let chatter: Promise<AudioBuffer | null> | null = null;

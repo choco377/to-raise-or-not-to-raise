@@ -86,6 +86,7 @@ export default function FieldScreen({ goTo, game, updateGame, start }: ScreenPro
         openers.current[id] = el;
       }}
       className={`field-object field-object--${id}`}
+      data-sfx={id === 'clipboard' ? 'paper' : id === 'ball' ? 'ball' : 'fabric'}
       data-open={open === id || undefined}
       tabIndex={ready ? 0 : -1}
       aria-hidden={!ready || undefined}

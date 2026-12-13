@@ -16,8 +16,8 @@ export interface Kit {
 }
 
 const INK = '#22301f';
-export const SHOULDER_L: Pt = [-7.6, -79];
-export const SHOULDER_R: Pt = [7.6, -79];
+export const SHOULDER_L: Pt = [-6.9, -79];
+export const SHOULDER_R: Pt = [6.9, -79];
 export const HIP_L: Pt = [-3, -50];
 export const HIP_R: Pt = [3, -50];
 
@@ -108,9 +108,11 @@ export function Upper({
   coach?: boolean;
 }) {
   const shoulders: [Pt, Pt] = [SHOULDER_L, SHOULDER_R];
-  const neck = back ? 'Q 0 -81.6' : 'Q 0 -78.8';
+  const neck = back ? 'Q 0 -81.6' : 'Q 0 -79';
   const hem = coach ? -49.5 : -56.5;
-  const torso = `M-3.7 -82.6 ${neck} 3.7 -82.6 L 8.4 -80.6 Q 9.7 -79.4 9.4 -76 C 9.2 -70, 8.3 -63, ${coach ? 9 : 7.8} ${hem} L ${coach ? -9 : -7.8} ${hem} C -8.3 -63, -9.2 -70, -9.4 -76 Q -9.7 -79.4 -8.4 -80.6 Z`;
+  const w = coach ? 8.6 : 7.1; // half-width at the hem
+  // an athletic T-shirt: straight sides, squarer shoulders, a small taper
+  const torso = `M-3.4 -82.6 ${neck} 3.4 -82.6 L 7.3 -81.3 Q 8.3 -80.9 8.3 -79.6 L ${w} ${hem} L ${-w} ${hem} L -8.3 -79.6 Q -8.3 -80.9 -7.3 -81.3 Z`;
   const sleeves = arms.map(([e, h], i) => {
     const s = shoulders[i];
     const u = unit(sub(e, s));
@@ -121,10 +123,10 @@ export function Upper({
     }
     const ls = Math.min(len(sub(e, s)) * 0.55, 8.5);
     const end = add(s, mul(u, ls));
-    const p1 = add(s, mul(n, 3.8));
-    const p2 = add(end, mul(n, 3.0));
-    const p3 = add(end, mul(n, -3.0));
-    const p4 = add(s, mul(n, -3.8));
+    const p1 = add(s, mul(n, 3.4));
+    const p2 = add(end, mul(n, 2.8));
+    const p3 = add(end, mul(n, -2.8));
+    const p4 = add(s, mul(n, -3.4));
     return { path: `M${f(p1)} L ${f(p2)} Q ${f(add(end, mul(u, 0.9)))} ${f(p3)} L ${f(p4)} Z`, from: end, long: false, n };
   });
   return (
@@ -142,7 +144,7 @@ export function Upper({
       )}
       <path d={torso} fill={kit.shirt} stroke={INK} strokeWidth={fine} strokeLinejoin="round" />
       {/* a couple of soft folds */}
-      <path d="M-6.9 -60 q 1.3 0.9 2.9 0.4 M 4.2 -60.2 q 1.3 0.8 2.6 0.1" stroke={INK} strokeWidth={fine * 0.55} opacity="0.4" fill="none" />
+      <path d="M-6.1 -60 q 1.2 0.8 2.6 0.4 M 3.7 -60.2 q 1.2 0.7 2.4 0.1" stroke={INK} strokeWidth={fine * 0.55} opacity="0.4" fill="none" />
       {coach && <path d="M0 -79.4 L 0 -50" stroke={INK} strokeWidth={fine * 0.7} opacity="0.55" fill="none" />}
       {number && (
         <text x="0" y={back ? -61.5 : -65.5} textAnchor="middle" fontSize={back ? 13.5 : 7.5} fontFamily="var(--font-marker), sans-serif" fill="#fdfcf8" stroke="none">

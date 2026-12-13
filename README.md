@@ -107,9 +107,12 @@ npm run preview  # preview the production build
      ball: at the pass the receiver is about 1.5 yards beyond the second-last defender. The
      buttons enable at the pass and a short decision window starts
      (`MATCH1_SETTINGS.decisionWindowMs`, 3 s); time running out keeps the flag down.
-   - **The moment you decide:** the call is locked, the buttons and countdown go, the frame
-     holds and "This action will have consequences…" appears in black handwriting over a
-     lightened frame (`messageMs`, 1.8 s). Then a dip to black (`cutFadeMs`).
+   - **The moment you decide** (timings in `MATCH1_SETTINGS.decision`): the call is locked, the
+     countdown stops, a weighty selection sound plays, your button stands out while the other
+     fades, the frame holds and "You raised the flag." / "You kept the flag down." appears in
+     black handwriting over a lightened frame (1.3 s). It fades, a short pause, then "This
+     action will have consequences…" with a low, quiet swell (2 s). That fades, then a dip to
+     black (`cutFadeMs`). Time running out reads "You kept the flag down."
    - **Cutscene:** raise the flag → the receiver reaches the ball, your flag goes up, the
      referee whistles and play stops, 0–0. Keep it down or time out → the attacker carries on
      and scores past the goalkeeper, Red 1–0 Blue. Then the view fades to the touchline.
@@ -158,18 +161,15 @@ sharp at any screen size. Fonts and the paper texture are in `src/assets/`.
 
 ## Admin panel (development only)
 
-Add `?debug=true` to the address (e.g. `https://choco377.github.io/to-raise-or-not-to-raise/?debug=true`)
-to get a small **Admin** button in the bottom-left corner (or press **Shift + D**). It opens
-any scene or branch directly, with the earlier choices it needs filled in, and can restart
-the current scene, pause/resume, change the playback speed (0.25×–2×) and reset the game.
-It also shows the current scene, the score and the decisions so far. Without `?debug=true`
-nothing of it is loaded into the page, and normal play is unaffected.
+While the game is in development there's a small **Admin** button in the **top-right corner of
+every scene** (also **Shift + D**). It opens any scene or branch directly, with the earlier
+choices it needs filled in, and can restart the current scene, pause/resume, change the
+playback speed (0.25×–2×) and reset the game. It also shows the current scene, the score and
+the decisions so far. It's purely local: no backend, nothing saved.
 
-**To remove it before submission:** delete the `src/debug/` folder and the lines marked
-"admin panel" in `src/App.tsx` (the imports, the `DEBUG` constant, `entryId`/`jump`, and the
-`<AdminPanel …/>` block). The `start` prop the screens accept can stay (it does nothing
-without the panel) or be removed too. Scenes the panel can open are listed in
-`src/debug/scenes.ts`.
+**To turn it off before submission:** set `ADMIN_ENABLED = false` in `src/debug/config.ts`.
+Nothing of the panel then appears or runs. (To remove the code entirely, also delete
+`src/debug/` and the lines marked "admin panel" in `src/App.tsx`.)
 
 ## Deployment
 
@@ -186,6 +186,10 @@ There is no backend, database, analytics, or account system.
 
 Fonts: Permanent Marker (Apache 2.0) and Patrick Hand (SIL OFL 1.1), bundled locally.
 License files are in `src/assets/fonts/`.
+
+Interface sounds (hover, click, decisions, the clipboard / ball / flag, the consequences swell)
+are generated in the browser (`src/audio/uiSounds.ts`); buttons pick theirs with `data-sfx`.
+They follow the mute button.
 
 Crowd and voices in the match and confrontation: "large-crowd-medium-distance-stereo" by
 eguobyte (https://freesound.org/people/eguobyte/sounds/360703/), CC0 1.0 (public domain),

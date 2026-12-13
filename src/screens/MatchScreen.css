@@ -219,26 +219,53 @@
   }
 }
 
-/* "This action will have consequences…": the moment the call is made, over the held frame.
-   Black handwriting, centered; the frame behind it lightens a little. */
-.match__message {
+/* The moment the call is made, over the held frame: your decision, then "This action will have
+   consequences…". Black handwriting, centered; the frame behind lightens a little. No boxes. */
+.match__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 17;
+  background: rgb(251 248 241 / 0.6);
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+
+.match__veil[data-visible] {
+  opacity: 1;
+  transition-duration: 260ms;
+}
+
+.match__words {
   position: absolute;
   inset: 0;
   z-index: 18;
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgb(251 248 241 / 0.62);
   opacity: 0;
-  transition: opacity 260ms ease-out;
   pointer-events: none;
+}
+
+.match__confirm {
+  transition: opacity 350ms ease;
+}
+
+.match__confirm[data-visible] {
+  opacity: 1;
+  transition-duration: 220ms;
+}
+
+.match__message {
+  transition: opacity 500ms ease;
 }
 
 .match__message[data-visible] {
   opacity: 1;
+  transition-duration: 650ms;
 }
 
-.match__message p {
+.match__words p {
   margin: 0;
   max-width: 22ch;
   text-align: center;
@@ -247,6 +274,29 @@
   line-height: 1.15;
   color: var(--ink);
   transform: rotate(-1.5deg);
+}
+
+/* the chosen button stands out for a moment; the other fades away */
+.match__decide[data-locked] .match__call:not(.match__call--chosen) {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.match__decide[data-locked] .match__call--chosen {
+  background: var(--yellow);
+  animation: match-chosen 520ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes match-chosen {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+  100% { transform: scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match__decide[data-locked] .match__call--chosen {
+    animation: none;
+  }
 }
 
 .match .match__sound {

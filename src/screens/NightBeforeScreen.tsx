@@ -113,7 +113,7 @@ export default function NightBeforeScreen({ goTo, game, updateGame, start }: Scr
 
         <div className="night__below">
           {/* Always in the layout (so nothing jumps), but hidden and unclickable until revealed. */}
-          <div className="night__choices" role="group" aria-label="Choices" data-visible={showChoices || undefined}>
+          <div className="night__choices" role="group" aria-label="Choices" data-visible={showChoices || undefined} data-sfx="decision">
             {content.choices.map((c) => (
               <button
                 key={c.id}

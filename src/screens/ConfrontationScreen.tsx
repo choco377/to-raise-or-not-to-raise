@@ -51,6 +51,7 @@ interface Bubble {
   at: number;
   until: number;
   style: BubbleStyle;
+  line: Line;
 }
 
 interface Live {
@@ -148,26 +149,69 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actors, pathFor, choice]);
 
+  /** A person's pose at time t, when it began, and the pose before it (so movements ease from one to the next). */
+  const baseAt = useCallback(
+    (a: Actor, t: number): { look: Look; since: number; prev?: Look } => {
+      const { response, tr } = L.current;
+      const track = response ? a[response] : undefined;
+      const step = (looks: [number, Look][], tt: number, offset: number) => {
+        let i = 0;
+        for (let j = 0; j < looks.length; j++) if (tt >= looks[j][0]) i = j;
+        return { look: looks[i][1], since: offset + looks[i][0], prev: i > 0 ? looks[i - 1][1] : undefined, first: i === 0 };
+      };
+      if (response && t >= tr && track?.looks) {
+        const r = step(track.looks, t - tr, tr);
+        return r.first ? { ...r, prev: baseAt(a, tr - 1).look } : r;
+      }
+      if (a.idle && t >= T.idleFrom) {
+        const per = a.idleEvery ?? 3000;
+        const off = actors.indexOf(a) * 0.37;
+        const n = (t - T.idleFrom) / per + off;
+        const idx = Math.floor(n);
+        const len = a.idle.length;
+        const since = T.idleFrom + (idx - off) * per;
+        const prev = idx === 0 ? stepLook(a.build.looks, T.idleFrom - 1) : a.idle[(idx - 1 + len) % len];
+        return { look: a.idle[idx % len], since, prev };
+      }
+      return step(a.build.looks, t, 0);
+    },
+    [actors],
+  );
+
   const lookAt = useCallback(
     (m: Mover, t: number): Look | undefined => {
       const a = byId[m.id];
       if (!a) return undefined;
-      const { response, tr, glanceAt, bubbles } = L.current;
-      let look: Look;
-      const track = response ? a[response] : undefined;
-      if (response && t >= tr && track?.looks) look = stepLook(track.looks, t - tr);
-      else if (a.idle && t >= T.idleFrom) {
-        const idx = Math.floor((t - T.idleFrom) / (a.idleEvery ?? 3000) + actors.indexOf(a) * 0.37) % a.idle.length;
-        look = a.idle[idx];
-      } else look = stepLook(a.build.looks, t);
+      const { glanceAt, bubbles } = L.current;
+      const base = baseAt(a, t);
+      let look: Look = { ...base.look, since: base.since, prev: base.prev };
+      // what they're saying: its gesture eases in, holds while they say it, then they settle back
+      const mine = bubbles.filter((b) => b.who === a.id && t >= b.at);
+      const b = mine[mine.length - 1];
+      if (b) {
+        const end = b.at + Math.min(1900, b.until - b.at);
+        const g = b.line.gesture;
+        const speaking = t < b.at + Math.min(1500, 300 + 55 * b.text.length);
+        const face = base.look.face === 'flat' || base.look.face === 'happy' ? base.look.face : b.style === 'normal' ? 'angry' : 'shout';
+        const sayLook: Look = {
+          ...base.look,
+          face,
+          arms: g ?? base.look.arms,
+          lean: Math.max(base.look.lean ?? 0, b.style === 'normal' ? 0.2 : 0.45),
+          shake: b.line.shake ? 0.9 : 0,
+          since: b.at,
+          prev: baseAt(a, b.at - 1).look,
+          talk: speaking,
+          talkSince: b.at,
+        };
+        if (t < end && !base.look.back) look = sayLook;
+        else if (t < end + 700 && !base.look.back) look = { ...look, prev: sayLook, since: Math.max(base.since, end) };
+      }
       // the one who glances back at you when you first look their way
-      if (a.glances && glanceAt !== null && t >= glanceAt && t < glanceAt + 1400) look = { face: 'flat', arms: 'down' };
-      // mouth moves while their line is being said
-      const speaking = bubbles.some((b) => b.who === a.id && t >= b.at && t < b.at + Math.min(1500, 300 + 55 * b.text.length));
-      if (speaking && !look.back) look = { ...look, talk: true, face: look.face === 'flat' ? 'flat' : look.face ?? 'angry' };
+      if (a.glances && glanceAt !== null && t >= glanceAt && t < glanceAt + 1400) look = { face: 'flat', arms: 'down', since: glanceAt, tilt: 3 };
       return look;
     },
-    [byId, actors],
+    [byId, baseAt],
   );
 
   /* ---------- the scene clock ---------- */
@@ -241,7 +285,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
         S.fired.add(l.key);
         if (t > l.at + 600) continue; // (skipped: too late to say it)
         if (S.bubbles.some((b) => b.who === l.who && t < b.until)) continue; // one line at a time per person
-        S.bubbles.push({ key: l.key, who: l.who, text: l.text, at: t, until: t + holdFor(l), style: styleOf(l) });
+        S.bubbles.push({ key: l.key, who: l.who, text: l.text, at: t, until: t + holdFor(l), style: styleOf(l), line: l });
         S.lastSpeaker = l.who;
         const a = byId[l.who];
         setAnnounce(`${content.names[l.who] ?? l.who}: ${l.text}`);
@@ -539,7 +583,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
         </svg>
       </button>
 
-      <div className="confront__choices" role="group" aria-label="Your response" data-visible={S.phase === 'choose' || undefined}>
+      <div className="confront__choices" data-sfx="decision" role="group" aria-label="Your response" data-visible={S.phase === 'choose' || undefined}>
         {(['explain', 'ignore'] as Response[]).map((r) => (
           <button
             key={r}

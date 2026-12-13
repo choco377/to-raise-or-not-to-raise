@@ -6,6 +6,7 @@ import MatchView, { type Look } from '../components/match/MatchView';
 import { cameraAt, lensFor, shotView } from '../components/match/camera';
 import { liveBallAt, offsideAtPass, shotBallAt, shotBallHeightAt } from '../components/match/world';
 import { SceneSound } from '../audio/sound';
+import { playSfx } from '../audio/uiSounds';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { nightBefore } from '../story/scenes/nightBefore';
 import { FLAG_UP_AT, GOAL_AT, GOAL_SHOT, LIVE_MOVERS, MATCH1_SETTINGS, STOP_SHOT, T, WHISTLE_AT, match1 as content, type Mover } from '../story/scenes/match1';
@@ -19,11 +20,11 @@ interface Choice {
   timedOut: boolean;
 }
 /**
- * live: the playable part. message: your call is locked; the frame holds while
- * "This action will have consequences…" shows. out: dipping to black. shot: the
- * outcome cutscene (and, at its end, the fade to the touchline).
+ * live: the playable part. hold: your call is locked and the frame holds while your
+ * decision, then "This action will have consequences…", show. out: dipping to black.
+ * shot: the outcome cutscene (and, at its end, the fade to the touchline).
  */
-type Mode = 'live' | 'message' | 'out' | 'shot';
+type Mode = 'live' | 'hold' | 'out' | 'shot';
 const consequenceText = nightBefore.consequence;
 
 interface Live {
@@ -45,7 +46,14 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
   const [size, setSize] = useState({ W: window.innerWidth, H: window.innerHeight });
   const call = useMemo(() => offsideAtPass(), []);
-  const { decisionWindowMs: windowMs, messageMs, cutFadeMs, exitFadeMs } = MATCH1_SETTINGS;
+  const { decisionWindowMs: windowMs, decision: D, cutFadeMs, exitFadeMs } = MATCH1_SETTINGS;
+  // the decision sequence, as times from the moment you decide
+  const seq = useMemo(() => {
+    const confirmOut = D.confirmMs;
+    const messageIn = confirmOut + D.confirmFadeMs + D.pauseMs;
+    const messageOut = messageIn + D.messageMs;
+    return { confirmOut, messageIn, messageOut, end: messageOut + D.messageFadeMs };
+  }, [D]);
   // (admin panel) start straight at the decision, or in one of the cutscenes
   const initial = useMemo<Live>(() => {
     if (start === 'stop' || start === 'goal') return { t: T.touch, s: 0, mode: 'shot', timer: cutFadeMs, choice: { kind: start === 'stop' ? 'raise' : 'down', at: T.touch, timedOut: false } };
@@ -53,7 +61,7 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
     return { t: 0, s: 0, mode: 'live', timer: 0, choice: null };
   }, [start, cutFadeMs]);
   const live = useRef<Live>({ ...initial });
-  const [frame, setFrame] = useState({ t: initial.t, s: 0, mode: initial.mode, fade: 0 });
+  const [frame, setFrame] = useState({ t: initial.t, s: 0, mode: initial.mode, fade: 0, hold: 0 });
   const [choice, setChoice] = useState<Choice | null>(initial.choice);
   const save = useRef(updateGame);
   save.current = updateGame;
@@ -85,9 +93,10 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
       const L = live.current;
       if (L.choice || L.t < T.pass || L.mode !== 'live') return; // locked after the first choice; nothing before the pass
       L.choice = { kind, at: L.t, timedOut };
-      L.mode = 'message';
+      L.mode = 'hold';
       L.timer = 0;
       setChoice(L.choice);
+      playSfx('decision'); // the same weighty sound for either call
       const raise = kind === 'raise';
       save.current({
         match1: { decision: kind, timedOut, correct: raise === call.offside, score: raise ? { red: 0, blue: 0 } : { red: 1, blue: 0 } },
@@ -125,10 +134,12 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
         L.t = Math.min(T.end, L.t + dt);
         // time's up: the flag stays down
         if (!L.choice && L.t >= T.pass + windowMs) decide('down', true);
-      } else if (L.mode === 'message') {
-        // the frame holds while the message shows
+      } else if (L.mode === 'hold') {
+        // the frame holds while your decision, then the consequences message, show
+        const before = L.timer;
         L.timer += dt;
-        if (L.timer >= messageMs) {
+        if (before < seq.messageIn && L.timer >= seq.messageIn) playSfx('consequence');
+        if (L.timer >= seq.end) {
           L.mode = 'out';
           L.timer = 0;
         }
@@ -160,14 +171,14 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
           }
         }
       }
-      setFrame({ t: L.t, s: L.s, mode: L.mode, fade });
+      setFrame({ t: L.t, s: L.s, mode: L.mode, fade, hold: L.mode === 'hold' ? L.timer : 0 });
     };
     raf = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [decide, windowMs, messageMs, cutFadeMs, exitFadeMs]);
+  }, [decide, windowMs, seq, cutFadeMs, exitFadeMs]);
 
   // keyboard: ↑ / R raises the flag, ↓ / K keeps it down
   useEffect(() => {
@@ -186,7 +197,12 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [decide]);
 
-  const { t, s: st, mode, fade } = frame;
+  const { t, s: st, mode, fade, hold } = frame;
+  const inHold = mode === 'hold';
+  const confirmShown = inHold && hold < seq.confirmOut;
+  const messageShown = inHold && hold >= seq.messageIn && hold < seq.messageOut;
+  const veilShown = inHold && hold < seq.messageOut;
+  const remainingAtCall = choice ? Math.max(0, Math.min(1, (T.pass + windowMs - choice.at) / windowMs)) : 1;
   const inShot = mode === 'shot';
   const goal = choice?.kind === 'down';
   const shot = goal ? GOAL_SHOT : STOP_SHOT;
@@ -198,7 +214,7 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
   const scored = inShot && goal && st >= GOAL_AT;
   const score = scored ? { red: 1, blue: 0 } : { red: 0, blue: 0 };
   const leaving = inShot && st >= shot.duration;
-  const phase = leaving ? 'exit' : inShot ? 'cutscene' : mode === 'out' ? 'cut' : mode === 'message' ? 'message' : t < T.playStart ? 'establish' : t < T.pass ? 'build-up' : 'deciding';
+  const phase = leaving ? 'exit' : inShot ? 'cutscene' : mode === 'out' ? 'cut' : inHold ? (hold < seq.confirmOut + D.confirmFadeMs ? 'confirm' : 'message') : t < T.playStart ? 'establish' : t < T.pass ? 'build-up' : 'deciding';
   // the people react a little in the cutscene (no faces yet)
   const cutLooks = (m: Mover, s: number): Look | undefined => {
     if (goal) {
@@ -236,9 +252,13 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
     >
       <div className="match__stage">{view}</div>
 
-      {/* the call is made: the frame holds and the message appears (before any outcome) */}
-      <div className="match__message" data-visible={mode === 'message' || undefined} aria-live="assertive">
-        <p>{mode === 'message' ? consequenceText : ''}</p>
+      {/* the call is made: the frame holds; your decision, then the consequences message (before any outcome) */}
+      <div className="match__veil" data-visible={veilShown || undefined} aria-hidden="true" />
+      <div className="match__words match__confirm" data-visible={confirmShown || undefined} aria-live="assertive">
+        <p>{choice ? (choice.kind === 'raise' ? content.confirmRaise : content.confirmDown) : ''}</p>
+      </div>
+      <div className="match__words match__message" data-visible={messageShown || undefined} aria-live="assertive">
+        <p>{inHold && hold >= seq.messageIn ? consequenceText : ''}</p>
       </div>
 
       {/* the dip to black between the held frame and the cutscene */}
@@ -268,9 +288,9 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
       </p>
 
       {/* the decision: gone the moment it's made (or time runs out) */}
-      <div className="match__decide" data-hidden={choice ? true : undefined}>
+      <div className="match__decide" data-locked={choice ? true : undefined} data-hidden={choice && !(inHold && hold < seq.confirmOut) ? true : undefined}>
         <div className="match__timer" aria-hidden="true" data-running={enabled || undefined}>
-          <span style={{ transform: `scaleX(${enabled ? remaining : t < T.pass ? 1 : 0})` }} />
+          <span style={{ transform: `scaleX(${enabled ? remaining : choice ? remainingAtCall : t < T.pass ? 1 : 0})` }} />
         </div>
         <div className="match__buttons">
           <button
@@ -279,6 +299,7 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
             disabled={!enabled}
             aria-pressed={choice ? choice.kind === 'raise' : undefined}
             aria-keyshortcuts="ArrowUp R"
+            data-sfx="none"
             onClick={() => decide('raise')}
           >
             {content.raise} <kbd>{content.raiseKey}</kbd>
@@ -289,6 +310,7 @@ export default function MatchScreen({ goTo, updateGame, start }: ScreenProps) {
             disabled={!enabled}
             aria-pressed={choice ? choice.kind === 'down' : undefined}
             aria-keyshortcuts="ArrowDown K"
+            data-sfx="none"
             onClick={() => decide('down')}
           >
             {content.keepDown} <kbd>{content.keepDownKey}</kbd>

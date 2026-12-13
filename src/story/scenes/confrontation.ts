@@ -12,7 +12,7 @@
  * The other team is off to one side (you can look at them).
  */
 import type { Key } from './match1';
-import type { Look } from '../../components/match/MatchView';
+import type { Arms, Look } from '../../components/match/MatchView';
 import type { BubbleStyle } from '../../components/SpeechBubble';
 
 export type Confronting = 'red' | 'blue';
@@ -96,6 +96,10 @@ export interface Line {
   hold?: number;
   /** Bubble: 'shout' (big, jagged), 'loud' (larger oval), 'normal'. Default: from the words. */
   style?: BubbleStyle;
+  /** The speaker's gesture while saying it (eases in, holds, then back to their pose). */
+  gesture?: Arms;
+  /** A brief shake of the head with it. */
+  shake?: boolean;
 }
 
 /** How strongly a line is said, when the data doesn't say. */
@@ -141,8 +145,8 @@ const RED_STAGED: Branch = {
         keys: [[0, 40.8, 7.4], [900, 40.8, 7.4], [2900, 39.4, 3.7], [4800, 38.15, 0.65]],
         looks: [[0, { back: true }], [450, angry({ arms: 'palms', talk: true })], [1500, angry()], [4800, angry({ arms: 'palms', lean: 0.6 })]],
       },
-      idle: [angry({ arms: 'hips', lean: 0.5 }), angry({ arms: 'point', lean: 0.4 }), angry({ arms: 'palms', lean: 0.6 }), { face: 'frown', arms: 'hips', shake: 0.7 }],
-      idleEvery: 2600,
+      idle: [angry({ arms: 'hips', lean: 0.4 }), angry({ arms: 'down', tilt: -4 }), angry({ arms: 'pointBack', lean: 0.3 }), { face: 'frown', arms: 'hips', shake: 0.8, tilt: 3 }],
+      idleEvery: 3600,
       explain: {
         keys: [[0, 38.15, 0.65], [3900, 38.15, 0.65], [6200, 39.2, 4.8], [12000, 41, 10]],
         looks: [[0, angry({ arms: 'hips', lean: 0.5 })], [1300, { face: 'shout', arms: 'palms', lean: 0.8, talk: true }], [2700, angry({ arms: 'down', shake: 1 })], [3900, { back: true }], [5200, { back: true, arms: 'up' }], [6000, { back: true }]],
@@ -159,8 +163,8 @@ const RED_STAGED: Branch = {
         keys: [[0, 29.5, 11.2], [1600, 29.5, 11.2], [3900, 34.4, 4.6], [5400, 36.15, 2.0]],
         looks: [[0, { back: true }], [650, angry({ arms: 'up' })], [1700, angry()], [5400, { face: 'frown', arms: 'hips' }]],
       },
-      idle: [{ face: 'frown', arms: 'hips' }, angry({ arms: 'up' }), { face: 'frown', arms: 'hips', shake: 1 }],
-      idleEvery: 3100,
+      idle: [{ face: 'frown', arms: 'hips', tilt: 5 }, angry({ arms: 'down' }), angry({ arms: 'fling' }), { face: 'frown', arms: 'cross', shake: 0.8 }],
+      idleEvery: 4200,
       explain: {
         keys: [[0, 36.15, 2.0], [1200, 36.15, 2.0], [5200, 31.5, 8.5], [12000, 27, 12]],
         looks: [[0, { face: 'frown', arms: 'hips' }], [600, { face: 'frown', arms: 'hips', shake: 1 }], [1200, { back: true }]],
@@ -177,8 +181,8 @@ const RED_STAGED: Branch = {
         keys: [[0, 46.5, 12], [2100, 46.5, 12], [4100, 41.2, 6.6], [5700, 36.4, 4.2]],
         looks: [[0, { back: true }], [1700, angry()], [5700, angry({ arms: 'palms', shake: 0.8 })]],
       },
-      idle: [angry({ arms: 'cross' }), angry({ arms: 'palms', shake: 0.8 }), { face: 'frown', arms: 'cross' }],
-      idleEvery: 2900,
+      idle: [angry({ arms: 'cross' }), { face: 'frown', arms: 'cross', tilt: -5 }, angry({ arms: 'toRef' }), angry({ arms: 'down', shake: 0.7 })],
+      idleEvery: 3900,
       explain: {
         keys: [[0, 36.4, 4.2], [3100, 36.4, 4.2], [7000, 34, 10], [12000, 32, 14]],
         looks: [[0, angry({ arms: 'cross' })], [2300, angry({ arms: 'palms', talk: true })], [3100, { back: true }]],
@@ -195,8 +199,8 @@ const RED_STAGED: Branch = {
         keys: [[0, 21, 71.6], [6000, 21.8, 71.4]],
         looks: [[0, angry()], [1300, { face: 'shout', arms: 'wave', talk: true }], [3500, angry({ arms: 'wave' })]],
       },
-      idle: [angry({ arms: 'wave' }), angry({ arms: 'hips' }), { face: 'shout', arms: 'wave' }],
-      idleEvery: 3300,
+      idle: [angry({ arms: 'wave' }), angry({ arms: 'hips' }), angry({ arms: 'down' }), { face: 'shout', arms: 'point' }],
+      idleEvery: 3700,
       explain: { looks: [[0, angry({ arms: 'hips' })], [4000, angry({ arms: 'cross' })]] },
       ignore: { looks: [[0, angry({ arms: 'hips' })], [5000, angry({ arms: 'cross' })]] },
     },
@@ -232,33 +236,33 @@ const RED_STAGED: Branch = {
     },
   ],
   lines: [
-    { at: 1100, who: 'r9', text: 'WHAT?!' },
-    { at: 1900, who: 'red-coach', text: 'He was on! He was on!', hold: 2200, style: 'shout' },
-    { at: 2600, who: 'r7', text: 'How is that offside?', style: 'loud' },
-    { at: 3900, who: 'r11', text: 'Are you kidding me?', style: 'loud' },
-    { at: 5000, who: 'r9', text: 'I was behind him!', hold: 2000 },
+    { at: 1100, who: 'r9', text: 'WHAT?!', gesture: 'disbelief' },
+    { at: 1900, who: 'red-coach', text: 'He was on! He was on!', hold: 2200, style: 'shout', gesture: 'wave' },
+    { at: 2600, who: 'r7', text: 'How is that offside?', style: 'loud', gesture: 'palms' },
+    { at: 3900, who: 'r11', text: 'Are you kidding me?', style: 'loud', gesture: 'disbelief' },
+    { at: 5000, who: 'r9', text: 'I was behind him!', hold: 2000, gesture: 'pointBack' },
   ],
   extras: [
-    { at: 0, who: 'r7', text: 'Come on, lino!' },
-    { at: 0, who: 'red-coach', text: 'That’s a joke!' },
-    { at: 0, who: 'r11', text: 'Watch the game!' },
-    { at: 0, who: 'r9', text: 'Every time!' },
+    { at: 0, who: 'r7', text: 'Come on, lino!', gesture: 'fling' },
+    { at: 0, who: 'red-coach', text: 'That’s a joke!', gesture: 'wave' },
+    { at: 0, who: 'r11', text: 'Watch the game!', gesture: 'pointBack' },
+    { at: 0, who: 'r9', text: 'Every time!', gesture: 'toRef', shake: true },
   ],
   explain: {
     yours: 'He was already past the defender when the ball was—',
     typeMs: 27,
     lines: [
-      { at: 1300, who: 'r9', text: 'No, he wasn’t!', style: 'shout' },
-      { at: 2300, who: 'r11', text: 'Come on, that’s ridiculous.' },
+      { at: 1300, who: 'r9', text: 'No, he wasn’t!', style: 'shout', gesture: 'fling', shake: true },
+      { at: 2300, who: 'r11', text: 'Come on, that’s ridiculous.', gesture: 'palms', shake: true },
     ],
     endAt: 5600,
   },
   ignore: {
     lines: [
-      { at: 500, who: 'r9', text: 'Seriously?' },
-      { at: 1600, who: 'r7', text: 'You’re not even going to explain it?', hold: 2200 },
-      { at: 2800, who: 'r11', text: 'Unbelievable.' },
-      { at: 4100, who: 'referee', text: 'That’s enough. Back up.', hold: 2000 },
+      { at: 500, who: 'r9', text: 'Seriously?', gesture: 'palms' },
+      { at: 1600, who: 'r7', text: 'You’re not even going to explain it?', hold: 2200, gesture: 'palms' },
+      { at: 2800, who: 'r11', text: 'Unbelievable.', gesture: 'hips', shake: true },
+      { at: 4100, who: 'referee', text: 'That’s enough. Back up.', hold: 2000, gesture: 'calm' },
     ],
     whistleAt: 3700,
     endAt: 8200,
@@ -280,8 +284,8 @@ const BLUE: Branch = {
         keys: [[0, 43, 18.4], [1300, 43, 18.4], [3500, 40.4, 6.6], [5000, 38.25, 0.65]],
         looks: [[0, { face: 'shout', arms: 'appeal', talk: true }], [1300, angry({ arms: 'appeal' })], [2300, angry()], [5000, { face: 'shout', arms: 'point', lean: 0.6 }]],
       },
-      idle: [angry({ arms: 'point', lean: 0.5 }), angry({ arms: 'hips', lean: 0.5 }), angry({ arms: 'palms', lean: 0.6 }), { face: 'frown', arms: 'hips', shake: 0.7 }],
-      idleEvery: 2600,
+      idle: [angry({ arms: 'hips', lean: 0.4 }), angry({ arms: 'down', tilt: 4 }), angry({ arms: 'pointBack', lean: 0.3 }), { face: 'frown', arms: 'hips', shake: 0.8, tilt: -3 }],
+      idleEvery: 3500,
       explain: {
         keys: [[0, 38.25, 0.65], [3900, 38.25, 0.65], [6200, 39.6, 5], [12000, 42.5, 11]],
         looks: [[0, angry({ arms: 'hips', lean: 0.5 })], [1300, { face: 'shout', arms: 'palms', lean: 0.8, talk: true }], [2700, angry({ arms: 'down', shake: 1 })], [3900, { back: true }], [5200, { back: true, arms: 'up' }], [6000, { back: true }]],
@@ -298,8 +302,8 @@ const BLUE: Branch = {
         keys: [[0, 50.3, 27.8], [3200, 49.6, 25.6]],
         looks: [[0, angry()], [700, angry({ arms: 'headHands' })], [2400, { face: 'shout', arms: 'palms' }], [4200, angry({ arms: 'hips' })]],
       },
-      idle: [angry({ arms: 'hips' }), angry({ arms: 'palms' })],
-      idleEvery: 3600,
+      idle: [angry({ arms: 'hips' }), angry({ arms: 'down' }), angry({ arms: 'palms' })],
+      idleEvery: 4600,
       explain: { looks: [[0, angry({ arms: 'hips' })], [3000, { back: true }]] },
       ignore: { looks: [[0, angry({ arms: 'hips' })], [4500, { back: true }]] },
     },
@@ -309,8 +313,8 @@ const BLUE: Branch = {
         keys: [[0, 35.5, 13.4], [1500, 35.5, 13.4], [3600, 37.4, 7.4], [5400, 39.6, 4.2]],
         looks: [[0, angry({ arms: 'up' })], [1500, angry()], [5400, angry({ arms: 'hips', shake: 0.8 })]],
       },
-      idle: [angry({ arms: 'hips' }), { face: 'frown', arms: 'hips', shake: 1 }, angry({ arms: 'up' })],
-      idleEvery: 3100,
+      idle: [angry({ arms: 'hips' }), { face: 'frown', arms: 'down', tilt: -5 }, angry({ arms: 'fling' }), { face: 'frown', arms: 'hips', shake: 0.8 }],
+      idleEvery: 4300,
       explain: {
         keys: [[0, 39.6, 4.2], [1200, 39.6, 4.2], [5200, 42.5, 10], [12000, 45, 14]],
         looks: [[0, { face: 'frown', arms: 'hips' }], [600, { face: 'frown', arms: 'hips', shake: 1 }], [1200, { back: true }]],
@@ -326,8 +330,8 @@ const BLUE: Branch = {
         keys: [[0, 48, 11], [1900, 48, 11], [4300, 42, 4.8], [5700, 39.95, 2.45]],
         looks: [[0, angry()], [5700, angry({ arms: 'palms' })]],
       },
-      idle: [angry({ arms: 'cross' }), angry({ arms: 'palms', shake: 0.8 }), { face: 'frown', arms: 'cross' }],
-      idleEvery: 2900,
+      idle: [angry({ arms: 'cross' }), { face: 'frown', arms: 'cross', tilt: -5 }, angry({ arms: 'toRef' }), angry({ arms: 'down', shake: 0.7 })],
+      idleEvery: 3900,
       explain: {
         keys: [[0, 39.95, 2.45], [3100, 39.95, 2.45], [7000, 44.5, 9.5], [12000, 47, 13]],
         looks: [[0, angry({ arms: 'cross' })], [2300, angry({ arms: 'palms', talk: true })], [3100, { back: true }]],
@@ -343,8 +347,8 @@ const BLUE: Branch = {
         keys: [[0, 27, 71.6], [6000, 27.5, 71.4]],
         looks: [[0, angry()], [1200, { face: 'shout', arms: 'wave', talk: true }], [3800, angry({ arms: 'wave' })]],
       },
-      idle: [angry({ arms: 'wave' }), angry({ arms: 'hips' }), { face: 'shout', arms: 'wave' }],
-      idleEvery: 3300,
+      idle: [angry({ arms: 'wave' }), angry({ arms: 'hips' }), angry({ arms: 'down' }), { face: 'shout', arms: 'point' }],
+      idleEvery: 3700,
       explain: { looks: [[0, angry({ arms: 'hips' })], [4000, angry({ arms: 'cross' })]] },
       ignore: { looks: [[0, angry({ arms: 'hips' })], [5000, angry({ arms: 'cross' })]] },
     },
@@ -384,33 +388,33 @@ const BLUE: Branch = {
     },
   ],
   lines: [
-    { at: 400, who: 'b4', text: 'OFFSIDE!' },
-    { at: 2700, who: 'b5', text: 'He was miles off!' },
-    { at: 3200, who: 'blue-coach', text: 'That’s your call, ref!', hold: 2200 },
-    { at: 4000, who: 'b2', text: 'Were you even watching?', style: 'loud' },
-    { at: 5300, who: 'b4', text: 'Where’s your flag?', hold: 2000, style: 'loud' },
+    { at: 400, who: 'b4', text: 'OFFSIDE!', gesture: 'appeal' },
+    { at: 2700, who: 'b5', text: 'He was miles off!', gesture: 'pointBack' },
+    { at: 3200, who: 'blue-coach', text: 'That’s your call, ref!', hold: 2200, gesture: 'point' },
+    { at: 4000, who: 'b2', text: 'Were you even watching?', style: 'loud', gesture: 'palms' },
+    { at: 5300, who: 'b4', text: 'Where’s your flag?', hold: 2000, style: 'loud', gesture: 'disbelief' },
   ],
   extras: [
-    { at: 0, who: 'b5', text: 'Come on, lino!' },
-    { at: 0, who: 'blue-coach', text: 'That’s a joke!' },
-    { at: 0, who: 'b2', text: 'Do your job!' },
-    { at: 0, who: 'b4', text: 'Every time!' },
+    { at: 0, who: 'b5', text: 'Come on, lino!', gesture: 'fling' },
+    { at: 0, who: 'blue-coach', text: 'That’s a joke!', gesture: 'wave' },
+    { at: 0, who: 'b2', text: 'Do your job!', gesture: 'toRef' },
+    { at: 0, who: 'b4', text: 'Every time!', gesture: 'disbelief', shake: true },
   ],
   explain: {
     yours: 'From where I was standing, I thought he was—',
     typeMs: 30,
     lines: [
-      { at: 1300, who: 'b4', text: 'No, he wasn’t!', style: 'shout' },
-      { at: 2300, who: 'b2', text: 'You’ve got to be kidding me.' },
+      { at: 1300, who: 'b4', text: 'No, he wasn’t!', style: 'shout', gesture: 'fling', shake: true },
+      { at: 2300, who: 'b2', text: 'You’ve got to be kidding me.', gesture: 'disbelief', shake: true },
     ],
     endAt: 5600,
   },
   ignore: {
     lines: [
-      { at: 500, who: 'b4', text: 'Seriously?' },
-      { at: 1600, who: 'b5', text: 'You’re not even going to explain it?', hold: 2200 },
-      { at: 2800, who: 'b2', text: 'Unbelievable.' },
-      { at: 4100, who: 'referee', text: 'That’s enough. Back up.', hold: 2000 },
+      { at: 500, who: 'b4', text: 'Seriously?', gesture: 'palms' },
+      { at: 1600, who: 'b5', text: 'You’re not even going to explain it?', hold: 2200, gesture: 'palms' },
+      { at: 2800, who: 'b2', text: 'Unbelievable.', gesture: 'hips', shake: true },
+      { at: 4100, who: 'referee', text: 'That’s enough. Back up.', hold: 2000, gesture: 'calm' },
     ],
     whistleAt: 3700,
     endAt: 8200,

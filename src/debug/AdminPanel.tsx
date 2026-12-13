@@ -8,17 +8,19 @@ import type { ScreenId } from '../screens/types';
 import type { GameState } from '../story/gameState';
 import { SCENE_GROUPS, sceneName, type SceneEntry } from './scenes';
 import { getSpeed, installTimeControl, isPaused, onTimeChange, setPaused, setSpeed } from './timeControl';
+import { ADMIN_ENABLED } from './config';
 import './AdminPanel.css';
 
+/** Whether the panel is on (see ./config.ts). */
 export function debugEnabled() {
-  try {
-    return new URLSearchParams(window.location.search).get('debug') === 'true';
-  } catch {
-    return false;
-  }
+  return ADMIN_ENABLED;
 }
 
-if (debugEnabled()) installTimeControl();
+if (ADMIN_ENABLED) {
+  installTimeControl();
+  // lets scenes nudge their own top-right controls down a little to make room for the button
+  document.documentElement.classList.add('admin-on');
+}
 
 const SPEEDS = [0.25, 0.5, 1, 2];
 
@@ -54,7 +56,7 @@ export default function AdminPanel({ screen, start, entryId, game, onJump, onRes
   const score = m ? `Red ${m.score.red} – ${m.score.blue} Blue` : 'Red 0 – 0 Blue (no match yet)';
 
   return (
-    <div className="admin" data-open={open || undefined}>
+    <div className="admin" data-open={open || undefined} data-sfx="none">
       <button type="button" className="admin__toggle" aria-expanded={open} aria-controls="admin-panel" onClick={() => setOpen((o) => !o)}>
         Admin
       </button>
