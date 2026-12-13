@@ -32,15 +32,11 @@ export const match1 = {
 export const MATCH1_SETTINGS = {
   /** How long the player has to decide, from the moment the ball is played. */
   decisionWindowMs: 3000,
-  /** Dip to black between the live play and the cutscene (ms, each way). */
+  /** "This action will have consequences…": shown the moment the call is made, over the held frame (ms). */
+  messageMs: 1800,
+  /** Dip to black between the held frame and the cutscene (ms, each way). */
   cutFadeMs: 320,
-  /** With the flag up, how long you see your raised flag before the cutscene (ms). */
-  flagHoldMs: 900,
-  /** In the cutscene: when "This action will have consequences…" fades in (ms into the shot)... */
-  consequenceAt: { stop: 1700, goal: 3300 },
-  /** ...how long it stays before the view fades out to the touchline... */
-  consequenceHoldMs: 2800,
-  /** ...and that fade to black (ms). */
+  /** At the end of the cutscene: the fade to black before the touchline (ms). */
   exitFadeMs: 600,
 };
 
@@ -49,7 +45,7 @@ export const T = {
   playStart: 2600, // before this: a moment to take in the sideline view and the instruction
   pass: 5400, // the passer plays the through ball
   touch: 6700, // the receiver reaches the ball and plays it: now involved
-  end: 9700, // the live part never runs past this (the window closes at 8400; a late raise then holds the flag ~1.2 s)
+  end: 8600, // the live part stops at your decision (the window closes at 8400)
 };
 
 export type Key = [number, number, number]; // [time, x, z]
@@ -72,28 +68,30 @@ export interface Mover {
 const P = T.playStart;
 
 /*
- * LIVE: the action is concentrated on your side of the pitch (z ≈ 4–16 m from your
- * touchline), so the players are close and large. At the pass, the receiver is about
- * 1.4 m (1.5 yards) beyond the second-last defender, and well beyond the ball.
+ * LIVE: the play develops between the halfway line (x = 0) and the edge of the penalty
+ * area (x = 36), on your side of the pitch (z ≈ 4–16 m from your touchline), so the
+ * players are close and large. The penalty area and the goal are there, just out of
+ * frame to the right. At the pass, the receiver is about 1.4 m (1.5 yards) beyond the
+ * second-last defender, and well beyond the ball.
  */
 export const LIVE_MOVERS: Mover[] = [
   // red attack
-  { id: 'passer', team: 'red', role: 'passer', keys: [[0, 11.5, 13], [P, 12, 13], [T.pass, 23.5, 12], [T.touch, 26.5, 11.5], [T.end, 29.8, 10.85]] },
-  { id: 'receiver', team: 'red', role: 'receiver', keys: [[0, 23.6, 4.5], [P, 24, 4.6], [T.pass, 31.4, 6], [T.touch, 38, 6.4], [T.end, 47.1, 9.1]] },
-  { id: 'red-mid', team: 'red', role: 'support', keys: [[0, 7.5, 17], [P, 8, 17], [T.pass, 17, 16], [T.touch, 21, 15.5], [T.end, 26.2, 14.85]] },
-  // blue defence: the goalkeeper (out of view) is the last opponent; this defender is second-last
-  { id: 'defender', team: 'blue', role: 'secondLast', keys: [[0, 24.5, 8], [P, 24.5, 8], [T.pass, 30, 8], [T.touch, 35.5, 7.6], [T.end, 42.7, 8.65]] },
-  { id: 'keeper', team: 'blue', role: 'keeper', hidden: true, keys: [[0, 51, 33], [T.pass, 50, 32], [T.end, 48.2, 27.2]] },
-  { id: 'blue-back', team: 'blue', role: 'support', keys: [[0, 14, 15], [P, 14, 15], [T.pass, 20, 15], [T.touch, 23.5, 14.5], [T.end, 28.1, 13.85]] },
+  { id: 'passer', team: 'red', role: 'passer', keys: [[0, -13.5, 13], [P, -13, 13], [T.pass, -1.5, 12], [T.touch, 1.5, 11.5], [T.end, 3.6, 11.1]] },
+  { id: 'receiver', team: 'red', role: 'receiver', keys: [[0, -1.4, 4.5], [P, -1, 4.6], [T.pass, 6.4, 6], [T.touch, 13, 6.4], [T.end, 18.8, 8.1]] },
+  { id: 'red-mid', team: 'red', role: 'support', keys: [[0, -17.5, 17], [P, -17, 17], [T.pass, -8, 16], [T.touch, -4, 15.5], [T.end, -0.7, 15.1]] },
+  // blue defence: the goalkeeper (in front of his goal) is the last opponent; this defender is second-last
+  { id: 'defender', team: 'blue', role: 'secondLast', keys: [[0, -0.5, 8], [P, -0.5, 8], [T.pass, 5, 8], [T.touch, 10.5, 7.6], [T.end, 15.1, 8.3]] },
+  { id: 'keeper', team: 'blue', role: 'keeper', keys: [[0, 46.5, 34], [T.pass, 46, 33.6], [T.end, 45, 33]] },
+  { id: 'blue-back', team: 'blue', role: 'support', keys: [[0, -11, 15], [P, -11, 15], [T.pass, -5, 15], [T.touch, -1.5, 14.5], [T.end, 1.4, 14.1]] },
   // the center referee, following the play
-  { id: 'referee', team: 'referee', keys: [[0, 12, 23], [P, 12.5, 23], [T.pass, 21, 21], [T.touch, 26, 20], [T.end, 32.5, 18.7]] },
+  { id: 'referee', team: 'referee', keys: [[0, -13, 23], [P, -12.5, 23], [T.pass, -4, 21], [T.touch, 1, 20], [T.end, 5.1, 19.2]] },
 ];
 
 /** LIVE ball: carried by the passer until the pass, a through ball to the receiver, then at the receiver's feet. */
 export const LIVE_BALL = {
   carryOffset: [0.7, -0.4] as [number, number],
-  pass: [24.2, 11.6] as [number, number], // at the passer's feet when it's played
-  touch: [38.6, 6.2] as [number, number], // reaches the receiver
+  pass: [-0.8, 11.6] as [number, number], // at the passer's feet when it's played
+  touch: [13.6, 6.2] as [number, number], // reaches the receiver
 };
 
 /*
@@ -122,11 +120,11 @@ export interface Shot {
   showGoal: boolean;
 }
 
-/** Flag down (or time out): the attacker runs on and scores. The goal and the goalkeeper are seen here. */
+/** Flag down (or time out): the attacker carries on toward goal and scores. The goal, penalty area and goalkeeper are seen here. */
 export const GOAL_SHOT: Shot = {
   // just behind the attacker's shoulder, looking toward the goal
   camera: { x: 35, z: 8, h: 2.1, lookX: 50, lookZ: 29, hfov: 52, portrait: { x: 35, z: 8, h: 2.1, lookX: 49.5, lookZ: 28, hfov: 44 } },
-  duration: 4200,
+  duration: 5200,
   showGoal: true,
   movers: [
     { id: 'receiver', team: 'red', role: 'receiver', keys: [[0, 41, 12.5], [1500, 43.8, 18.2], [1900, 44.4, 19.6], [2600, 45.2, 21], [4200, 45.6, 21.6]] },
@@ -140,22 +138,28 @@ export const GOAL_SHOT: Shot = {
 /** When the ball crosses the goal line in GOAL_SHOT (ms). */
 export const GOAL_AT = 2500;
 
-/** Flag up: play stops. The referee raises an arm and whistles; everyone pulls up. */
+/**
+ * Flag up: the receiver reaches the through ball (now involved), your flag goes up, the
+ * referee whistles and everyone pulls up. Begins just before the receiver's touch.
+ */
 export const STOP_SHOT: Shot = {
-  camera: { x: 31, z: -6, h: 1.9, lookX: 36, lookZ: 13, hfov: 62, portrait: { x: 34, z: -3, h: 1.8, lookX: 39, lookZ: 12, hfov: 52 } },
-  duration: 2600,
-  showGoal: false,
+  camera: { x: 6, z: -6, h: 1.9, lookX: 11, lookZ: 12.5, hfov: 62, portrait: { x: 9, z: -3, h: 1.8, lookX: 14, lookZ: 11, hfov: 54 } },
+  duration: 4200,
+  showGoal: true,
   movers: [
-    { id: 'receiver', team: 'red', role: 'receiver', keys: [[0, 38.5, 6.6], [700, 40.3, 7.1], [1500, 40.8, 7.3], [2600, 40.8, 7.3]] },
-    { id: 'defender', team: 'blue', role: 'secondLast', keys: [[0, 36, 7.7], [700, 37.8, 7.9], [1500, 38.3, 8], [2600, 38.3, 8]] },
-    { id: 'passer', team: 'red', role: 'passer', keys: [[0, 27, 11.4], [900, 28.4, 11.2], [1600, 28.7, 11.1], [2600, 28.7, 11.1]] },
-    { id: 'referee', team: 'referee', keys: [[0, 30, 18.6], [700, 31.6, 17.4], [1200, 32.3, 16.8], [2600, 32.5, 16.6]] },
-    { id: 'blue-back', team: 'blue', role: 'support', keys: [[0, 24, 14.4], [900, 25.2, 14.2], [1600, 25.5, 14.1], [2600, 25.5, 14.1]] },
+    { id: 'receiver', team: 'red', role: 'receiver', keys: [[0, 10.3, 6.2], [600, 13, 6.4], [1300, 15.3, 6.9], [2100, 16.2, 7.2], [2900, 16.4, 7.3], [4200, 16.4, 7.3]] },
+    { id: 'defender', team: 'blue', role: 'secondLast', keys: [[0, 8, 7.8], [600, 10.5, 7.6], [1400, 12.6, 7.8], [2200, 13.3, 7.9], [4200, 13.4, 7.9]] },
+    { id: 'passer', team: 'red', role: 'passer', keys: [[0, 0.1, 11.8], [1500, 3.2, 11.3], [2400, 3.8, 11.1], [4200, 3.9, 11.1]] },
+    { id: 'referee', team: 'referee', keys: [[0, 2.5, 18.5], [1500, 7.4, 14.6], [2400, 8.4, 13.8], [4200, 8.5, 13.7]] },
+    { id: 'blue-back', team: 'blue', role: 'support', keys: [[0, -3.1, 14.8], [1500, -0.2, 14.3], [2400, 0.4, 14.1], [4200, 0.5, 14.1]] },
+    { id: 'keeper', team: 'blue', role: 'keeper', keys: [[0, 45.5, 33.3], [4200, 46.5, 33.8]] },
   ],
-  ball: [[0, 39.2, 6.4], [700, 41, 6.9], [1500, 41.6, 7.1], [2600, 41.6, 7.1]],
+  // the through ball arriving, then at the receiver's feet as he pulls up
+  ball: [[0, 9.4, 7.8], [600, 13.6, 6.2], [1300, 15.9, 6.8], [2100, 16.9, 7.1], [2700, 17.2, 7.15], [4200, 17.2, 7.15]],
 };
-/** When the referee's whistle goes in STOP_SHOT (ms). */
-export const WHISTLE_AT = 250;
+/** In STOP_SHOT: the receiver has played the ball (600); your flag goes up, then the whistle (ms). */
+export const FLAG_UP_AT = 850;
+export const WHISTLE_AT = 1500;
 
 export const GOAL_LINE = 52.5;
 export const PITCH_WIDTH = 68;

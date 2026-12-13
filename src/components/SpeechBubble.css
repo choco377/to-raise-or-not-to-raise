@@ -1,0 +1,53 @@
+.speech {
+  position: absolute;
+  z-index: 22;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: speech-in 170ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  transition: opacity 260ms ease;
+}
+
+.speech[data-leaving] {
+  opacity: 0;
+}
+
+.speech__shape {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(2px 3px 0 rgb(29 29 27 / 0.28));
+}
+
+.speech__text {
+  position: relative;
+  display: block;
+  width: max-content;
+  max-width: var(--text-max, 15rem);
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: var(--speech-size, 1.35rem);
+  line-height: 1.12;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.speech--shout .speech__text {
+  font-family: var(--font-marker);
+  letter-spacing: 0.02em;
+}
+
+.speech--loud .speech__text {
+  font-weight: 700;
+}
+
+@keyframes speech-in {
+  from { opacity: 0; scale: 0.7; }
+  to   { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speech {
+    animation: none;
+  }
+}

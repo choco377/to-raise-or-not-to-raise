@@ -34,10 +34,10 @@ function markFor(call: OffsideCall): BoardOverlays['receiverMark'] {
  * play is still running is locked in, the play finishes, and then the feedback
  * appears: exactly the same feedback as a call made afterwards.
  */
-export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
+export default function OffsidePracticeScreen({ goTo, start }: ScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
   const orientation = useOrientation();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => Math.min(PRACTICE.length - 1, Math.max(0, Number(start) || 0))); // (admin panel) start at an example
   const [choice, setChoice] = useState<Choice | null>(null);
   /** The feedback is showing (the call is in and the play has finished). */
   const [revealed, setRevealed] = useState(false);
@@ -206,7 +206,7 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
                   {!choice && (
                     <div className="offside__controls offside__controls--quiet">
                       <button type="button" className="hand-button" onClick={replay}>
-                        {content.replay}
+                        {content.replayLabel(index + 1)}
                       </button>
                     </div>
                   )}
@@ -224,10 +224,10 @@ export default function OffsidePracticeScreen({ goTo }: ScreenProps) {
                   </div>
                   <div className="offside__controls">
                     <button type="button" className="hand-button" onClick={replay}>
-                      {content.replay}
+                      {content.replayLabel(index + 1)}
                     </button>
                     <button type="button" className="hand-button hand-button--primary" onClick={() => goToExample(index + 1)}>
-                      {content.next}
+                      {content.nextLabel(index + 2)} →
                     </button>
                   </div>
                 </>

@@ -60,10 +60,10 @@ function GuidedStage({
  * ball, the onside version, and what happens when the ball is ahead).
  * Replay and Next work at any moment, even mid-animation.
  */
-export default function OffsideTutorialScreen({ goTo }: ScreenProps) {
+export default function OffsideTutorialScreen({ goTo, start }: ScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
   const orientation = useOrientation();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => Math.max(0, STEPS.indexOf(start as (typeof STEPS)[number]))); // (admin panel) start at a step
   const [run, setRun] = useState(0);
   const [info, setInfo] = useState<StepInfo>({ phase: 'ready', ballAhead: false });
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -153,7 +153,7 @@ export default function OffsideTutorialScreen({ goTo }: ScreenProps) {
         <div className="offside__side-col">
           {/* the text panel: just as tall as its text */}
           <section className="offside__side" aria-labelledby="offside-step-title">
-            <p className="offside__step">{content.stepOf(index + 1, STEPS.length)}</p>
+            <p className="offside__step">{content.progress(index, STEPS.length)}</p>
             <h2 className="offside__title" id="offside-step-title" ref={titleRef} tabIndex={-1}>
               {step.title}
             </h2>
@@ -197,7 +197,7 @@ export default function OffsideTutorialScreen({ goTo }: ScreenProps) {
             <div className="offside__links">
               {index > 0 && (
                 <button type="button" className="offside__link" onClick={previous}>
-                  ← {content.previous}
+                  ← {content.previousLabel(index)}
                 </button>
               )}
               <button type="button" className="offside__link" onClick={() => goTo('match')}>
@@ -209,10 +209,10 @@ export default function OffsideTutorialScreen({ goTo }: ScreenProps) {
             </div>
             <div className="offside__controls offside__controls--guide">
               <button type="button" className="hand-button" onClick={replay}>
-                {content.replay}
+                {content.replayLabel(index)}
               </button>
               <button type="button" className="hand-button hand-button--primary" onClick={next}>
-                {last ? content.tryIt : content.next}
+                {last ? content.tryIt : content.nextLabel(index)} →
               </button>
             </div>
           </nav>

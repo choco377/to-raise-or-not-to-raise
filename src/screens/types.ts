@@ -27,4 +27,6 @@ export interface ScreenProps {
   updateGame: (changes: Partial<GameState>) => void;
   /** Clear all choices and go to the first scene. */
   newGame: () => void;
+  /** (Admin panel only) where inside this screen to begin; normally undefined. */
+  start?: string;
 }

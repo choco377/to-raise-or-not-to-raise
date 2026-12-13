@@ -1,6 +1,7 @@
 import { GOAL_LINE, PITCH_WIDTH, type Mover } from '../../story/scenes/match1';
 import { horizonY, project, toCamera, toScreen, type CamState, type Lens } from './camera';
 import { moverAt, type V2 } from './world';
+import { HIP_L, HIP_R, KITS, Legs, Upper, type Arm, type Kit, type Leg, type Pt } from '../StickBody';
 import './MatchView.css';
 
 /**
@@ -227,36 +228,41 @@ export interface Look {
   talk?: boolean;
 }
 
-/** Arm paths in figure units (the figure is 100 units tall; shoulders at y −76). */
-function armPath(arms: Arms, swing: number, wob: number): string {
-  const w = wob.toFixed(1);
+/** Elbow and hand for each arm, per gesture, in figure units (shoulders at (±7.6, −79)). */
+function armJoints(arms: Arms, swing: number, wob: number): [Arm, Arm] {
+  const mirror = (a: Arm): Arm => [[-a[0][0], a[0][1]], [-a[1][0], a[1][1]]];
+  const both = (l: Arm): [Arm, Arm] => [l, mirror(l)];
+  const down: Arm = [[-11, -65], [-13, -52]];
   switch (arms) {
     case 'run':
-      return `M-3 -76 L ${(-10 - swing * 0.3).toFixed(1)} -62 L ${(-12 - swing * 0.4).toFixed(1)} -50 M 3 -76 L ${(10 + swing * 0.3).toFixed(1)} -62 L ${(12 + swing * 0.4).toFixed(1)} -50`;
+      return [
+        [[-11 - swing * 0.3, -64], [-13 - swing * 0.4, -52]],
+        [[11 + swing * 0.3, -64], [13 + swing * 0.4, -52]],
+      ];
     case 'up':
-      return `M-3 -76 L -15 -90 L ${(-20 - wob).toFixed(1)} -104 M 3 -76 L 15 -90 L ${(20 + wob).toFixed(1)} -104`;
+      return [[[-17, -90], [-22 - wob, -104]], [[17, -90], [22 + wob, -104]]];
     case 'cheer':
-      return `M-3 -76 L -13 -92 L -15 ${(-108 - wob).toFixed(1)} M 3 -76 L 13 -92 L 15 ${(-108 + wob).toFixed(1)}`;
+      return [[[-15, -93], [-16, -108 - wob]], [[15, -93], [16, -108 + wob]]];
     case 'hips':
-      return 'M-3 -76 L -15 -66 L -8 -55 M 3 -76 L 15 -66 L 8 -55';
+      return both([[-17, -67], [-8.5, -57]]);
     case 'palms':
-      return `M-3 -76 L -13 -66 L -23 ${(-69 - wob).toFixed(1)} M 3 -76 L 13 -66 L 23 ${(-69 - wob).toFixed(1)}`;
+      return [[[-15, -67], [-24, -70 - wob]], [[15, -67], [24, -70 - wob]]];
     case 'point':
-      return `M-3 -76 L -9 -63 L -11 -50 M 3 -76 L 16 -79 L 29 ${(-82 - wob * 0.5).toFixed(1)}`;
+      return [down, [[18, -80], [31, -82 - wob * 0.5]]];
     case 'cross':
-      return 'M-3 -76 L -9 -65 L 8 -63 M 3 -76 L 9 -66 L -8 -64';
+      return [[[-12, -66], [7.5, -64]], [[12, -67], [-7.5, -65]]];
     case 'appeal':
-      return `M-3 -76 L -9 -63 L -11 -50 M 3 -76 L 6 -94 L ${(7 + wob * 0.4).toFixed(1)} -113`;
+      return [down, [[9, -95], [10 + wob * 0.4, -113]]];
     case 'headHands':
-      return 'M-3 -76 L -16 -88 L -9 -101 M 3 -76 L 16 -88 L 9 -101';
+      return both([[-18, -88], [-9, -101]]);
     case 'wave':
-      return `M-3 -76 L -14 -87 L ${(-18 - wob).toFixed(1)} -99 M 3 -76 L 16 -73 L 28 ${(-71 + wob).toFixed(1)}`;
+      return [[[-16, -88], [-19 - wob, -100]], [[18, -74], [29, -72 + wob]]];
     case 'calm':
-      return `M-3 -76 L -16 -71 L -28 ${(-73 + wob * 0.3).toFixed(1)} M 3 -76 L 16 -71 L 28 ${(-73 + wob * 0.3).toFixed(1)}`;
+      return [[[-18, -72], [-29, -74 + wob * 0.3]], [[18, -72], [29, -74 + wob * 0.3]]];
     case 'whistle':
-      return 'M-3 -76 L -12 -64 L -14 -52 M 3 -76 L 12 -94 L 13 -110';
+      return [[[-14, -65], [-15, -53]], [[13, -94], [13, -110]]];
     default:
-      return `M-3 -76 L -9 -63 L ${(-11 + 0 * +w).toFixed(1)} -50 M 3 -76 L 9 -63 L 11 -50`;
+      return both(down);
   }
 }
 
@@ -317,42 +323,37 @@ function Figure({ mover, x, z, foot, scale, t, whistle, cheer, look }: { mover: 
   const faceStroke = Math.min(1.5, 5.5 / s);
   const seed = (mover.id.charCodeAt(0) * 7 + mover.id.length * 13) % 17;
   const wob = Math.sin(t / 260 + seed) * 2.2;
-  const leg = (a: number) => `M0 -48 L ${(Math.sin((a * Math.PI) / 180) * 48).toFixed(1)} ${(-48 + Math.cos((a * Math.PI) / 180) * 48).toFixed(1)}`;
+  // legs: straight, swinging from each hip
+  const legAt = (hip: Pt, deg: number): Leg => {
+    const r = (deg * Math.PI) / 180;
+    const foot: Pt = [hip[0] + Math.sin(r) * 50, hip[1] + Math.cos(r) * 50];
+    return [hip, [(hip[0] + foot[0]) / 2, (hip[1] + foot[1]) / 2], foot];
+  };
   const standing = stride < 0.15;
-  const legs = standing && look ? `${leg(7)} ${leg(-7)}` : `${leg(swing)} ${leg(-swing)}`;
+  const legs: [Leg, Leg] = standing && look ? [legAt(HIP_L, 6), legAt(HIP_R, -6)] : [legAt(HIP_L, swing), legAt(HIP_R, -swing)];
   let armsKind: Arms = cheer ? 'cheer' : whistle ? 'whistle' : 'run';
   if (look?.arms) armsKind = look.arms;
   else if (look && standing) armsKind = 'down';
-  const arms = armPath(armsKind, swing, wob);
+  const arms = armJoints(armsKind, swing, wob);
   const shakeX = look?.shake ? Math.sin((t / 1000) * Math.PI * 2 * 2.6) * 2.4 * look.shake : 0;
   const lean = look?.lean ?? 0;
   const bobPx = look?.bob ? Math.abs(Math.sin((t / 1000) * Math.PI * 1.7 + seed)) * 14 * look.bob * s : 0;
   const talkOpen = !!look?.talk && Math.sin(t / 55 + seed) > -0.2;
   const back = !!look?.back;
   const numberText = mover.number !== undefined && look ? String(mover.number) : null;
+  const kit: Kit = coach ? { shirt, shorts: shirt, socks: shirt } : mover.role === 'keeper' ? KITS.keeper : KITS[mover.team] ?? KITS.red;
   return (
     <g className="match-figure" data-id={mover.id} data-x={x.toFixed(2)} data-depth={foot[2].toFixed(1)} data-arms={look ? armsKind : undefined} data-face={look?.face && !back ? look.face : undefined} data-back={back || undefined} transform={`translate(${foot[0].toFixed(1)} ${(foot[1] - bobPx).toFixed(1)})`}>
       <ellipse cx="0" cy={bobPx.toFixed(1)} rx={(s * 22).toFixed(2)} ry={(s * 6).toFixed(2)} fill="#2f5a2c" opacity="0.3" />
       <g transform={`scale(${(s * facing).toFixed(4)} ${s.toFixed(4)})`} fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
-        <path d={legs} strokeWidth={limb} stroke={coach ? '#3a3d44' : INK} />
+        <Legs legs={legs} kit={kit} limb={limb} fine={fine} trousers={coach ? '#3a3d44' : undefined} />
         {/* the upper body leans in toward you a little */}
         <g transform={lean ? `translate(0 -48) scale(${(1 + lean * 0.07).toFixed(3)}) translate(0 ${(48 + lean * 2.5).toFixed(2)})` : undefined}>
-          <path d="M0 -82 L 0 -47" strokeWidth={limb} />
-          {coach ? (
-            <path d="M-10 -81 C -4 -84, 4 -84, 10 -81 L 12 -50 L -12 -50 Z" fill={shirt} strokeWidth={fine} />
-          ) : (
-            <path d="M-9 -80 C -4 -83, 4 -83, 9 -80 L 10 -56 L -10 -56 Z" fill={shirt} strokeWidth={fine} />
-          )}
-          {numberText && (
-            <text x="0" y={back ? -61 : -64.5} textAnchor="middle" fontSize={back ? 15 : 8} fontFamily="var(--font-marker), sans-serif" fill="#fdfcf8" stroke="none">
-              {numberText}
-            </text>
-          )}
-          <path d={arms} strokeWidth={limb} />
+          <Upper arms={arms} kit={kit} limb={limb} fine={fine} back={back} number={numberText} coach={coach} />
           {armsKind === 'cheer' && look && (
             <g fill={INK} stroke="none">
-              <circle cx="-15" cy={(-109 - wob).toFixed(1)} r="2.6" />
-              <circle cx="15" cy={(-109 + wob).toFixed(1)} r="2.6" />
+              <circle cx="-16" cy={(-109 - wob).toFixed(1)} r="2.6" />
+              <circle cx="16" cy={(-109 + wob).toFixed(1)} r="2.6" />
             </g>
           )}
           <g transform={shakeX ? `translate(${shakeX.toFixed(2)} 0)` : undefined}>

@@ -1,9 +1,14 @@
 import { useSyncExternalStore } from 'react';
+// A real recording of a large crowd chatting (CC0, "large-crowd-medium-distance-stereo" by eguobyte,
+// freesound.org/s/360703, via Wikimedia Commons), converted to mono AAC. See README › Credits.
+import chatterUrl from '../assets/audio/crowd-chatter.m4a';
+// the same recording as a small WAV, only fetched if the browser can't decode AAC
+import chatterFallbackUrl from '../assets/audio/crowd-chatter-fallback.wav';
 
 /**
- * Sound for the match scenes, made entirely in the browser with the Web Audio API
- * (no audio files): a referee whistle, footsteps, a crowd murmur, shouted voices,
- * a heartbeat. Everything here is original, generated sound.
+ * Sound for the match scenes, with the Web Audio API: the crowd and the people talking
+ * over one another come from a real recording of a crowd chatting (CC0, see below);
+ * the referee whistle, footsteps, goal roar and heartbeat are generated in the browser.
  *
  * One AudioContext for the whole site; a SceneSound per screen, which fades out and
  * stops everything it started when the screen goes away. Muting is remembered
@@ -44,17 +49,26 @@ function audio(): AudioContext | null {
     document.addEventListener('visibilitychange', () => {
       if (!ctx) return;
       if (document.hidden) ctx.suspend().catch(() => {});
-      else ctx.resume().catch(() => {});
+      else if (!held) ctx.resume().catch(() => {});
     });
     // browsers start audio only after the visitor has interacted with the page
     const unlock = () => {
-      if (ctx && ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {});
+      if (ctx && ctx.state === 'suspended' && !document.hidden && !held) ctx.resume().catch(() => {});
     };
     window.addEventListener('pointerdown', unlock, true);
     window.addEventListener('keydown', unlock, true);
   }
-  if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {});
+  if (ctx.state === 'suspended' && !document.hidden && !held) ctx.resume().catch(() => {});
   return ctx;
+}
+
+let held = false;
+/** Development (admin panel): hold all sound while the game is paused. */
+export function suspendAudio(hold: boolean) {
+  held = hold;
+  if (!ctx) return;
+  if (hold) ctx.suspend().catch(() => {});
+  else if (!document.hidden) ctx.resume().catch(() => {});
 }
 
 export function isMuted() {
@@ -84,6 +98,21 @@ export function useMuted() {
 
 /* ---------------------------------------------------------------- */
 
+let chatter: Promise<AudioBuffer | null> | null = null;
+/** The crowd recording, decoded once and shared. Resolves to null if it can't be loaded. */
+function loadChatter(c: AudioContext) {
+  if (!chatter) {
+    const get = (url: string) =>
+      fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((b) => new Promise<AudioBuffer>((res, rej) => c.decodeAudioData(b, res, rej)));
+    chatter = get(chatterUrl)
+      .catch(() => get(chatterFallbackUrl))
+      .catch(() => null);
+  }
+  return chatter;
+}
+
 let noiseBuf: AudioBuffer | null = null;
 function noise(c: AudioContext) {
   if (!noiseBuf) {
@@ -96,29 +125,6 @@ function noise(c: AudioContext) {
   s.loop = true;
   s.loopStart = Math.random();
   return s;
-}
-
-const VOWELS: Record<string, [number, number, number]> = {
-  a: [780, 1200, 2600],
-  e: [520, 1750, 2600],
-  i: [360, 2100, 2900],
-  o: [520, 900, 2500],
-  u: [400, 950, 2400],
-};
-
-export interface VoiceOptions {
-  /** Base pitch of the voice (Hz). */
-  pitch: number;
-  /** Loudness 0–1 (before distance). */
-  gain?: number;
-  /** −1 (left) … 1 (right). */
-  pan?: number;
-  /** Far away (a coach across the pitch): duller, with a little echo. */
-  far?: boolean;
-  /** A strained, shouted voice (vs. a calm one). */
-  shout?: boolean;
-  /** Cut the voice off this many seconds in (an interrupted sentence). */
-  cutAt?: number;
 }
 
 /**
@@ -200,9 +206,36 @@ export class SceneSound {
     return p;
   }
 
-  /** The crowd in the stands: a soft, slowly shifting murmur. level 0–1. */
+  /** The crowd in the stands: real chatter (or, if the recording can't load, a soft murmur). level 0–1. */
   startCrowd(level = 1) {
     if (!this.ok) return;
+    const c = this.c!;
+    this.setCrowd(level, 0.6);
+    loadChatter(c).then((buf) => {
+      if (!this.ok) return;
+      if (!buf) return this.noiseCrowd();
+      // two copies from different points, so it never sounds like a loop
+      for (const [gain, rate, cut] of [
+        [0.55, 1, 2600],
+        [0.35, 0.94, 1800],
+      ] as const) {
+        const src = this.track(c.createBufferSource());
+        src.buffer = buf;
+        src.loop = true;
+        src.playbackRate.value = rate;
+        const lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = cut;
+        const g = c.createGain();
+        g.gain.value = gain;
+        src.connect(lp).connect(g).connect(this.amb!);
+        src.start(c.currentTime + 0.02, Math.random() * buf.duration);
+      }
+      this.events++;
+    });
+  }
+
+  private noiseCrowd() {
     const c = this.c!;
     for (const [freq, q, rate] of [
       [420, 0.6, 0.13],
@@ -225,7 +258,76 @@ export class SceneSound {
       n.start();
       lfo.start();
     }
-    this.setCrowd(level, 0.6);
+    this.events++;
+  }
+
+  /* ---------- people talking over one another, near you ---------- */
+
+  private talkers = new Map<string, { gain: GainNode; accent: GainNode; pan: StereoPannerNode | null }>();
+
+  /**
+   * A "talker": real voices from the crowd recording, filtered to the speech band and
+   * placed at one person. Several together sound like people talking over one another;
+   * the speech bubbles carry the actual words. far: across the pitch (dull, echoing).
+   */
+  addTalker(id: string, opts: { far?: boolean; rate?: number } = {}) {
+    if (!this.ok || this.talkers.has(id)) return;
+    const c = this.c!;
+    const gain = c.createGain();
+    gain.gain.value = 0;
+    const accent = c.createGain();
+    accent.gain.value = 1;
+    const pan = c.createStereoPanner ? c.createStereoPanner() : null;
+    const bus = opts.far ? this.far! : this.near!;
+    if (pan) gain.connect(accent).connect(pan).connect(bus);
+    else gain.connect(accent).connect(bus);
+    this.talkers.set(id, { gain, accent, pan });
+    loadChatter(c).then((buf) => {
+      if (!buf || !this.ok) return;
+      const src = this.track(c.createBufferSource());
+      src.buffer = buf;
+      src.loop = true;
+      // a little faster and higher reads as closer, more agitated voices; each person differs
+      src.playbackRate.value = opts.rate ?? 1.04 + Math.random() * 0.1;
+      const hp = c.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 280;
+      const peak = c.createBiquadFilter();
+      peak.type = 'peaking';
+      peak.frequency.value = 1500 + Math.random() * 600;
+      peak.Q.value = 0.9;
+      peak.gain.value = 7;
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = opts.far ? 1700 : 4200;
+      src.connect(hp).connect(peak).connect(lp).connect(gain);
+      src.start(c.currentTime + 0.02, Math.random() * buf.duration);
+      this.events++;
+    });
+  }
+
+  /** How loud a talker is (0–1, eased) and where they are (−1 left … 1 right). */
+  setTalker(id: string, level: number, pan = 0) {
+    const tk = this.talkers.get(id);
+    if (!tk || !this.ok) return;
+    const t = this.c!.currentTime;
+    tk.gain.gain.setTargetAtTime(Math.max(0, level) * 1.6, t, 0.12);
+    tk.pan?.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, pan)), t, 0.1);
+  }
+
+  /** A talker raises their voice for a moment (when their line appears). */
+  accent(id: string, ms: number, amount = 1) {
+    const tk = this.talkers.get(id);
+    if (!tk || !this.ok) return;
+    const c = this.c!;
+    const t = c.currentTime + 0.01;
+    const peak = 1 + 1.8 * amount;
+    const g = tk.accent.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(peak, t + 0.08);
+    g.setTargetAtTime(peak * 0.7, t + 0.2, 0.3);
+    g.setTargetAtTime(1, t + ms / 1000, 0.25);
     this.events++;
   }
 
@@ -376,81 +478,6 @@ export class SceneSound {
     o.start(t);
     o.stop(t + 0.06);
     this.events++;
-  }
-
-  /**
-   * A voice saying a short line: not real words, but the rhythm, pitch and vowels of
-   * the line, so it sounds like someone speaking or shouting it. Returns its length (s).
-   */
-  voice(text: string, o: VoiceOptions): number {
-    const words = text.toLowerCase().match(/[a-z']+/g) ?? ['a'];
-    const syll: string[] = [];
-    for (const w of words) {
-      const groups = w.match(/[aeiouy]+/g) ?? ['a'];
-      for (const g of groups.slice(0, 3)) syll.push(g.replace('y', 'i')[0]);
-    }
-    const n = Math.max(1, Math.min(9, syll.length));
-    const sylDur = o.shout ? 0.17 : 0.14;
-    const total = n * sylDur + 0.08;
-    if (!this.ok) return total;
-    const c = this.c!;
-    const t0 = c.currentTime + 0.01;
-    const end = o.cutAt !== undefined ? Math.min(total, o.cutAt) : total;
-    const bus = o.far ? this.far! : this.near!;
-    const dest = this.panner(o.pan ?? 0, bus);
-    const env = c.createGain();
-    env.gain.value = 0;
-    env.connect(dest);
-    const src = this.track(c.createOscillator());
-    src.type = 'sawtooth';
-    const shaper = c.createWaveShaper();
-    if (o.shout) {
-      const curve = new Float32Array(256);
-      for (let i = 0; i < 256; i++) {
-        const x = (i / 255) * 2 - 1;
-        curve[i] = Math.tanh(x * 2.2);
-      }
-      shaper.curve = curve;
-    }
-    const breath = this.track(noise(c));
-    const breathGain = c.createGain();
-    breathGain.gain.value = o.shout ? 0.18 : 0.08;
-    const formants = [0, 1, 2].map((k) => {
-      const f = c.createBiquadFilter();
-      f.type = 'bandpass';
-      f.Q.value = [7, 11, 14][k];
-      const g = c.createGain();
-      g.gain.value = [1, 0.55, 0.22][k];
-      shaper.connect(f);
-      breathGain.connect(f);
-      f.connect(g).connect(env);
-      return f;
-    });
-    src.frequency.setValueAtTime(o.pitch, t0);
-    src.connect(shaper);
-    breath.connect(breathGain);
-    const peak = (o.gain ?? 1) * (o.shout ? 0.5 : 0.32);
-    const question = text.includes('?');
-    const exclaim = text.includes('!');
-    for (let i = 0; i < n; i++) {
-      const ts = t0 + i * sylDur;
-      if (ts >= t0 + end) break;
-      const v = VOWELS[syll[i]] ?? VOWELS.a;
-      formants.forEach((f, k) => f.frequency.setTargetAtTime(v[k], ts, 0.015));
-      // pitch: a little up and down through the line; up at the end of a question
-      const last = i === n - 1;
-      const contour = 1 + 0.08 * Math.sin(i * 1.7) + (last && question ? 0.22 : 0) + (exclaim && i === 0 ? 0.1 : 0) - (last && !question ? 0.08 : 0);
-      src.frequency.setTargetAtTime(o.pitch * contour * (o.shout ? 1.15 : 1), ts, 0.03);
-      env.gain.setTargetAtTime(peak * (i === 0 && exclaim ? 1.15 : 1), ts, 0.012);
-      env.gain.setTargetAtTime(peak * 0.25, ts + sylDur * 0.72, 0.02);
-    }
-    env.gain.setTargetAtTime(0, t0 + end - 0.02, o.cutAt !== undefined && o.cutAt < total ? 0.005 : 0.03);
-    src.start(t0);
-    breath.start(t0);
-    src.stop(t0 + end + 0.2);
-    breath.stop(t0 + end + 0.2);
-    this.events++;
-    return total;
   }
 
   /** Fade everything out and stop it. */

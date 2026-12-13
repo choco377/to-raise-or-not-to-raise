@@ -27,19 +27,21 @@ type Phase = 'opening' | 'reminder' | 'choosing' | 'dimming' | 'fading' | 'timel
 const FEED_TIMELAPSE = { rampMs: T.timelapse, startSpeed: T.timelapseFeedStart, maxSpeed: T.timelapseFeedMax };
 const CLOCK_RUN = { to: content.phone.lateTime, durationMs: T.timelapse };
 
-export default function NightBeforeScreen({ goTo, game, updateGame }: ScreenProps) {
+export default function NightBeforeScreen({ goTo, game, updateGame, start }: ScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
   const schedule = useTimers();
-  const [phase, setPhase] = useState<Phase>('opening');
+  // (admin panel) start at the decision, or straight into one of its outcomes
+  const [phase, setPhase] = useState<Phase>(start ? 'choosing' : 'opening');
   const [messageShown, setMessageShown] = useState(false);
   // Set the moment a choice is taken, so extra clicks or key presses do nothing.
   const locked = useRef(false);
 
   // Opening cutscene. Timers are cancelled automatically if the player leaves.
   useEffect(() => {
+    if (start) return;
     schedule(() => setPhase('reminder'), T.browseBeforeReminder);
     schedule(() => setPhase('choosing'), T.browseBeforeReminder + T.readReminder);
-  }, [schedule]);
+  }, [schedule, start]);
 
   const choose = (choice: NightBeforeChoice) => {
     if (locked.current || phase !== 'choosing') return;
@@ -58,6 +60,12 @@ export default function NightBeforeScreen({ goTo, game, updateGame }: ScreenProp
       schedule(() => goTo('next-morning'), T.timelapse + T.fadeToBlack);
     }
   };
+
+  // (admin panel) jump straight into a chosen outcome
+  useEffect(() => {
+    if (start === 'sleep' || start === 'scroll') choose(start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const is = (...phases: Phase[]) => phases.includes(phase);
   const showReminder = is('reminder', 'choosing', 'dimming', 'fading');

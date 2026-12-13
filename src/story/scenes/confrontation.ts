@@ -13,6 +13,7 @@
  */
 import type { Key } from './match1';
 import type { Look } from '../../components/match/MatchView';
+import type { BubbleStyle } from '../../components/SpeechBubble';
 
 export type Confronting = 'red' | 'blue';
 export type Response = 'explain' | 'ignore';
@@ -93,9 +94,23 @@ export interface Line {
   text: string;
   /** How long the bubble stays (ms); default from the length of the line. */
   hold?: number;
+  /** Bubble: 'shout' (big, jagged), 'loud' (larger oval), 'normal'. Default: from the words. */
+  style?: BubbleStyle;
+}
+
+/** How strongly a line is said, when the data doesn't say. */
+export function styleOf(l: Line): BubbleStyle {
+  if (l.style) return l.style;
+  const letters = l.text.replace(/[^A-Za-z]/g, '');
+  if (letters.length > 1 && letters === letters.toUpperCase()) return 'shout';
+  return /!/.test(l.text) ? 'loud' : 'normal';
 }
 
 export interface Branch {
+  /** Where you stand (just outside the near touchline). */
+  ar: { x: number; z: number };
+  /** Where the ball lies. */
+  ball: [number, number];
   /** Which way you can look to see the other team. */
   lookDir: 'left' | 'right';
   cast: Actor[];
@@ -106,7 +121,7 @@ export interface Branch {
   ignore: { lines: Line[]; whistleAt: number; endAt: number };
 }
 
-/** Where you stand: just outside the near touchline. */
+/** Where you stand (blue branch): just outside the near touchline, near the penalty area. */
 export const AR_POS = { x: 38, z: -1 };
 
 const angry = (o: Look = {}): Look => ({ face: 'angry', ...o });
@@ -114,7 +129,9 @@ const angry = (o: Look = {}): Look => ({ face: 'angry', ...o });
 /* =================================================================== */
 /*  The flag went up: the red team                                      */
 /* =================================================================== */
-const RED: Branch = {
+const RED_STAGED: Branch = {
+  ar: AR_POS,
+  ball: [41.6, 7.1],
   lookDir: 'right',
   cast: [
     {
@@ -216,9 +233,9 @@ const RED: Branch = {
   ],
   lines: [
     { at: 1100, who: 'r9', text: 'WHAT?!' },
-    { at: 1900, who: 'red-coach', text: 'He was on! He was on!', hold: 2200 },
-    { at: 2600, who: 'r7', text: 'How is that offside?' },
-    { at: 3900, who: 'r11', text: 'Are you kidding me?' },
+    { at: 1900, who: 'red-coach', text: 'He was on! He was on!', hold: 2200, style: 'shout' },
+    { at: 2600, who: 'r7', text: 'How is that offside?', style: 'loud' },
+    { at: 3900, who: 'r11', text: 'Are you kidding me?', style: 'loud' },
     { at: 5000, who: 'r9', text: 'I was behind him!', hold: 2000 },
   ],
   extras: [
@@ -231,7 +248,7 @@ const RED: Branch = {
     yours: 'He was already past the defender when the ball was—',
     typeMs: 27,
     lines: [
-      { at: 1300, who: 'r9', text: 'No, he wasn’t!' },
+      { at: 1300, who: 'r9', text: 'No, he wasn’t!', style: 'shout' },
       { at: 2300, who: 'r11', text: 'Come on, that’s ridiculous.' },
     ],
     endAt: 5600,
@@ -252,6 +269,8 @@ const RED: Branch = {
 /*  The flag stayed down: the blue team                                 */
 /* =================================================================== */
 const BLUE: Branch = {
+  ar: AR_POS,
+  ball: [53.6, 36],
   lookDir: 'left',
   cast: [
     {
@@ -321,7 +340,7 @@ const BLUE: Branch = {
     {
       id: 'blue-coach', team: 'blue', kind: 'coach', height: 0.98, pitch: 128,
       build: {
-        keys: [[0, 55, 71.6], [6000, 54.4, 71.4]],
+        keys: [[0, 27, 71.6], [6000, 27.5, 71.4]],
         looks: [[0, angry()], [1200, { face: 'shout', arms: 'wave', talk: true }], [3800, angry({ arms: 'wave' })]],
       },
       idle: [angry({ arms: 'wave' }), angry({ arms: 'hips' }), { face: 'shout', arms: 'wave' }],
@@ -361,15 +380,15 @@ const BLUE: Branch = {
     },
     {
       id: 'red-coach', team: 'red', kind: 'coach', height: 1.02, pitch: 118, other: true,
-      build: { keys: [[0, 21, 71.6]], looks: [[0, { face: 'happy', arms: 'cheer', bob: 0.6 }]] },
+      build: { keys: [[0, 8, 71.6]], looks: [[0, { face: 'happy', arms: 'cheer', bob: 0.6 }]] },
     },
   ],
   lines: [
     { at: 400, who: 'b4', text: 'OFFSIDE!' },
     { at: 2700, who: 'b5', text: 'He was miles off!' },
     { at: 3200, who: 'blue-coach', text: 'That’s your call, ref!', hold: 2200 },
-    { at: 4000, who: 'b2', text: 'Were you even watching?' },
-    { at: 5300, who: 'b4', text: 'Where’s your flag?', hold: 2000 },
+    { at: 4000, who: 'b2', text: 'Were you even watching?', style: 'loud' },
+    { at: 5300, who: 'b4', text: 'Where’s your flag?', hold: 2000, style: 'loud' },
   ],
   extras: [
     { at: 0, who: 'b5', text: 'Come on, lino!' },
@@ -381,7 +400,7 @@ const BLUE: Branch = {
     yours: 'From where I was standing, I thought he was—',
     typeMs: 30,
     lines: [
-      { at: 1300, who: 'b4', text: 'No, he wasn’t!' },
+      { at: 1300, who: 'b4', text: 'No, he wasn’t!', style: 'shout' },
       { at: 2300, who: 'b2', text: 'You’ve got to be kidding me.' },
     ],
     endAt: 5600,
@@ -397,5 +416,24 @@ const BLUE: Branch = {
     endAt: 8200,
   },
 };
+
+/**
+ * Play was stopped where the receiver reached the ball, between halfway and the penalty
+ * area: the red scene is staged there (everything moved along the touchline), except
+ * the goalkeeper, who stays in front of his goal.
+ */
+function along(b: Branch, dx: number, keep: string[]): Branch {
+  const k = (keys: Key[]): Key[] => keys.map(([t, x, z]) => [t, x + dx, z]);
+  const tr = <T extends { keys?: Key[] }>(o: T | undefined): T | undefined => (o && o.keys ? { ...o, keys: k(o.keys) } : o);
+  return {
+    ...b,
+    ar: { x: b.ar.x + dx, z: b.ar.z },
+    ball: [b.ball[0] + dx, b.ball[1]],
+    cast: b.cast.map((a) =>
+      keep.includes(a.id) ? a : { ...a, build: { ...a.build, keys: k(a.build.keys) }, explain: tr(a.explain), ignore: tr(a.ignore) },
+    ),
+  };
+}
+const RED = along(RED_STAGED, -24.4, ['keeper']);
 
 export const BRANCHES: Record<Confronting, Branch> = { red: RED, blue: BLUE };

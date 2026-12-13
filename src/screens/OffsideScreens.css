@@ -127,31 +127,41 @@
 }
 
 /* Replay and Next sit in fixed slots, so they never move between steps
-   (the right-hand slot fits "Try it yourself" too) */
+   (the left slot fits "Replay scenario 3", the right one "Try it yourself") */
 .offside .offside__controls--guide {
   display: grid;
-  grid-template-columns: auto 10.5rem;
+  grid-template-columns: 11.2rem 10.5rem;
   justify-content: end;
   align-items: center;
 }
 
-.offside .offside__controls--guide .hand-button--primary {
+.offside .offside__controls--guide .hand-button {
   justify-self: stretch;
+  min-width: 0;
 }
 
 .offside .offside__controls--guide .hand-button {
   white-space: nowrap;
 }
 
-/* the narrowest phones: slightly smaller buttons so both slots fit on one row */
-@media (max-width: 360px) {
+/* narrow screens: two equal halves of the row (still fixed: they don't depend on the labels) */
+@media (max-width: 600px) {
   .offside .offside__controls--guide {
-    grid-template-columns: auto 9rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    justify-content: stretch;
   }
 
   .offside .offside__controls--guide .hand-button {
-    font-size: 1.02rem;
-    padding-inline: 0.7em;
+    font-size: 1.05rem;
+    padding-inline: 0.45em;
+  }
+}
+
+/* the narrowest phones: slightly smaller text so both labels fit on one line */
+@media (max-width: 360px) {
+  .offside .offside__controls--guide .hand-button {
+    font-size: 0.95rem;
+    padding-inline: 0.35em;
   }
 }
 

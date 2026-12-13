@@ -28,12 +28,13 @@ const T = MORNING_TIMING.field;
  */
 type Cam = 'across' | 'turning' | 'down';
 
-export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
+export default function FieldScreen({ goTo, game, updateGame, start }: ScreenProps) {
   const schedule = useTimers();
   const reducedMotion = usePrefersReducedMotion();
   const skipIntro = game.fieldIntroSeen;
   const [cam, setCam] = useState<Cam>(skipIntro ? 'down' : 'across');
-  const [open, setOpen] = useState<FieldObjectId | null>(null);
+  // (admin panel) start with one of the objects' panels open
+  const [open, setOpen] = useState<FieldObjectId | null>(start === 'ball' || start === 'clipboard' || start === 'flag' ? start : null);
   const openers = useRef<Partial<Record<FieldObjectId, HTMLButtonElement | null>>>({});
   const camRef = useRef<HTMLDivElement>(null);
   const acrossRef = useRef<HTMLDivElement>(null);
@@ -68,7 +69,7 @@ export default function FieldScreen({ goTo, game, updateGame }: ScreenProps) {
             updateGame({ fieldIntroSeen: true });
           }, T.settle),
       );
-    }, T.fadeIn + T.hold);
+    }, start === 'turn' ? 300 : T.fadeIn + T.hold); // (admin panel) 'turn': straight to the camera move
     return () => cancel();
   }, [schedule]); // once per visit
 

@@ -50,135 +50,25 @@
   width: auto;
 }
 
-/* ---------- speech bubbles ---------- */
+/* ---------- speech bubbles (see SpeechBubble.css) ---------- */
 
-.bubble {
+/* measures your sentence once, so its bubble doesn't grow as it's typed */
+.confront__measure {
   position: absolute;
-  z-index: 22;
-  max-width: min(17rem, 62vw);
-  padding: 0.3em 0.75em 0.35em;
-  font-family: var(--font-hand);
-  font-size: 1.2rem;
-  line-height: 1.15;
-  color: var(--ink);
-  background: #fffdf8;
-  border: 2.5px solid var(--ink);
-  border-radius: 1.1em 1.35em 1.2em 1em / 1em 1.2em 1.1em 1.3em;
-  box-shadow: 2px 3px 0 rgb(29 29 27 / 0.45);
-  white-space: normal;
+  left: -9999px;
+  top: 0;
+  display: block;
   width: max-content;
-  pointer-events: none;
-  animation: bubble-in 160ms ease-out both;
-  transition: opacity 260ms ease;
-}
-
-.bubble[data-leaving] {
-  opacity: 0;
-}
-
-.bubble--far {
-  font-size: 1.05rem;
-  transform: rotate(-1.5deg);
-}
-
-@keyframes bubble-in {
-  from { opacity: 0; scale: 0.85; }
-  to   { opacity: 1; scale: 1; }
-}
-
-/* the tail: a small triangle pointing at whoever is talking */
-.bubble::before,
-.bubble::after {
-  content: '';
-  position: absolute;
-  width: 0;
-  height: 0;
-  border: solid transparent;
-}
-
-.bubble--down::before {
-  left: calc(var(--tail-x) - 9px);
-  top: 100%;
-  border-width: 13px 7px 0 9px;
-  border-top-color: var(--ink);
-}
-
-.bubble--down::after {
-  left: calc(var(--tail-x) - 5.5px);
-  top: calc(100% - 1px);
-  border-width: 9px 4.5px 0 6px;
-  border-top-color: #fffdf8;
-}
-
-.bubble--left::before,
-.bubble--out-left::before {
-  right: 100%;
-  top: 40%;
-  border-width: 7px 13px 9px 0;
-  border-right-color: var(--ink);
-}
-
-.bubble--left::after,
-.bubble--out-left::after {
-  right: calc(100% - 1px);
-  top: calc(40% + 3px);
-  border-width: 4.5px 9px 6px 0;
-  border-right-color: #fffdf8;
-}
-
-.bubble--right::before,
-.bubble--out-right::before {
-  left: 100%;
-  top: 40%;
-  border-width: 7px 0 9px 13px;
-  border-left-color: var(--ink);
-}
-
-.bubble--right::after,
-.bubble--out-right::after {
-  left: calc(100% - 1px);
-  top: calc(40% + 3px);
-  border-width: 4.5px 0 6px 9px;
-  border-left-color: #fffdf8;
-}
-
-/* someone out of view at the edge: no tail inside the screen, so it reads as coming from off to the side */
-.bubble--out-left,
-.bubble--out-right {
-  border-style: solid;
-}
-
-/* your own words: at the bottom, as if from you */
-.confront__yours {
-  position: absolute;
-  z-index: 22;
-  left: 50%;
-  bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
-  max-width: min(calc(100% - 2rem), 30rem);
-  width: max-content;
-  translate: -50% 0;
-  padding: 0.35em 0.9em 0.4em;
+  max-width: var(--text-max, 15rem);
   font-family: var(--font-hand);
-  font-size: 1.25rem;
+  font-size: var(--speech-size, 1.35rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  visibility: hidden;
+}
+
+.confront__yours .speech__text {
   font-style: italic;
-  line-height: 1.2;
-  color: var(--ink);
-  background: #f4f1e6;
-  border: 2.5px solid var(--ink);
-  border-radius: 1.2em 1em 1.3em 1.1em / 1.1em 1.3em 1em 1.2em;
-  box-shadow: 2px 3px 0 rgb(29 29 27 / 0.45);
-  animation: bubble-in 160ms ease-out both;
-}
-
-.confront__yours::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  border: solid transparent;
-  border-width: 12px 7px 0 7px;
-  border-top-color: var(--ink);
-  translate: -50% 0;
 }
 
 /* ---------- controls ---------- */
@@ -299,11 +189,6 @@
   .confront__look[data-visible] {
     animation: none;
   }
-
-  .bubble,
-  .confront__yours {
-    animation: none;
-  }
 }
 
 @media (max-width: 600px) {
@@ -311,18 +196,5 @@
     right: 18vw;
     bottom: 13vh;
     height: min(52vh, 82vw);
-  }
-
-  .bubble {
-    font-size: 1.05rem;
-    max-width: 60vw;
-  }
-
-  .bubble--far {
-    font-size: 0.95rem;
-  }
-
-  .confront__yours {
-    font-size: 1.1rem;
   }
 }

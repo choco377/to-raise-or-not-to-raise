@@ -8,7 +8,8 @@ import { along } from '../components/match/world';
 import { SceneSound } from '../audio/sound';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { Key, Mover } from '../story/scenes/match1';
-import { AR_POS, BRANCHES, CONFRONT_T as T, confrontation as content, type Actor, type Confronting, type Line, type Response } from '../story/scenes/confrontation';
+import { BRANCHES, CONFRONT_T as T, confrontation as content, styleOf, type Actor, type Confronting, type Line, type Response } from '../story/scenes/confrontation';
+import SpeechBubble, { bubbleSize, seedOf, type BubbleStyle } from '../components/SpeechBubble';
 import type { ConfrontationResult } from '../story/gameState';
 import type { ScreenProps } from './types';
 import './MatchScreen.css';
@@ -49,6 +50,7 @@ interface Bubble {
   text: string;
   at: number;
   until: number;
+  style: BubbleStyle;
 }
 
 interface Live {
@@ -74,10 +76,11 @@ interface Live {
   lastPos: Record<string, [number, number]>;
 }
 
-export default function ConfrontationScreen({ goTo, game, updateGame }: ScreenProps) {
+export default function ConfrontationScreen({ goTo, game, updateGame, start }: ScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
   const team: Confronting = game.match1?.decision === 'down' ? 'blue' : 'red';
   const branch = BRANCHES[team];
+  const AR = branch.ar;
   const score = game.match1?.score ?? (team === 'blue' ? { red: 1, blue: 0 } : { red: 0, blue: 0 });
   const [size, setSize] = useState({ W: window.innerWidth, H: window.innerHeight });
   const [, setTick] = useState(0);
@@ -180,12 +183,14 @@ export default function ConfrontationScreen({ goTo, game, updateGame }: ScreenPr
     sound.current = s;
     s.startCrowd(team === 'blue' ? 0.9 : 0.75);
     if (team === 'blue') s.cheer();
+    // the people coming at you (and the referee, who steps in): voices placed at each of them
+    for (const a of branch.cast) if (!a.other) s.addTalker(a.id, { far: a.kind === 'coach' });
     save.current({ confrontation: { ...result.current } });
     return () => {
       s.dispose();
       sound.current = null;
     };
-  }, [team]);
+  }, [team, branch]);
 
   useEffect(() => {
     let raf = 0;
@@ -236,24 +241,16 @@ export default function ConfrontationScreen({ goTo, game, updateGame }: ScreenPr
         S.fired.add(l.key);
         if (t > l.at + 600) continue; // (skipped: too late to say it)
         if (S.bubbles.some((b) => b.who === l.who && t < b.until)) continue; // one line at a time per person
-        S.bubbles.push({ key: l.key, who: l.who, text: l.text, at: t, until: t + holdFor(l) });
+        S.bubbles.push({ key: l.key, who: l.who, text: l.text, at: t, until: t + holdFor(l), style: styleOf(l) });
         S.lastSpeaker = l.who;
         const a = byId[l.who];
         setAnnounce(`${content.names[l.who] ?? l.who}: ${l.text}`);
-        if (snd && a) {
-          const pos = movers.find((m) => m.id === l.who);
-          const p = pos ? along(pos.keys, t) : [AR_POS.x, 5];
-          const dist = Math.hypot(p[0] - AR_POS.x, p[1] - AR_POS.z);
-          const far = a.kind === 'coach' || dist > 30;
-          snd.voice(l.text, { pitch: a.pitch, shout: a.team !== 'referee', far, gain: far ? 0.9 : Math.min(1, 3.2 / Math.max(1.2, dist)) + 0.25, pan: Math.max(-0.8, Math.min(0.8, (p[0] - AR_POS.x) / 8)) });
-        }
+        if (snd && a) snd.accent(l.who, holdFor(l), styleOf(l) === 'shout' ? 1.4 : styleOf(l) === 'loud' ? 1 : 0.6);
       }
       // your own (interrupted) explanation
       if (S.response === 'explain' && !S.fired.has('you') && t >= S.tr) {
         S.fired.add('you');
-        const r = branch.explain;
-        snd?.voice(r.yours, { pitch: 118, gain: 0.5, cutAt: (r.yours.length * r.typeMs) / 1000 });
-        setAnnounce(`${content.you}: ${r.yours}`);
+        setAnnounce(`${content.you}: ${branch.explain.yours}`);
       }
       if (S.response === 'ignore' && !S.fired.has('whistle') && t >= S.tr + branch.ignore.whistleAt) {
         S.fired.add('whistle');
@@ -270,8 +267,28 @@ export default function ConfrontationScreen({ goTo, game, updateGame }: ScreenPr
         S.walked[m.id] = (S.walked[m.id] ?? 0) + d;
         if (S.walked[m.id] > 1.45) {
           S.walked[m.id] = 0;
-          const dist = Math.hypot(p[0] - AR_POS.x, p[1] - AR_POS.z);
-          if (dist < 22) snd?.footstep(Math.min(1, 2.4 / dist) * (S.lookTarget ? 0.7 : 1), Math.max(-0.8, Math.min(0.8, (p[0] - AR_POS.x) / 6)));
+          const dist = Math.hypot(p[0] - AR.x, p[1] - AR.z);
+          if (dist < 22) snd?.footstep(Math.min(1, 2.4 / dist) * (S.lookTarget ? 0.7 : 1), Math.max(-0.8, Math.min(0.8, (p[0] - AR.x) / 6)));
+        }
+      }
+
+      // voices: nearer people louder; builds with the tension; quieter when you look away; fades as they leave
+      if (snd) {
+        const ending = S.phase === 'end' || S.phase === 'remember' ? clamp01((t - S.te) / T.end.silenceFrom) : 0;
+        const tension = S.response ? 0.55 : smoother((t - 600) / (T.choicesAt - 600));
+        for (const a of branch.cast) {
+          if (a.other) continue;
+          const m = movers.find((q) => q.id === a.id);
+          if (!m) continue;
+          const p = along(m.keys, t);
+          const dist = Math.max(1.2, Math.hypot(p[0] - AR.x, p[1] - AR.z));
+          const wobble = 0.78 + 0.22 * Math.sin(t / (430 + a.pitch) + a.pitch);
+          let level: number;
+          if (a.kind === 'coach') level = (0.3 + 0.45 * tension) * wobble;
+          else if (a.team === 'referee') level = dist < 7 ? 0.12 : 0;
+          else level = Math.min(1, 2.6 / dist) * (0.14 + 0.6 * tension) * wobble;
+          level *= (S.lookTarget ? 0.6 : 1) * (1 - ending);
+          snd.setTalker(a.id, level, (p[0] - AR.x) / Math.max(4, dist * 0.9));
         }
       }
 
@@ -349,6 +366,22 @@ export default function ConfrontationScreen({ goTo, game, updateGame }: ScreenPr
     [look],
   );
 
+  // (admin panel) begin at the response, or at the aftermath
+  useEffect(() => {
+    if (start !== 'explain' && start !== 'ignore' && start !== 'ending') return;
+    const S = L.current;
+    S.t = T.choicesAt;
+    S.phase = 'choose';
+    branch.lines.forEach((_, i) => S.fired.add(`b${i}`));
+    respond(start === 'ending' ? 'explain' : start);
+    if (start === 'ending') {
+      branch.explain.lines.forEach((_, i) => S.fired.add(`explain${i}`));
+      S.fired.add('you');
+      S.t = S.tr + branch.explain.endAt;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -374,7 +407,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame }: ScreenPr
   const speaker = S.lastSpeaker ? movers.find((m) => m.id === S.lastSpeaker) : null;
   if (speaker && !reducedMotion) {
     const p = along(speaker.keys, t);
-    const ang = Math.atan2(p[0] - AR_POS.x, p[1] - AR_POS.z);
+    const ang = Math.atan2(p[0] - AR.x, p[1] - AR.z);
     if (Math.abs(ang) < deg(30)) attnTarget = Math.max(-deg(5), Math.min(deg(5), ang * 0.3));
   }
   S.attn += (attnTarget - S.attn) * 0.04;
@@ -384,7 +417,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame }: ScreenPr
   const yaw = dir * LOOK_YAW * lookAmt + drift * (1 - lowerU) + S.attn * (1 - lookAmt) - deg(4) * S.avert * dir;
   const extraPitch = deg(0.25) * Math.sin(t / 1700) * (reducedMotion ? 0 : 1) + deg(2.5) * S.avert + LOWER_PITCH * lowerU;
   const lens = lensFor(W, H, extraPitch);
-  const cam: CamState = { x: AR_POS.x, z: AR_POS.z, h: EYE, yaw };
+  const cam: CamState = { x: AR.x, z: AR.z, h: EYE, yaw };
   // directional blur only while the view is actually turning or tilting
   const yawSpeed = Math.abs(yaw - S.prevYaw) * 60; // rad/s at 60 fps
   const pitchSpeed = Math.abs(lens.pitch - S.prevPitch) * 60;
@@ -452,7 +485,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame }: ScreenPr
           cam={cam}
           t={t}
           movers={movers}
-          ball={team === 'blue' ? [53.6, 36] : [41.6, 7.1]}
+          ball={branch.ball}
           showGoal
           whistle={false}
           scored={false}
@@ -469,19 +502,14 @@ export default function ConfrontationScreen({ goTo, game, updateGame }: ScreenPr
       <div className="match__flag confront__flag-up" data-up={flagUpOnScreen || undefined} aria-hidden="true">
         <RefereeFlag decorative />
       </div>
-      <div className="confront__flag-held" aria-hidden="true" style={{ transform: `translateY(${((1 - lowerU) * 108).toFixed(2)}%)` }} data-shown={lowerU > 0.5 || undefined}>
+      <div className="confront__flag-held" aria-hidden="true" style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 16vh)))` }} data-shown={lowerU > 0.5 || undefined}>
         <RefereeFlag pose="held" decorative />
       </div>
 
       {anchors.length > 0 && (
         <Bubbles anchors={anchors} faces={faces} W={W} H={H} bottomReserve={choicesShown ? (W < 600 ? 190 : 150) : 60} t={t} />
       )}
-      {yoursShown && (
-        <div className="confront__yours" data-typing={typed < branch.explain.yours.length || undefined}>
-          <span className="visually-hidden">{content.you}: </span>
-          {branch.explain.yours.slice(0, Math.max(1, typed))}
-        </div>
-      )}
+      {yoursShown && <YoursBubble full={branch.explain.yours} shown={branch.explain.yours.slice(0, Math.max(1, typed))} typing={typed < branch.explain.yours.length} W={W} H={H} label={content.you} />}
 
       <BackToTitle onClick={() => goTo('title')} />
       <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
@@ -553,83 +581,121 @@ interface Anchor {
   far: boolean;
 }
 
+type Rect = { x: number; y: number; w: number; h: number };
+const overlapArea = (a: Rect, b: Rect) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+/** Text size and wrapping width for a bubble, by how hard the line is said. */
+function textLook(style: BubbleStyle, far: boolean, W: number) {
+  const narrow = W < 600;
+  const size = style === 'shout' ? (narrow ? 1.5 : 2) : style === 'loud' ? (narrow ? 1.22 : 1.55) : narrow ? 1.1 : 1.32;
+  return { size: size * (far ? 0.85 : 1), max: narrow ? (style === 'shout' ? '38vw' : '44vw') : style === 'shout' ? '12rem' : '14.5rem' };
+}
+
 function Bubbles({ anchors, faces, W, H, bottomReserve, t }: { anchors: Anchor[]; faces: { x: number; y: number; r: number }[]; W: number; H: number; bottomReserve: number; t: number }) {
   const sizes = useRef(new Map<string, [number, number]>());
   const [, force] = useState(0);
-  const measure = useCallback((key: string, el: HTMLDivElement | null) => {
+  const measure = useCallback((key: string, el: HTMLSpanElement | null) => {
     if (!el || sizes.current.has(key)) return;
     sizes.current.set(key, [el.offsetWidth, el.offsetHeight]);
     force((n) => n + 1);
   }, []);
-  const top = W < 600 ? 104 : 70;
-  const pad = 10;
-  const tail = 14;
-  const placed: { x: number; y: number; w: number; h: number }[] = [];
-  const overlap = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
-    Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-  const faceRects = [
-    ...faces.map((f) => ({ x: f.x - f.r * 1.15, y: f.y - f.r * 1.2, w: f.r * 2.3, h: f.r * 2.5 })),
-    // the look arrows at the edges
-    { x: 0, y: H * 0.42 - 8, w: 64, h: 90 },
+  const top = W < 600 ? 100 : 66;
+  const pad = 6;
+  const gap = 34; // room for the tail
+  const placed: Rect[] = [];
+  const obstacles: Rect[] = [
+    ...faces.map((f) => ({ x: f.x - f.r * 1.1, y: f.y - f.r * 1.15, w: f.r * 2.2, h: f.r * 2.4 })),
+    { x: 0, y: H * 0.42 - 8, w: 64, h: 90 }, // the look arrows
     { x: W - 64, y: H * 0.42 - 8, w: 64, h: 90 },
   ];
   return (
     <>
       {anchors.map(({ b, x, y, r, depth, far }) => {
-        const size = sizes.current.get(b.key);
-        const [w, h] = size ?? [0, 0];
+        const look = textLook(b.style, far, W);
+        const measured = sizes.current.get(b.key);
+        const { w, h } = measured ? bubbleSize(measured[0], measured[1], b.style) : { w: 0, h: 0 };
         const maxY = H - bottomReserve - h;
-        const clampX = (v: number) => Math.max(pad, Math.min(W - pad - w, v));
-        const clampY = (v: number) => Math.max(top, Math.min(maxY, v));
-        type Cand = { x: number; y: number; side: 'down' | 'left' | 'right'; tailX: number };
-        const cands: Cand[] = [];
+        const cx = (v: number) => Math.max(pad, Math.min(W - pad - w, v));
+        const cy = (v: number) => Math.max(top, Math.min(maxY, v));
         const visible = depth > 0.3 && x > -r && x < W + r;
+        const cands: Rect[] = [];
+        let tailTarget: [number, number];
         if (visible) {
-          const ax = clampX(x - w / 2);
-          cands.push({ x: ax, y: clampY(y - r - tail - h), side: 'down', tailX: x - ax });
-          cands.push({ x: clampX(x + r + tail), y: clampY(y - r * 0.4 - h / 2), side: 'left', tailX: 0 });
-          cands.push({ x: clampX(x - r - tail - w), y: clampY(y - r * 0.4 - h / 2), side: 'right', tailX: 0 });
-          cands.push({ x: ax, y: clampY(y - r - tail - h - h - 8), side: 'down', tailX: x - ax });
+          tailTarget = [x, y - r * 0.55];
+          cands.push({ x: cx(x - w / 2), y: cy(y - r - gap - h), w, h }); // above the head
+          cands.push({ x: cx(x - w * 0.15), y: cy(y - r - gap - h), w, h }); // above, to the right
+          cands.push({ x: cx(x - w * 0.85), y: cy(y - r - gap - h), w, h }); // above, to the left
+          cands.push({ x: cx(x + r + gap), y: cy(y - r - h * 0.6), w, h }); // beside
+          cands.push({ x: cx(x - r - gap - w), y: cy(y - r - h * 0.6), w, h });
+          cands.push({ x: cx(x - w / 2), y: cy(y - r - gap - h * 2 - 10), w, h }); // higher still
         } else {
-          // out of view: at the edge nearest to them, pointing their way
+          // out of view: at the edge nearest to them, the tail pointing off-screen their way
           const onLeft = depth <= 0.3 ? x > W / 2 : x < 0;
-          const ex = onLeft ? pad : W - pad - w;
-          const ey = clampY(Math.min(H * 0.45, Math.max(top, y - h - 20)));
-          for (const yy of [ey, ey + h + 12, ey - h - 12, top, H * 0.22, H * 0.62 - h]) cands.push({ x: ex, y: clampY(yy), side: onLeft ? 'right' : 'left', tailX: 0 });
+          tailTarget = [onLeft ? -60 : W + 60, Math.min(H * 0.5, Math.max(top, y))];
+          const ex = onLeft ? pad + 10 : W - pad - 10 - w;
+          for (const yy of [y - h - 20, top, H * 0.22, H * 0.4, H * 0.58 - h]) cands.push({ x: ex, y: cy(yy), w, h });
         }
         let best = cands[0];
         let bestCost = Infinity;
-        for (const c of cands) {
-          const rect = { x: c.x, y: c.y, w, h };
-          const cost = placed.reduce((s, p) => s + overlap(rect, p) * 3, 0) + faceRects.reduce((s, f) => s + overlap(rect, f), 0) + (c === cands[0] ? 0 : 1);
+        cands.forEach((c, i) => {
+          const cost = placed.reduce((s, p) => s + overlapArea(c, p) * 3, 0) + obstacles.reduce((s, o) => s + overlapArea(c, o), 0) + i * 40;
           if (cost < bestCost) {
             bestCost = cost;
             best = c;
           }
-        }
-        placed.push({ x: best.x, y: best.y, w, h });
-        const leaving = t > b.until;
-        const offEdge = !visible;
-        const tailSide = offEdge ? (best.side === 'left' ? 'out-right' : 'out-left') : best.side;
+        });
+        if (measured) placed.push(best);
         return (
-          <div
+          <SpeechBubble
             key={b.key}
-            ref={(el) => measure(b.key, el)}
-            className={`bubble bubble--${tailSide}${far ? ' bubble--far' : ''}`}
-            data-who={b.who}
-            data-leaving={leaving || undefined}
-            aria-hidden="true"
-            style={{
-              left: best.x,
-              top: best.y,
-              visibility: size ? 'visible' : 'hidden',
-              ['--tail-x' as string]: `${Math.max(14, Math.min(w - 14, best.tailX)).toFixed(0)}px`,
-            }}
-          >
-            {b.text}
-          </div>
+            text={b.text}
+            style={b.style}
+            seed={seedOf(b.key)}
+            w={w}
+            h={h}
+            tailTo={measured ? [tailTarget[0] - best.x, tailTarget[1] - best.y] : null}
+            tailMax={visible ? 46 : 30}
+            dataWho={b.who}
+            leaving={t > b.until}
+            textRef={(el) => measure(b.key, el)}
+            styleVars={{ left: measured ? best.x : 0, top: measured ? best.y : 0, visibility: measured ? 'visible' : 'hidden', ['--speech-size' as string]: `${look.size}rem`, ['--text-max' as string]: look.max }}
+          />
         );
       })}
+    </>
+  );
+}
+
+/** Your own words, at the bottom: the bubble is sized for the whole sentence while it's typed. */
+function YoursBubble({ full, shown, typing, W, H, label }: { full: string; shown: string; typing: boolean; W: number; H: number; label: string }) {
+  const [size, setSize] = useState<[number, number] | null>(null);
+  const look = textLook('normal', false, W);
+  const { w, h } = size ? bubbleSize(size[0], size[1], 'normal') : { w: 0, h: 0 };
+  const x = (W - w) / 2;
+  const y = H - h - Math.max(46, H * 0.06);
+  return (
+    <>
+      <span className="confront__measure" ref={(el) => el && !size && setSize([el.offsetWidth, el.offsetHeight])} style={{ ['--speech-size' as string]: `${look.size}rem`, ['--text-max' as string]: look.max }} aria-hidden="true">
+        {full}
+      </span>
+      {size && (
+        <SpeechBubble
+          className="confront__yours"
+          text={shown}
+          style="normal"
+          seed={seedOf(full)}
+          w={w}
+          h={h}
+          tailTo={[w * 0.5, h + 60]}
+          tailMax={34}
+          dataWho="you"
+          styleVars={{ left: x, top: y, ['--speech-size' as string]: `${look.size}rem`, ['--text-max' as string]: look.max }}
+        />
+      )}
+      <span className="visually-hidden">
+        {label}: {shown}
+        {typing ? '' : ''}
+      </span>
     </>
   );
 }

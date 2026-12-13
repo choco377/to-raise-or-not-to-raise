@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { KITS, Legs, Upper, type Arm, type Kit, type Leg } from '../StickBody';
 import { smoothPath, treeLine } from './sketch';
 import './FieldBackdrop.css';
 
@@ -134,19 +135,22 @@ const PEOPLE: Person[] = [
   p(800, 448, 'stretch', REF),
 ];
 
-/** Limb lines per pose, in a 100-unit-tall figure with feet at (0,0). Shoulders at y -76, hips at y -48. */
-const POSES: Record<Pose, { legs: string; arms: string }> = {
-  stand: { legs: 'M-2 -48 L -7 0 M 2 -48 L 7 0', arms: 'M-3 -76 L -13 -60 L -15 -47 M 3 -76 L 13 -60 L 15 -47' },
-  jog: { legs: 'M-1 -48 L -8 -25 L -18 -10 M 1 -48 L 11 -26 L 6 0', arms: 'M-3 -76 L -14 -64 L -8 -54 M 3 -76 L 15 -68 L 22 -78' },
-  stretch: { legs: 'M-2 -48 L -16 0 M 2 -48 L 16 0', arms: 'M-3 -77 L -19 -90 L -32 -104 M 3 -77 L 19 -90 L 32 -104' },
-  kick: { legs: 'M-1 -48 L -4 0 M 1 -48 L 15 -25 L 29 -21', arms: 'M-3 -76 L -18 -68 L -27 -60 M 3 -76 L 16 -71 L 25 -72' },
-  'arms-crossed': { legs: 'M-2 -48 L -7 0 M 2 -48 L 7 0', arms: 'M-3 -76 L -11 -64 L 7 -63 M 3 -76 L 11 -66 L -7 -65' },
+/** Joints per pose (figure units: 100 tall, feet at y 0): each leg hip → knee → foot, each arm elbow → hand. */
+const POSES: Record<Pose, { legs: [Leg, Leg]; arms: [Arm, Arm] }> = {
+  stand: { legs: [[[-3, -50], [-5, -25], [-7, 0]], [[3, -50], [5, -25], [7, 0]]], arms: [[[-13, -63], [-15, -50]], [[13, -63], [15, -50]]] },
+  jog: { legs: [[[-3, -50], [-9, -26], [-18, -10]], [[3, -50], [11, -27], [6, 0]]], arms: [[[-15, -66], [-8, -55]], [[16, -69], [23, -79]]] },
+  stretch: { legs: [[[-3, -50], [-9.5, -25], [-16, 0]], [[3, -50], [9.5, -25], [16, 0]]], arms: [[[-19, -91], [-31, -105]], [[19, -91], [31, -105]]] },
+  kick: { legs: [[[-3, -50], [-3.5, -25], [-4, 0]], [[3, -50], [15, -27], [29, -22]]], arms: [[[-18, -70], [-27, -61]], [[17, -72], [26, -73]]] },
+  'arms-crossed': { legs: [[[-3, -50], [-5, -25], [-7, 0]], [[3, -50], [5, -25], [7, 0]]], arms: [[[-12, -65], [7.5, -63]], [[12, -67], [-7.5, -65]]] },
 };
+
+const kitFor = (shirt: string): Kit => (shirt === RED ? KITS.red : shirt === BLUE ? KITS.blue : shirt === REF ? KITS.referee : { shirt, shorts: shirt, socks: shirt });
 
 function Figure({ person }: { person: Person }) {
   const s = (person.coach ? 0.42 : 0.38) * depth(person.y);
   const pose = POSES[person.pose];
   const flip = person.facing ?? 1;
+  const kit = kitFor(person.shirt);
   return (
     <g transform={`translate(${person.x} ${person.y})`}>
       {/* long morning shadow, falling away from the low sun on the left */}
@@ -159,16 +163,8 @@ function Figure({ person }: { person: Person }) {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          {/* thin black limbs and spine */}
-          <path d={pose.legs} strokeWidth="4.6" />
-          <path d="M0 -82 L 0 -47" strokeWidth="4.6" />
-          {/* a minimal shirt in the team colour */}
-          <path
-            d={person.coach ? 'M-9 -80 C -4 -83, 4 -83, 9 -80 L 11 -47 L -11 -47 Z' : 'M-9 -80 C -4 -83, 4 -83, 9 -80 L 10 -56 L -10 -56 Z'}
-            fill={person.shirt}
-            strokeWidth="2.6"
-          />
-          <path d={pose.arms} strokeWidth="4.6" />
+          <Legs legs={pose.legs} kit={kit} limb={4.6} fine={2.6} trousers={person.coach ? '#3a3d44' : undefined} />
+          <Upper arms={pose.arms} kit={kit} limb={4.6} fine={2.6} coach={person.coach} />
           {/* round head, blank face */}
           <circle cx="0" cy="-93" r="10.5" fill="#fdfcf8" strokeWidth="3" />
         </g>

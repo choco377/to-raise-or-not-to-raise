@@ -116,6 +116,7 @@
 .match__decide[data-hidden] {
   opacity: 0;
   pointer-events: none;
+  transition-duration: 140ms; /* the moment the call is made, the buttons and countdown go */
 }
 
 .match__timer {
@@ -218,31 +219,34 @@
   }
 }
 
-/* "This action will have consequences…": fades in over the ongoing cutscene, as in the bedroom */
-.match__consequence {
+/* "This action will have consequences…": the moment the call is made, over the held frame.
+   Black handwriting, centered; the frame behind it lightens a little. */
+.match__message {
   position: absolute;
+  inset: 0;
   z-index: 18;
-  left: 50%;
-  bottom: 16%;
-  width: min(calc(100% - 2rem), 40rem);
-  margin: 0;
-  padding: 0.6em 1em;
-  translate: -50% 0;
-  text-align: center;
-  font-family: var(--font-marker);
-  font-size: clamp(1.3rem, 3.4vw, 1.9rem);
-  line-height: 1.2;
-  color: var(--paper);
-  text-shadow: 0 2px 10px rgb(0 0 0 / 0.7), 0 0 2px rgb(0 0 0 / 0.6);
-  background: radial-gradient(ellipse 60% 70% at 50% 50%, rgb(0 0 0 / 0.32), transparent 75%);
-  transform: rotate(-1deg);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(251 248 241 / 0.62);
   opacity: 0;
-  transition: opacity 1600ms ease-in-out;
+  transition: opacity 260ms ease-out;
   pointer-events: none;
 }
 
-.match__consequence[data-visible] {
+.match__message[data-visible] {
   opacity: 1;
+}
+
+.match__message p {
+  margin: 0;
+  max-width: 22ch;
+  text-align: center;
+  font-family: var(--font-marker);
+  font-size: clamp(1.9rem, 5.2vw, 3.4rem);
+  line-height: 1.15;
+  color: var(--ink);
+  transform: rotate(-1.5deg);
 }
 
 .match .match__sound {

@@ -19,10 +19,19 @@ export const offsideLabels = {
 
 export type TutorialStepId = 'setup' | 'offside' | 'onside' | 'ball';
 
-/** The guided explanation: four short steps. Replay and Next are always available. */
+/**
+ * The guided explanation: an introduction, then three guided demonstrations called
+ * "Scenario 1–3". (The interactive practice afterwards uses "Example 1–4".)
+ * Replay and Next are always available.
+ */
 export const tutorial = {
   heading: 'What is offside?',
-  stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
+  /** The progress line above each title: the introduction, then "Scenario n of 3". */
+  progress: (index: number, total: number) => (index === 0 ? 'Introduction' : `Scenario ${index} of ${total - 1}`),
+  /** Navigation labels, named after where they lead. */
+  nextLabel: (index: number) => `Scenario ${index + 1}`,
+  previousLabel: (index: number) => (index <= 1 ? 'Introduction' : `Scenario ${index - 1}`),
+  replayLabel: (index: number) => (index === 0 ? 'Replay' : `Replay scenario ${index}`),
   steps: {
     setup: {
       title: 'What is offside?',
@@ -34,18 +43,18 @@ export const tutorial = {
       note: 'Being in an offside position only becomes an offence when the player gets involved in play.',
     },
     offside: {
-      title: 'Example 1: offside',
+      title: 'Scenario 1: offside',
       atPass: 'Already beyond the line when the pass is played.',
       verdict: 'Offside. The receiver was beyond the line when the pass was played, then became involved by playing the ball.',
     },
     onside: {
-      title: 'Example 2: onside',
+      title: 'Scenario 2: onside',
       atPass: 'Still behind the line when the pass is played.',
       verdict: 'Onside. The receiver was behind the line when the pass was played. Running beyond it afterward is allowed.',
       compare: 'Both passes ended beyond the defender. The difference was when the receiver made their run.',
     },
     ball: {
-      title: 'Example 3: behind the ball',
+      title: 'Scenario 3: behind the ball',
       verdict: 'Onside. When the pass was played, the receiver was behind the ball—even though they were beyond the defender.',
     },
   },
@@ -60,6 +69,8 @@ export const tutorial = {
 export const practice = {
   heading: 'Try it yourself',
   exampleOf: (n: number, total: number) => `Example ${n} of ${total}`,
+  replayLabel: (n: number) => `Replay example ${n}`,
+  nextLabel: (n: number) => `Example ${n}`,
   prompt: 'Watch the pass. Make your call once the ball is played.',
   locked: 'Call made. Watch the play finish.',
   raise: 'Raise the flag',

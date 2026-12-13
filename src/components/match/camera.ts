@@ -26,8 +26,9 @@ export interface Lens {
 
 const EYE = 1.7;
 const STAND_Z = -5; // 5 m outside the near touchline: the touchline shows along the bottom of the view
-const MAX_YAW = (20 * Math.PI) / 180; // the head turns, but the view stays mostly across the pitch
-const RM = { x: 28, z: STAND_Z - 3 }; // reduced motion: one steady view
+const MAX_YAW_BACK = (20 * Math.PI) / 180; // turning back toward the passer
+const MAX_YAW_GOAL = (7 * Math.PI) / 180; // turning toward the goal (so the penalty area and goal stay just out of frame)
+const RM = { x: 3, z: STAND_Z - 3 }; // reduced motion: one steady view
 
 const defender = LIVE_MOVERS.find((m) => m.role === 'secondLast')!;
 const receiver = LIVE_MOVERS.find((m) => m.role === 'receiver')!;
@@ -47,7 +48,7 @@ export function cameraAt(t: number, reducedMotion: boolean): CamState {
   const ball = liveBallAt(t - 300);
   const runner = moverAt(receiver, t - 300);
   const aimX = (ball[0] + runner[0]) / 2;
-  const yaw = Math.max(-MAX_YAW, Math.min(MAX_YAW, Math.atan2(aimX - x, 14 - STAND_Z)));
+  const yaw = Math.max(-MAX_YAW_BACK, Math.min(MAX_YAW_GOAL, Math.atan2(aimX - x, 14 - STAND_Z)));
   // a very small bob while moving (≈ 2 cm), scaled by how fast the camera travels
   const speed = Math.abs(moverAt(defender, t - 170)[0] - moverAt(defender, t - 270)[0]) * 10; // m/s
   const bob = 0.02 * Math.min(1, speed / 5) * Math.sin((t / 1000) * Math.PI * 2 * 2.6);

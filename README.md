@@ -90,32 +90,34 @@ npm run preview  # preview the production build
    line) through whichever is closer to the goal; an offside through ball; the onside version; and what happens
    when the ball is closer to the goal than the second-last opponent (the line follows the
    ball). Each play slows into the pass, holds, speeds up, and slows into the touch.
-   Replay and Next work at any moment. Then **Try it yourself**: four practice plays
+   Replay and Next work at any moment. The three guided demonstrations are called
+   **Scenario 1–3** (after a separate introduction). Then **Try it yourself**: four practice plays
    (raise the flag or keep it down, no timer, no score). The call can be made from the
    moment the ball is played; an early call is locked in and the play finishes first.
    Player labels appear only with the feedback, alongside a freeze-frame of the
    passing moment. The call is worked out from the stored positions at the pass.
    **Start Match** (always available in practice) goes to the match. Practice
    answers are not saved and don't affect the story.
-5. **The match: the first decision.** Two parts.
+5. **The match: the first decision.**
    - **Live (playable):** a first-person view from the near touchline at eye level (real
-     perspective; the camera keeps in line with the second-last defender), framed on the
-     area between halfway and the edge of the penalty area. The goal and the goalkeeper
-     aren't shown (the goalkeeper still counts for the offside call). Red attacks, blue
-     defends. A red through ball: at the pass the receiver is about 1.5 yards beyond the
-     second-last defender. The buttons enable at the pass and a short decision window
-     starts (`MATCH1_SETTINGS.decisionWindowMs`, 3 s); time running out keeps the flag down.
-   - **Cutscene:** once the call is locked in and the receiver has played the ball, the
-     view dips to black (`cutFadeMs`) into a separate shot. Raise the flag → you see your
-     flag go up first (`flagHoldMs`), then the referee whistles and play stops, 0–0. Keep it
-     down or time out → the attacker runs on and scores past the goalkeeper, Red 1–0 Blue.
+     perspective; the camera keeps in line with the second-last defender). The play develops
+     between the halfway line and the penalty area; the whole field is there (goals, penalty
+     areas, goalkeepers), with the penalty area and goal just outside the frame on the right
+     (the camera turns at most 7° toward the goal). Red attacks, blue defends. A red through
+     ball: at the pass the receiver is about 1.5 yards beyond the second-last defender. The
+     buttons enable at the pass and a short decision window starts
+     (`MATCH1_SETTINGS.decisionWindowMs`, 3 s); time running out keeps the flag down.
+   - **The moment you decide:** the call is locked, the buttons and countdown go, the frame
+     holds and "This action will have consequences…" appears in black handwriting over a
+     lightened frame (`messageMs`, 1.8 s). Then a dip to black (`cutFadeMs`).
+   - **Cutscene:** raise the flag → the receiver reaches the ball, your flag goes up, the
+     referee whistles and play stops, 0–0. Keep it down or time out → the attacker carries on
+     and scores past the goalkeeper, Red 1–0 Blue. Then the view fades to the touchline.
      Shots, cameras and paths are `GOAL_SHOT` / `STOP_SHOT` in `match1.ts`.
 
    The decision, whether it timed out, whether it matched the offside call (made from the
    world positions at the pass) and the score are saved in `game.match1`. Nothing on screen
    says whether the call was right.
-   After the outcome, "This action will have consequences…" fades in over the cutscene,
-   then the view fades to the touchline.
 6. **After the call.** First person, standing on the touchline. Flag up → the red team
    comes at you (the attacker turns, a teammate throws his arms up, two more arrive, the
    red coach shouts from across the pitch). Flag down or time out → the blue team (the
@@ -154,6 +156,21 @@ All artwork is drawn in code (inline SVG and CSS): the title flag, the bedroom, 
 phone and the feed's posts. There are no image files to load, and everything stays
 sharp at any screen size. Fonts and the paper texture are in `src/assets/`.
 
+## Admin panel (development only)
+
+Add `?debug=true` to the address (e.g. `https://choco377.github.io/to-raise-or-not-to-raise/?debug=true`)
+to get a small **Admin** button in the bottom-left corner (or press **Shift + D**). It opens
+any scene or branch directly, with the earlier choices it needs filled in, and can restart
+the current scene, pause/resume, change the playback speed (0.25×–2×) and reset the game.
+It also shows the current scene, the score and the decisions so far. Without `?debug=true`
+nothing of it is loaded into the page, and normal play is unaffected.
+
+**To remove it before submission:** delete the `src/debug/` folder and the lines marked
+"admin panel" in `src/App.tsx` (the imports, the `DEBUG` constant, `entryId`/`jump`, and the
+`<AdminPanel …/>` block). The `start` prop the screens accept can stay (it does nothing
+without the panel) or be removed too. Scenes the panel can open are listed in
+`src/debug/scenes.ts`.
+
 ## Deployment
 
 The site is hosted on GitHub Pages. `.github/workflows/deploy.yml` builds the site and
@@ -169,3 +186,9 @@ There is no backend, database, analytics, or account system.
 
 Fonts: Permanent Marker (Apache 2.0) and Patrick Hand (SIL OFL 1.1), bundled locally.
 License files are in `src/assets/fonts/`.
+
+Crowd and voices in the match and confrontation: "large-crowd-medium-distance-stereo" by
+eguobyte (https://freesound.org/people/eguobyte/sounds/360703/), CC0 1.0 (public domain),
+via Wikimedia Commons; converted to `src/assets/audio/crowd-chatter.m4a` (mono AAC) and a
+short WAV fallback. The whistle, footsteps, goal roar and heartbeat are generated in the
+browser (`src/audio/sound.ts`).
