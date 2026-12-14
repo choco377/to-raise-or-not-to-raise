@@ -1,0 +1,128 @@
+/* The memory of the first call, and its aftermath. Builds on MatchScreen.css. */
+
+.memory {
+  --mem: 0;
+}
+
+.memory__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.memory__past {
+  z-index: 1;
+}
+
+/* the edges of a memory: softer and darker */
+.memory__periphery {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(calc(var(--mem) * 3px));
+  backdrop-filter: blur(calc(var(--mem) * 3px));
+  -webkit-mask-image: radial-gradient(ellipse 64% 60% at 50% 46%, transparent 52%, #000 100%);
+  mask-image: radial-gradient(ellipse 64% 60% at 50% 46%, transparent 52%, #000 100%);
+}
+
+.memory__periphery[data-reduced] {
+  display: none;
+}
+
+.memory__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(ellipse 78% 72% at 50% 46%, transparent 50%, rgb(20 18 14 / 0.72) 100%);
+  opacity: calc(var(--mem) * 0.65);
+}
+
+/* the flag in your hand, as in the confrontation's last moment */
+.memory__flag {
+  position: absolute;
+  z-index: 15;
+  right: 14vw;
+  bottom: -2vh;
+  height: min(62vh, 78vw);
+  pointer-events: none;
+}
+
+.memory__flag .ref-flag {
+  height: 100%;
+  width: auto;
+}
+
+@media (max-width: 600px) {
+  .memory__flag {
+    right: 18vw;
+    bottom: 13vh;
+    height: min(52vh, 82vw);
+  }
+}
+
+/* thoughts: plain handwriting in the scene (spoken words get bubbles) */
+.memory__thought,
+.memory__back {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: 15%;
+  width: min(calc(100% - 2rem), 34rem);
+  margin: 0;
+  translate: -50% 0;
+  text-align: center;
+  font-family: var(--font-marker);
+  font-size: clamp(1.5rem, 4.2vw, 2.5rem);
+  line-height: 1.18;
+  color: var(--ink);
+  text-shadow: 0 0 14px rgb(251 248 241 / 0.95), 0 0 4px rgb(251 248 241 / 0.9);
+  opacity: 0;
+  transition: opacity 600ms ease;
+  pointer-events: none;
+}
+
+.memory__thought[data-visible],
+.memory__back[data-visible] {
+  opacity: 1;
+}
+
+/* the second line of a pair sits just below the first */
+.memory__thought--1 {
+  top: calc(15% + clamp(2.6rem, 6vw, 3.6rem));
+}
+
+.memory__back {
+  top: 50%;
+  translate: -50% -50%;
+  font-size: clamp(1.8rem, 5vw, 3.1rem);
+}
+
+/* a fragment of the confrontation, coming back faintly */
+.memory__recall {
+  filter: opacity(0.6) blur(0.5px);
+}
+
+.memory__measure {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  display: block;
+  width: max-content;
+  max-width: var(--text-max, 15rem);
+  font-family: var(--font-hand);
+  font-size: var(--speech-size, 1.35rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  visibility: hidden;
+}
+
+@media (max-width: 600px) {
+  .memory__thought {
+    top: 17%;
+  }
+
+  .memory__thought--1 {
+    top: calc(17% + 4.6rem);
+  }
+}

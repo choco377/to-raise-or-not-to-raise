@@ -87,12 +87,19 @@ export const SCENE_GROUPS: SceneGroup[] = [
       { id: 'conf-blue-explain', label: 'Blue team — Explain', screen: 'confrontation', start: 'explain', game: { ...slept, match1: keptDown } },
       { id: 'conf-blue-ignore', label: 'Blue team — Ignore', screen: 'confrontation', start: 'ignore', game: { ...slept, match1: keptDown } },
       { id: 'conf-ending', label: 'Aftermath (flag in hand)', screen: 'confrontation', start: 'ending', game: { ...slept, match1: raised } },
-      {
-        id: 'memory',
-        label: 'Memory transition placeholder',
-        screen: 'memory',
-        game: { ...slept, match1: raised, confrontation: { team: 'red', lookedAway: false, response: 'explain' } },
-      },
+    ],
+  },
+  {
+    title: 'Memory',
+    entries: [
+      { id: 'memory', label: 'Memory transition', screen: 'memory', game: { ...slept, match1: raised, confrontation: { team: 'red', lookedAway: false, response: 'explain' } } },
+      { id: 'memory-ignore', label: 'Memory transition (after ignoring)', screen: 'memory', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'ignore' } } },
+      { id: 'memory-correct', label: 'Memory — Correct call', screen: 'memory', start: 'replay', game: { ...slept, match1: raised, confrontation: { team: 'red', lookedAway: false, response: 'explain' } } },
+      { id: 'memory-incorrect', label: 'Memory — Incorrect call', screen: 'memory', start: 'replay', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'explain' } } },
+      { id: 'after-correct', label: 'Correct call aftermath', screen: 'memory', start: 'aftermath', game: { ...slept, match1: raised, confrontation: { team: 'red', lookedAway: false, response: 'explain' } } },
+      { id: 'after-incorrect', label: 'Incorrect call aftermath', screen: 'memory', start: 'aftermath', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'ignore' } } },
+      { id: 'minute88-raised', label: '88th-minute transition (Red 0–0 Blue)', screen: 'minute88', game: { ...slept, match1: raised, confrontation: { team: 'red', lookedAway: false, response: 'explain' } } },
+      { id: 'minute88-down', label: '88th-minute transition (Red 1–0 Blue)', screen: 'minute88', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'ignore' } } },
     ],
   },
 ];

@@ -96,6 +96,16 @@ export function shotView(W: number, H: number, shot: Shot): { cam: CamState; len
   };
 }
 
+/** Standing still on the touchline after play (the confrontation, the memory's present): eyes level, looking across. */
+export function standingLens(W: number, H: number, extraPitch: number): Lens {
+  const aspect = W / H;
+  const hfov = aspect >= 1.3 ? 66 : aspect >= 0.9 ? 60 : 50;
+  const f = focal(W, hfov);
+  const horizon = aspect >= 1 ? 0.45 : 0.4; // where the horizon sits on screen (a little above the middle)
+  const base = Math.atan(((0.5 - horizon) * H) / f);
+  return { W, H, f, pitch: base + extraPitch };
+}
+
 /** World point → camera space [right, up, forward]. */
 export function toCamera(lens: Lens, cam: CamState, x: number, y: number, z: number): [number, number, number] {
   const dx = x - cam.x;

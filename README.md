@@ -40,7 +40,8 @@ npm run preview  # preview the production build
 | Confrontation wording, cast, paths, gestures, dialogue timing | `src/story/scenes/confrontation.ts` |
 | Stick figures with faces, numbers, coaches, gestures | `src/components/match/MatchView.tsx` (`Look`) |
 | Sound (generated in the browser: whistle, footsteps, crowd, voices, heartbeat) and the mute button | `src/audio/sound.ts`, `src/components/SoundToggle.tsx` |
-| (Temporary) memory screen | `src/screens/MemoryPlaceholderScreen.tsx` |
+| The memory of the first call, and its aftermath | `src/screens/MemoryScreen.tsx` + `.css`; wording, timing, staging in `src/story/scenes/memory.ts` |
+| The 88th-minute time skip (score) | `src/screens/Minute88Screen.tsx` + `.css` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
 | After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
@@ -133,9 +134,22 @@ npm run preview  # preview the production build
    **Ignore them and move on.** (they keep on, the referee steps in: "That's enough.
    Back up."). Both end the same way: everyone goes back, the noise fades, the view lowers
    to the flag in your hand, a moment of quiet, then **Try to remember what happened.**
-   (a temporary screen for now). Saved in `game.confrontation`: the team that confronted
-   you, whether you looked at the other team, and your response. Sound has a mute button
-   (remembered in this browser); everything is understandable without it.
+   Saved in `game.confrontation`: the team that confronted you, whether you looked at the
+   other team, and your response. Sound has a mute button (remembered in this browser);
+   everything is understandable without it.
+7. **The memory.** The field muffles, a heartbeat comes in, the view blurs and loses colour,
+   and a fragment of the confrontation comes back faintly (your interrupted explanation and
+   "No, he wasn't!", or — if you ignored them — "Seriously?" / "Unbelievable."). Then the
+   original play, from your spot on the touchline, from just before the pass: at about 60%
+   speed, slowing into the moment of the pass and holding there, with faded colour, soft
+   edges and a drifting focus. Thoughts appear as plain handwriting over the scene: "Wait."
+   "Where was he when the ball was played?" "He was off." — then "I knew he was off." (flag
+   up) or "I missed it." (flag down / time out). Back in the present, looking down at your
+   flag, the view rises to the field. Flag up: one red player looks back shaking his head,
+   another holds your eye; "So why am I still thinking about it?" Flag down: a blue defender
+   turns as he passes — "That was a horrible call." — and walks on; "Yeah. I know." A quiet
+   moment, "Back to the game.", then **88th minute** with the score (Red 0–0 Blue / Red 1–0
+   Blue). About 19 s in all; timings in `MEMORY_T`. Nothing says right or wrong.
 
 All pacing is in `src/story/scenes/nightBefore.timing.ts` and `morning.timing.ts`; all wording is in `src/story/scenes/`. "Back to title" is always
 available; leaving mid-scene cancels pending timers and stops the feed animation.

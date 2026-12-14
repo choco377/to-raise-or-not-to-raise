@@ -3,7 +3,7 @@ import BackToTitle from '../components/BackToTitle';
 import RefereeFlag from '../components/RefereeFlag';
 import SoundToggle from '../components/SoundToggle';
 import MatchView, { type Look } from '../components/match/MatchView';
-import { project, type CamState, type Lens } from '../components/match/camera';
+import { project, standingLens, type CamState } from '../components/match/camera';
 import { along } from '../components/match/world';
 import { SceneSound } from '../audio/sound';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -27,16 +27,6 @@ const smoother = (x: number) => {
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
 const holdFor = (l: Line) => l.hold ?? Math.min(2600, Math.max(1400, 900 + 45 * l.text.length));
-
-/** The lens: a person standing still, eyes level, looking across the pitch. */
-function lensFor(W: number, H: number, extraPitch: number): Lens {
-  const aspect = W / H;
-  const hfov = aspect >= 1.3 ? 66 : aspect >= 0.9 ? 60 : 50;
-  const f = W / 2 / Math.tan(deg(hfov / 2));
-  const horizon = aspect >= 1 ? 0.45 : 0.4; // where the horizon sits on screen (a little above the middle)
-  const base = Math.atan(((0.5 - horizon) * H) / f);
-  return { W, H, f, pitch: base + extraPitch };
-}
 
 function stepLook(looks: [number, Look][], t: number): Look {
   let cur = looks[0][1];
@@ -460,7 +450,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
   const lowerU = S.phase === 'end' || S.phase === 'remember' ? smoother((t - S.te - T.end.lowerFrom) / (reducedMotion ? 1 : T.end.lowerMs)) : 0;
   const yaw = dir * LOOK_YAW * lookAmt + drift * (1 - lowerU) + S.attn * (1 - lookAmt) - deg(4) * S.avert * dir;
   const extraPitch = deg(0.25) * Math.sin(t / 1700) * (reducedMotion ? 0 : 1) + deg(2.5) * S.avert + LOWER_PITCH * lowerU;
-  const lens = lensFor(W, H, extraPitch);
+  const lens = standingLens(W, H, extraPitch);
   const cam: CamState = { x: AR.x, z: AR.z, h: EYE, yaw };
   // directional blur only while the view is actually turning or tilting
   const yawSpeed = Math.abs(yaw - S.prevYaw) * 60; // rad/s at 60 fps

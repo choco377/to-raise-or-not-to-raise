@@ -15,7 +15,8 @@ export type ScreenId =
   | 'offside-practice' // "Try it yourself": four practice examples
   | 'match' // the first match decision ("Skip", "Start Match")
   | 'confrontation' // after the first call: the players and coaches, and your response
-  | 'memory'; // (temporary) "Try to remember what happened." — built next
+  | 'memory' // "Try to remember what happened.": the memory of the first call, and its aftermath
+  | 'minute88'; // the time skip to the 88th minute (the second decision follows)
 
 /** Props every screen receives from App. */
 export interface ScreenProps {

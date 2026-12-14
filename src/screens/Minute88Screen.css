@@ -1,0 +1,77 @@
+/* The time skip: "88th minute" and the score, on a dark card. */
+.minute88 {
+  display: grid;
+  place-items: center;
+  background: #14161a;
+  color: var(--paper);
+  padding: 1rem;
+}
+
+.minute88__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  text-align: center;
+  animation: minute88-in 1400ms ease-out both;
+}
+
+.minute88__time {
+  margin: 0;
+  color: var(--paper);
+  font-family: var(--font-marker);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 8vw, 4.6rem);
+  line-height: 1.05;
+  transform: rotate(-1.5deg);
+}
+
+.minute88__score {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.35rem 1.1rem;
+  font-family: var(--font-hand);
+  font-size: clamp(1.3rem, 3.6vw, 1.8rem);
+  color: var(--ink);
+  background: rgb(251 248 241 / 0.96);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 3px 0 rgb(0 0 0 / 0.5);
+}
+
+.minute88__team::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  vertical-align: -0.05em;
+}
+
+.minute88__team--red::before {
+  background: #d9534f;
+}
+
+.minute88__team--blue::before {
+  background: #4a7fd4;
+}
+
+.minute88__goals {
+  font-weight: 700;
+  min-width: 2.8em;
+}
+
+@keyframes minute88-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minute88__card {
+    animation: none;
+  }
+}
