@@ -22,7 +22,7 @@ function cutLooks(goal: boolean, m: Mover, s: number): Look | undefined {
   return undefined;
 }
 
-/** The second decision, in the 88th minute: Blue attacks. Stops after the outcome, for now. */
+/** The second decision, in the 88th minute: Blue attacks; then the second confrontation. */
 export default function Match2Screen(props: ScreenProps) {
   const { game } = props;
   const first = game.match1;
@@ -33,6 +33,7 @@ export default function Match2Screen(props: ScreenProps) {
       heading: content.heading,
       startScore,
       save: (d) => ({ match2: d }),
+      next: 'confrontation2',
       pressure: wrongBefore ? { text: content.pressure, from: MATCH2_SETTINGS.pressureFrom, to: MATCH2_SETTINGS.pressureTo } : null,
       tension: true,
       cutLooks,

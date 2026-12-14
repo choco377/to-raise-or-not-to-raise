@@ -41,6 +41,12 @@ export interface ConfrontationResult {
   response: 'explain' | 'ignore' | null;
 }
 
+/** After the second call: which of the four outcomes, and how you responded. */
+export interface Confrontation2Result {
+  outcome: 'A' | 'B' | 'C' | 'D';
+  response: 'explain' | 'ignore' | null;
+}
+
 export interface GameState {
   /** null until the player chooses in scene 1. */
   nightBefore: NightBeforeChoice | null;
@@ -52,6 +58,8 @@ export interface GameState {
   confrontation: ConfrontationResult | null;
   /** null until the second decision is made. */
   match2: Match2Result | null;
+  /** null until the second confrontation begins. */
+  confrontation2: Confrontation2Result | null;
 }
 
 export const INITIAL_GAME_STATE: GameState = {
@@ -60,4 +68,5 @@ export const INITIAL_GAME_STATE: GameState = {
   match1: null,
   confrontation: null,
   match2: null,
+  confrontation2: null,
 };

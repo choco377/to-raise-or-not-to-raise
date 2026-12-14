@@ -12,6 +12,8 @@ import ConfrontationScreen from './ConfrontationScreen';
 import MemoryScreen from './MemoryScreen';
 import Minute88Screen from './Minute88Screen';
 import Match2Screen from './Match2Screen';
+import Confrontation2Screen from './Confrontation2Screen';
+import FulltimeScreen from './FulltimeScreen';
 
 /** Maps each screen id to the component that draws it. */
 export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
@@ -27,6 +29,8 @@ export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   memory: MemoryScreen,
   minute88: Minute88Screen,
   match2: Match2Screen,
+  confrontation2: Confrontation2Screen,
+  fulltime: FulltimeScreen,
 };
 
 /** Where the app opens. */

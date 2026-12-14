@@ -43,6 +43,8 @@ npm run preview  # preview the production build
 | The memory of the first call, and its aftermath | `src/screens/MemoryScreen.tsx` + `.css`; wording, timing, staging in `src/story/scenes/memory.ts` |
 | The 88th-minute time skip (score) | `src/screens/Minute88Screen.tsx` + `.css` |
 | The second decision: wording, play, timing, cutscenes | `src/screens/Match2Screen.tsx`, `src/story/scenes/match2.ts` |
+| The second confrontation (four outcomes, your response) | `src/screens/Confrontation2Screen.tsx`; wording, cast, timing in `src/story/scenes/confrontation2.ts` |
+| Full time: clock, final whistle, handshakes, score, empty field, flag, fade | `src/screens/FulltimeScreen.tsx` + `.css`; timing and staging in `src/story/scenes/fulltime.ts` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
 | After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
@@ -163,7 +165,34 @@ npm run preview  # preview the production build
    to you; the red defender, relieved. Flag down / time out: the attacker carries on, the red
    keeper dives, Blue scores and celebrates, a red defender turns to you. The score follows
    both calls (Red–Blue: 0–0, 0–1, 1–0 or 1–1). Saved in `game.match2` (decision, timed out,
-   correct, response time, score). It stops there for now.
+   correct, response time, score). Then straight on to the second confrontation.
+9. **The second confrontation.** The same two players come back (red #9 with a red headband,
+   blue #4 with a yellow captain's armband; both also appear in the first confrontation and
+   the memory). Four versions, from both calls: **A** (up, up — 0–0): blue #4, "He was on!" /
+   "You've got to be kidding me!"; red #9 walks past, "Good call, ref.", with a small nod, and
+   the view follows him briefly. **B** (up, down — 0–1): red #9, "You called ours!" / "How is
+   that any different?" / "Are you serious?"; another red player gestures at the referee; Blue
+   celebrates. **C** (down, up — 1–0): blue #4, "You let theirs go!" / "And now you're calling
+   ours?" / "Unbelievable."; red #9 walks past, "Good call."; Red sets up the free kick.
+   **D** (down, down — 1–1): blue #4 celebrating, "Good call, ref!" with a thumbs-up, then off
+   to his teammates; red #9, "He was off!" / "Where's your flag?". The crowd lowers and a
+   thought appears: "Wasn't he just yelling at me?" (A, D) or "Now they're going to think I'm
+   doing it on purpose." (B, C). Then "Try to explain yourself." / "Let it go." (no timer).
+   Explain: "From where I was standing—", cut off by "Whatever, man.", and he walks away. Let
+   it go: nothing said; they walk away, one looks back shaking his head. If you explained the
+   first time too, a second thought: "Why do I keep trying?" (explain) or "I had an
+   explanation this time, too." (let it go). No consequences message. Saved in
+   `game.confrontation2` (outcome, response). The screen is the first confrontation's
+   (`ConfrontationView` with a `ConfrontVariant`); wording, cast and timing in
+   `src/story/scenes/confrontation2.ts` (`CONFRONT2_T`).
+10. **Full time.** The clock runs on from 88:50 into stoppage time while play peters out in
+   midfield; the final whistle (short, short, long); players stop, shake hands and walk to
+   their benches, where the coaches gather them. The full-time score appears on the same
+   scoreboard ("Full time", Red x–y Blue; a draw is just a draw). The field empties and the
+   crowd thins to a quiet ambience; you're alone on the touchline, the view lowers to the flag
+   in your hand, holds about 3 s and slowly fades to black. It stops there for now. Timing
+   and staging in `src/story/scenes/fulltime.ts` (`FULLTIME_T`), screen
+   `src/screens/FulltimeScreen.tsx`.
 
    Both decisions run on the same screen (`src/screens/IncidentScreen.tsx`); each incident is
    described in `src/story/scenes/match1.ts` (`MATCH1`) and `match2.ts` (`MATCH2`).

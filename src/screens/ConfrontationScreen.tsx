@@ -8,10 +8,10 @@ import { along } from '../components/match/world';
 import { SceneSound } from '../audio/sound';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { Key, Mover } from '../story/scenes/match1';
-import { BRANCHES, CONFRONT_T as T, confrontation as content, styleOf, type Actor, type Confronting, type Line, type Response } from '../story/scenes/confrontation';
+import { BRANCHES, CONFRONT_T, confrontation as content, styleOf, type Actor, type Branch, type Confronting, type Line, type Response } from '../story/scenes/confrontation';
 import SpeechBubble, { bubbleSize, seedOf, type BubbleStyle } from '../components/SpeechBubble';
-import type { ConfrontationResult } from '../story/gameState';
-import type { ScreenProps } from './types';
+import type { ConfrontationResult, GameState } from '../story/gameState';
+import type { ScreenId, ScreenProps } from './types';
 import './MatchScreen.css';
 import './ConfrontationScreen.css';
 
@@ -67,12 +67,66 @@ interface Live {
   lastPos: Record<string, [number, number]>;
 }
 
-export default function ConfrontationScreen({ goTo, game, updateGame, start }: ScreenProps) {
-  const reducedMotion = usePrefersReducedMotion();
+/** One confrontation on the touchline: who, where, when, what it saves and where it leads. */
+export interface ConfrontVariant {
+  id: string;
+  /** The team that comes at you. */
+  team: Confronting;
+  branch: Branch;
+  T: typeof CONFRONT_T;
+  score: { red: number; blue: number };
+  heading: string;
+  label: string;
+  choices: Record<Response, string>;
+  /** Your flag is still up as the scene opens (lowered at T.flagDown). */
+  flagUpAtStart: boolean;
+  /** The crowd's level, and whether it's still roaring from a goal. */
+  crowd: number;
+  cheer: boolean;
+  /** What to record (on arrival, when you look away, when you respond). */
+  save: (r: ConfrontationResult) => Partial<GameState>;
+  /** Thoughts shown over the scene (absolute times). */
+  thoughts?: { text: string; from: number; to: number }[];
+  /** A thought after your response (times from the moment you respond). */
+  responseThought?: Partial<Record<Response, { text: string; at: number; to: number }>>;
+  /** The crowd and the voices around you quieten from this moment (ms). */
+  quietFrom?: number;
+  /** The view follows someone for a moment (absolute times). */
+  follow?: { who: string; from: number; to: number };
+  /** After the response: the view lowers to your flag and "Try to remember…", or on to another screen. */
+  ending: { kind: 'remember' } | { kind: 'next'; to: ScreenId; afterMs: number; fadeMs: number };
+}
+
+/** The first confrontation: whoever your first call upset. */
+export default function ConfrontationScreen(props: ScreenProps) {
+  const { game } = props;
   const team: Confronting = game.match1?.decision === 'down' ? 'blue' : 'red';
-  const branch = BRANCHES[team];
+  const variant = useMemo<ConfrontVariant>(
+    () => ({
+      id: 'first',
+      team,
+      branch: BRANCHES[team],
+      T: CONFRONT_T,
+      score: game.match1?.score ?? (team === 'blue' ? { red: 1, blue: 0 } : { red: 0, blue: 0 }),
+      heading: content.heading,
+      label: team === 'red' ? 'Red players come at you, angry; the red coach shouts from across the pitch.' : 'Blue players come at you, angry; the blue coach shouts from across the pitch.',
+      choices: content.choices,
+      flagUpAtStart: team === 'red',
+      crowd: team === 'blue' ? 0.9 : 0.75,
+      cheer: team === 'blue',
+      save: (r) => ({ confrontation: r }),
+      ending: { kind: 'remember' },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [team],
+  );
+  return <ConfrontationView {...props} variant={variant} />;
+}
+
+export function ConfrontationView({ goTo, updateGame, start, variant }: ScreenProps & { variant: ConfrontVariant }) {
+  const reducedMotion = usePrefersReducedMotion();
+  const { team, branch, T, score } = variant;
   const AR = branch.ar;
-  const score = game.match1?.score ?? (team === 'blue' ? { red: 1, blue: 0 } : { red: 0, blue: 0 });
   const [size, setSize] = useState({ W: window.innerWidth, H: window.innerHeight });
   const [, setTick] = useState(0);
   const [choice, setChoice] = useState<Response | null>(null);
@@ -84,6 +138,8 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
   const result = useRef<ConfrontationResult>({ team, lookedAway: false, response: null });
   const save = useRef(updateGame);
   save.current = updateGame;
+  const next = useRef(goTo);
+  next.current = goTo;
   const L = useRef<Live>({
     t: 0,
     phase: 'build',
@@ -133,6 +189,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
       number: a.number,
       height: a.height,
       kind: a.kind,
+      mark: a.mark,
       keys: pathFor(a, response, tr),
     }));
     // rebuilt when you respond (choice changes)
@@ -215,16 +272,16 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
   useEffect(() => {
     const s = new SceneSound();
     sound.current = s;
-    s.startCrowd(team === 'blue' ? 0.9 : 0.75);
-    if (team === 'blue') s.cheer();
+    s.startCrowd(variant.crowd);
+    if (variant.cheer) s.cheer();
     // the people coming at you (and the referee, who steps in): voices placed at each of them
     for (const a of branch.cast) if (!a.other) s.addTalker(a.id, { far: a.kind === 'coach' });
-    save.current({ confrontation: { ...result.current } });
+    save.current(variant.save({ ...result.current }));
     return () => {
       s.dispose();
       sound.current = null;
     };
-  }, [team, branch]);
+  }, [team, branch, variant]);
 
   useEffect(() => {
     let raf = 0;
@@ -233,6 +290,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
       last = null;
     };
     document.addEventListener('visibilitychange', onVis);
+    const quiet = (t: number) => (variant.quietFrom === undefined ? 0 : clamp01((t - variant.quietFrom) / 1500));
     const allLines = (S: Live): (Line & { key: string })[] => {
       const out: (Line & { key: string })[] = branch.lines.map((l, i) => ({ ...l, key: `b${i}` }));
       if (S.response === null || S.tr > T.choicesAt) {
@@ -267,7 +325,12 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
         S.phase = 'end';
         S.te = t;
       }
-      if (S.phase === 'end' && t >= S.te + T.end.rememberAt) S.phase = 'remember';
+      if (variant.ending.kind === 'remember' && S.phase === 'end' && t >= S.te + T.end.rememberAt) S.phase = 'remember';
+      if (variant.ending.kind === 'next' && S.phase === 'end' && t >= S.te + variant.ending.afterMs + variant.ending.fadeMs) {
+        cancelAnimationFrame(raf);
+        next.current(variant.ending.to);
+        return;
+      }
 
       // lines: start each once, when its time comes
       for (const l of allLines(S)) {
@@ -286,7 +349,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
         S.fired.add('you');
         setAnnounce(`${content.you}: ${branch.explain.yours}`);
       }
-      if (S.response === 'ignore' && !S.fired.has('whistle') && t >= S.tr + branch.ignore.whistleAt) {
+      if (S.response === 'ignore' && branch.ignore.whistleAt !== undefined && !S.fired.has('whistle') && t >= S.tr + branch.ignore.whistleAt) {
         S.fired.add('whistle');
         snd?.whistle('double', 0.8);
       }
@@ -321,7 +384,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
           if (a.kind === 'coach') level = (0.3 + 0.45 * tension) * wobble;
           else if (a.team === 'referee') level = dist < 7 ? 0.12 : 0;
           else level = Math.min(1, 2.6 / dist) * (0.14 + 0.6 * tension) * wobble;
-          level *= (S.lookTarget ? 0.6 : 1) * (1 - ending);
+          level *= (S.lookTarget ? 0.6 : 1) * (1 - ending) * (1 - 0.6 * quiet(t));
           snd.setTalker(a.id, level, (p[0] - AR.x) / Math.max(4, dist * 0.9));
         }
       }
@@ -339,7 +402,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
         snd.setHeart(clamp01((I - 0.3) / 0.7));
         snd.setDistant(S.lookTarget === 1);
         const ending = S.phase === 'end' || S.phase === 'remember' ? clamp01((t - S.te) / T.end.silenceFrom) : 0;
-        snd.setCrowd((team === 'blue' ? 0.9 : 0.75) * (1 - 0.88 * ending), 0.6);
+        snd.setCrowd(variant.crowd * (1 - 0.88 * ending) * (1 - 0.55 * quiet(t)), 0.6);
         if (I > 0.3 && t >= S.nextBeat) {
           snd.beat();
           S.nextBeat = t + 60000 / (70 + 26 * I);
@@ -358,7 +421,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', onVis);
     };
-  }, [branch, byId, movers, team]);
+  }, [branch, byId, movers, team, variant, T]);
 
   /* ---------- choices and looking ---------- */
 
@@ -378,10 +441,10 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
       if (target === 1 && !S.looked) {
         S.looked = true;
         result.current = { ...result.current, lookedAway: true };
-        save.current({ confrontation: { ...result.current } });
+        save.current(variant.save({ ...result.current }));
       }
     },
-    [reducedMotion],
+    [reducedMotion, variant, T],
   );
 
   const respond = useCallback(
@@ -394,10 +457,10 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
       S.phase = 'respond';
       S.bubbles = S.bubbles.filter((b) => b.until - S.t < 400); // nothing new talks over the start of your response
       result.current = { ...result.current, response: r };
-      save.current({ confrontation: { ...result.current } });
+      save.current(variant.save({ ...result.current }));
       setChoice(r);
     },
-    [look],
+    [look, variant],
   );
 
   // (admin panel) begin at the response, or at the aftermath
@@ -418,7 +481,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (!branch.lookDir || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
       const toward = (e.key === 'ArrowLeft') === (branch.lookDir === 'left');
       e.preventDefault();
       look(toward);
@@ -444,10 +507,19 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
     const ang = Math.atan2(p[0] - AR.x, p[1] - AR.z);
     if (Math.abs(ang) < deg(30)) attnTarget = Math.max(-deg(5), Math.min(deg(5), ang * 0.3));
   }
-  S.attn += (attnTarget - S.attn) * 0.04;
+  // (some scenes) the view follows someone for a moment
+  const f = variant.follow;
+  if (f && t >= f.from && t < f.to && !reducedMotion) {
+    const m = movers.find((q) => q.id === f.who);
+    if (m) {
+      const p = along(m.keys, t);
+      attnTarget = Math.max(-deg(28), Math.min(deg(28), Math.atan2(p[0] - AR.x, p[1] - AR.z) * 0.75));
+    }
+  }
+  S.attn += (attnTarget - S.attn) * (f && t >= f.from && t < f.to + 1200 ? 0.03 : 0.04);
   const avertTarget = S.response === 'ignore' && S.phase === 'respond' && !reducedMotion ? 1 : 0;
   S.avert += (avertTarget - S.avert) * 0.03;
-  const lowerU = S.phase === 'end' || S.phase === 'remember' ? smoother((t - S.te - T.end.lowerFrom) / (reducedMotion ? 1 : T.end.lowerMs)) : 0;
+  const lowerU = variant.ending.kind === 'remember' && (S.phase === 'end' || S.phase === 'remember') ? smoother((t - S.te - T.end.lowerFrom) / (reducedMotion ? 1 : T.end.lowerMs)) : 0;
   const yaw = dir * LOOK_YAW * lookAmt + drift * (1 - lowerU) + S.attn * (1 - lookAmt) - deg(4) * S.avert * dir;
   const extraPitch = deg(0.25) * Math.sin(t / 1700) * (reducedMotion ? 0 : 1) + deg(2.5) * S.avert + LOWER_PITCH * lowerU;
   const lens = standingLens(W, H, extraPitch);
@@ -489,8 +561,14 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
     .filter((f) => f.ok);
 
   const othersIn = S.lookTarget === 1;
-  const lookAvailable = (S.phase === 'build' || S.phase === 'choose') && t >= T.lookFrom;
-  const flagUpOnScreen = team === 'red' && t < T.flagDown;
+  const lookAvailable = !!branch.lookDir && (S.phase === 'build' || S.phase === 'choose') && t >= T.lookFrom;
+  const flagUpOnScreen = variant.flagUpAtStart && t < T.flagDown;
+  // thoughts over the scene, and (some scenes) a fade onward at the end
+  const thoughts = [
+    ...(variant.thoughts ?? []),
+    ...(S.response && variant.responseThought?.[S.response] ? [{ text: variant.responseThought[S.response]!.text, from: S.tr + variant.responseThought[S.response]!.at, to: S.tr + variant.responseThought[S.response]!.to }] : []),
+  ];
+  const outFade = variant.ending.kind === 'next' && S.phase === 'end' ? clamp01((t - S.te - variant.ending.afterMs) / variant.ending.fadeMs) : 0;
   const intensity = Number(rootRef.current?.style.getPropertyValue('--intensity') || 0);
   const typed = S.response === 'explain' ? Math.min(branch.explain.yours.length, Math.floor((t - S.tr) / branch.explain.typeMs)) : 0;
   const yoursShown = S.response === 'explain' && t >= S.tr && t < S.tr + branch.explain.yours.length * branch.explain.typeMs + 1700;
@@ -500,6 +578,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
       ref={rootRef}
       className="scene match confront"
       data-team={team}
+      data-variant={variant.id}
       data-phase={S.phase}
       data-t={Math.round(t)}
       data-look={lookAmt > 0.98 ? 'away' : lookAmt < 0.02 ? 'front' : 'turning'}
@@ -524,7 +603,7 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
           whistle={false}
           scored={false}
           looks={lookAt}
-          label={team === 'red' ? 'Red players come at you, angry; the red coach shouts from across the pitch.' : 'Blue players come at you, angry; the blue coach shouts from across the pitch.'}
+          label={variant.label}
         />
       </div>
 
@@ -545,9 +624,16 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
       )}
       {yoursShown && <YoursBubble full={branch.explain.yours} shown={branch.explain.yours.slice(0, Math.max(1, typed))} typing={typed < branch.explain.yours.length} W={W} H={H} label={content.you} />}
 
+      {thoughts.map((th) => (
+        <p key={th.text} className="confront__thought" data-visible={(t >= th.from && t < th.to) || undefined}>
+          {th.text}
+        </p>
+      ))}
+      <div className="match__cut" style={{ opacity: outFade }} aria-hidden="true" />
+
       <BackToTitle onClick={() => goTo('title')} />
       <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
-        {content.heading}
+        {variant.heading}
       </h1>
       <div className="match__score" aria-label={`Score: Red ${score.red}, Blue ${score.blue}`}>
         <span className="match__team match__team--red">Red</span>
@@ -559,19 +645,21 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
       <SoundToggle className="confront__sound" />
 
       {/* look toward the other team (optional), and back */}
+      {branch.lookDir && (
       <button
         type="button"
         className={`confront__look confront__look--${othersIn ? (branch.lookDir === 'right' ? 'left' : 'right') : branch.lookDir}`}
         data-visible={lookAvailable || undefined}
         tabIndex={lookAvailable ? 0 : -1}
         aria-hidden={!lookAvailable || undefined}
-        aria-label={othersIn ? content.look.back : content.look[branch.lookDir]}
+        aria-label={othersIn ? content.look.back : content.look[branch.lookDir ?? 'right']}
         onClick={() => look(!othersIn)}
       >
         <svg viewBox="0 0 24 48" aria-hidden="true" focusable="false">
           <path d={(othersIn ? branch.lookDir === 'right' : branch.lookDir === 'left') ? 'M17 8 L 7 24 L 17 40' : 'M7 8 L 17 24 L 7 40'} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
+      )}
 
       <div className="confront__choices" data-sfx="decision" role="group" aria-label="Your response" data-visible={S.phase === 'choose' || undefined}>
         {(['explain', 'ignore'] as Response[]).map((r) => (
@@ -584,16 +672,18 @@ export default function ConfrontationScreen({ goTo, game, updateGame, start }: S
             data-chosen={choice === r || undefined}
             onClick={() => respond(r)}
           >
-            {content.choices[r]}
+            {variant.choices[r]}
           </button>
         ))}
       </div>
 
+      {variant.ending.kind === 'remember' && (
       <div className="confront__remember" data-visible={S.phase === 'remember' || undefined}>
         <button type="button" className="hand-button confront__choice" tabIndex={S.phase === 'remember' ? 0 : -1} onClick={() => S.phase === 'remember' && goTo('memory')}>
           {content.remember}
         </button>
       </div>
+      )}
 
       <div className="scene__fade-in" style={{ ['--fade-in-ms' as string]: `${T.fadeIn}ms` }} />
       <p className="visually-hidden" aria-live="polite">

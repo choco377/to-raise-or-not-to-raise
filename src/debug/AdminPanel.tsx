@@ -90,6 +90,9 @@ export default function AdminPanel({ screen, start, entryId, game, onJump, onRes
             <div>
               <b>Confrontation:</b> {c ? `${c.team} team · looked away: ${c.lookedAway ? 'yes' : 'no'} · response: ${c.response ?? '—'}` : '—'}
             </div>
+            <div>
+              <b>Second confrontation:</b> {game.confrontation2 ? `outcome ${game.confrontation2.outcome} · response: ${game.confrontation2.response ?? '—'}` : '—'}
+            </div>
           </div>
 
           <div className="admin__controls">

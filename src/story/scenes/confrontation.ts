@@ -70,6 +70,7 @@ export interface Actor {
   team: 'red' | 'blue' | 'referee';
   role?: 'keeper';
   kind?: 'player' | 'coach';
+  mark?: 'headband' | 'armband';
   number?: number;
   height?: number;
   /** Voice pitch (Hz). */
@@ -115,14 +116,14 @@ export interface Branch {
   ar: { x: number; z: number };
   /** Where the ball lies. */
   ball: [number, number];
-  /** Which way you can look to see the other team. */
-  lookDir: 'left' | 'right';
+  /** Which way you can look to see the other team (none: no look-away). */
+  lookDir?: 'left' | 'right';
   cast: Actor[];
   lines: Line[];
   /** Occasional extra comments while you decide (each once). */
   extras: Line[];
   explain: { yours: string; typeMs: number; lines: Line[]; endAt: number };
-  ignore: { lines: Line[]; whistleAt: number; endAt: number };
+  ignore: { lines: Line[]; whistleAt?: number; endAt: number };
 }
 
 /** Where you stand (blue branch): just outside the near touchline, near the penalty area. */
@@ -140,7 +141,7 @@ const RED_STAGED: Branch = {
   cast: [
     {
       // the receiver: stops, turns to you, then comes right up to you
-      id: 'r9', team: 'red', number: 9, height: 1.0, pitch: 165,
+      id: 'r9', team: 'red', number: 9, height: 1.0, mark: 'headband', pitch: 165,
       build: {
         keys: [[0, 40.8, 7.4], [900, 40.8, 7.4], [2900, 39.4, 3.7], [4800, 38.15, 0.65]],
         looks: [[0, { back: true }], [450, angry({ arms: 'palms', talk: true })], [1500, angry()], [4800, angry({ arms: 'palms', lean: 0.6 })]],
@@ -215,7 +216,7 @@ const RED_STAGED: Branch = {
     },
     // ---- the other team: blue, quietly getting back into position ----
     {
-      id: 'b4', team: 'blue', number: 4, height: 1.0, pitch: 175, other: true, glances: true,
+      id: 'b4', team: 'blue', number: 4, height: 1.0, mark: 'armband', pitch: 175, other: true, glances: true,
       build: { keys: [[0, 38.8, 8.0], [1500, 38.8, 8.0], [10000, 44, 13], [22000, 46, 15]], looks: [[0, { face: 'flat' }], [1500, { back: true }]] },
     },
     {
@@ -279,7 +280,7 @@ const BLUE: Branch = {
   cast: [
     {
       // the second-last defender: arm up straight away, then comes right up to you
-      id: 'b4', team: 'blue', number: 4, height: 1.0, pitch: 172,
+      id: 'b4', team: 'blue', number: 4, height: 1.0, mark: 'armband', pitch: 172,
       build: {
         keys: [[0, 43, 18.4], [1300, 43, 18.4], [3500, 40.4, 6.6], [5000, 38.25, 0.65]],
         looks: [[0, { face: 'shout', arms: 'appeal', talk: true }], [1300, angry({ arms: 'appeal' })], [2300, angry()], [5000, { face: 'shout', arms: 'point', lean: 0.6 }]],
@@ -362,7 +363,7 @@ const BLUE: Branch = {
     },
     // ---- the other team: red, celebrating, then heading back to their half ----
     {
-      id: 'r9', team: 'red', number: 9, height: 1.0, pitch: 165, other: true,
+      id: 'r9', team: 'red', number: 9, height: 1.0, mark: 'headband', pitch: 165, other: true,
       build: {
         keys: [[0, 45.6, 21.6], [2600, 45.2, 21], [9000, 33, 17], [24000, 18, 15]],
         looks: [[0, { face: 'happy', arms: 'cheer', bob: 1 }], [2600, { back: true, arms: 'cheer' }], [6000, { back: true }]],

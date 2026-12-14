@@ -207,6 +207,9 @@ export type Arms =
   | 'pointBack' // pointing back toward where the pass was played (to your left)
   | 'fling' // one arm thrown outward in frustration
   | 'toRef' // an open hand toward the referee
+  | 'thumbsUp' // a thumbs-up
+  | 'shakeR' // a handshake, the hand held out to the right of the screen
+  | 'shakeL' // a handshake, the hand held out to the left of the screen
   | 'cross'
   | 'appeal' // one arm straight up
   | 'headHands'
@@ -268,6 +271,12 @@ function armJoints(arms: Arms, swing: number, wob: number): [Arm, Arm] {
       return [[[-18, -81], [-31, -84]], mirror(down)];
     case 'fling':
       return [down, [[16.5, -70], [28.5, -63]]];
+    case 'shakeR':
+      return [down, [[13, -70], [24, -66]]];
+    case 'shakeL':
+      return [[[-13, -70], [-24, -66]], mirror(down)];
+    case 'thumbsUp':
+      return [down, [[14, -75], [16.5, -86]]];
     case 'toRef':
       return [[[-17, -84], [-27.5, -90]], [[16.5, -67], [8, -57]]];
     case 'cross':
@@ -395,6 +404,7 @@ function Figure({ mover, x, z, foot, scale, t, whistle, cheer, look }: { mover: 
         {/* the upper body leans in toward you a little */}
         <g transform={lean > 0.005 ? `translate(0 -48) scale(${(1 + lean * 0.07).toFixed(3)}) translate(0 ${(48 + lean * 2.5).toFixed(2)})` : undefined}>
           <Upper arms={arms} kit={kit} limb={limb} fine={fine} back={back} number={numberText} coach={coach} />
+          {armsKind === 'thumbsUp' && look && <path d={`M${arms[1][1][0].toFixed(2)} ${arms[1][1][1].toFixed(2)} l -0.4 -4.6`} strokeWidth={limb * 0.8} />}
           {/* simple round hands on the closer, expressive figures */}
           {look && !coach && (
             <g fill="#fdfcf8" strokeWidth={fine}>
@@ -402,8 +412,28 @@ function Figure({ mover, x, z, foot, scale, t, whistle, cheer, look }: { mover: 
               <circle cx={arms[1][1][0].toFixed(2)} cy={arms[1][1][1].toFixed(2)} r="1.9" />
             </g>
           )}
+          {/* a recurring player's armband (captain): on the upper left arm */}
+          {look && mover.mark === 'armband' && (() => {
+            const e = arms[0][0];
+            const sx = -6.9, sy = -79;
+            const mx = sx + (e[0] - sx) * 0.42, my = sy + (e[1] - sy) * 0.42;
+            const dx = e[0] - sx, dy = e[1] - sy;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = (-dy / len) * 3.6, ny = (dx / len) * 3.6;
+            const d = `M${(mx + nx).toFixed(2)} ${(my + ny).toFixed(2)} L ${(mx - nx).toFixed(2)} ${(my - ny).toFixed(2)}`;
+            return (
+              <g className="match-figure__armband">
+                <path d={d} stroke={INK} strokeWidth={limb + 2.6} />
+                <path d={d} stroke="#ffd24a" strokeWidth={limb + 0.6} />
+              </g>
+            );
+          })()}
           <g transform={headT || undefined}>
             <circle cx="0" cy="-93" r="10.5" fill="#fdfcf8" strokeWidth={Math.min(3, 8 / s)} />
+            {/* a recurring player's headband */}
+            {look && mover.mark === 'headband' && (
+              <path className="match-figure__headband" d="M-10.2 -99.2 Q 0 -102.6 10.2 -99.2 L 10.4 -96.6 Q 0 -100 -10.4 -96.6 Z" fill="#c0392b" stroke={INK} strokeWidth={fine * 0.8} />
+            )}
             {coach && (
               <g fill={shirt} strokeWidth={fine}>
                 <path d="M-10.6 -96 C -9 -107, 9 -107, 10.6 -96 Z" />

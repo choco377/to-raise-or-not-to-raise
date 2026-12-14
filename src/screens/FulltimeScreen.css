@@ -1,0 +1,66 @@
+/* The end of the match: the clock, the full-time score, the empty field. Builds on MatchScreen.css. */
+
+.fulltime__clock {
+  position: absolute;
+  z-index: 20;
+  top: calc(max(0.6rem, env(safe-area-inset-top)) + 3.6rem);
+  right: max(0.75rem, env(safe-area-inset-right));
+  padding: 0.1rem 0.65rem;
+  font-family: var(--font-hand);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+  background: rgb(29 29 27 / 0.78);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.fulltime__clock[data-visible] {
+  opacity: 1;
+}
+
+.admin-on .fulltime__clock {
+  top: calc(max(0.6rem, env(safe-area-inset-top)) + 7.2rem);
+}
+
+.fulltime__board {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: 18%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 900ms ease;
+  pointer-events: none;
+}
+
+.fulltime__board[data-visible] {
+  opacity: 1;
+}
+
+.fulltime__label {
+  margin: 0;
+  font-family: var(--font-marker);
+  font-size: clamp(1.6rem, 4.6vw, 2.6rem);
+  color: var(--ink);
+  text-shadow: 0 0 14px rgb(251 248 241 / 0.95), 0 0 4px rgb(251 248 241 / 0.9);
+}
+
+/* the same scoreboard as during the match, just larger and centred */
+.fulltime .fulltime__score {
+  position: static;
+  white-space: nowrap;
+  font-size: 1.5rem;
+  padding: 0.35rem 1.1rem;
+}
+
+.fulltime .fulltime__score .match__goals {
+  font-size: 1.8rem;
+}

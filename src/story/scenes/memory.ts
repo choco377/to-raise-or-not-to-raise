@@ -102,7 +102,7 @@ const flat = (o: Look = {}): Look => ({ face: 'flat', ...o });
 
 /** Flag up: the red team walking back; one looks back shaking his head, another holds your eye. AR at x 13.6. */
 export const PRESENT_RED: PresentActor[] = [
-  { id: 'r9', team: 'red', number: 9, height: 1.0, keys: [[0, 16.2, 10.5], [9400, 16.4, 11], [16000, 19.5, 16]], looks: [[0, back]] },
+  { id: 'r9', team: 'red', number: 9, height: 1.0, mark: 'headband', keys: [[0, 16.2, 10.5], [9400, 16.4, 11], [16000, 19.5, 16]], looks: [[0, back]] },
   {
     // looks back over his shoulder, shakes his head slightly, walks on
     id: 'r7', team: 'red', number: 7, height: 0.95,
@@ -115,7 +115,7 @@ export const PRESENT_RED: PresentActor[] = [
     keys: [[0, 12.6, 4.6], [10000, 12.8, 5.0], [11300, 13.0, 5.3], [13200, 13.0, 5.3], [18000, 11.5, 11]],
     looks: [[0, back], [11300, flat({ tilt: 2 })], [13200, back]],
   },
-  { id: 'b4', team: 'blue', number: 4, height: 1.0, keys: [[0, 19.6, 13], [18000, 20.5, 14]], looks: [[0, back]] },
+  { id: 'b4', team: 'blue', number: 4, height: 1.0, mark: 'armband', keys: [[0, 19.6, 13], [18000, 20.5, 14]], looks: [[0, back]] },
   { id: 'b5', team: 'blue', number: 5, height: 0.97, keys: [[0, 14.5, 16.5], [18000, 16, 17]], looks: [[0, back]] },
   { id: 'b3', team: 'blue', number: 3, height: 1.02, keys: [[0, 22, 17.5], [18000, 23, 16.5]], looks: [[0, back]] },
   { id: 'keeper', team: 'blue', role: 'keeper', number: 1, height: 1.06, keys: [[0, 51.3, 30.5]], looks: [[0, flat()]] },
@@ -127,14 +127,14 @@ export const PRESENT_RED: PresentActor[] = [
 /** Flag down: a blue defender walks past you, says one thing, walks on. AR at x 38. */
 export const PRESENT_BLUE: PresentActor[] = [
   {
-    id: 'b4', team: 'blue', number: 4, height: 1.0,
+    id: 'b4', team: 'blue', number: 4, height: 1.0, mark: 'armband',
     keys: [[0, 42.5, 4.6], [9600, 42.5, 4.6], [11200, 39.4, 3.0], [11500, 39.0, 2.9], [12900, 38.2, 2.8], [15000, 33.5, 3.6], [19000, 27, 5]],
     looks: [[0, back], [11100, { face: 'angry', tilt: -2 }], [13000, back]],
   },
   { id: 'b5', team: 'blue', number: 5, height: 0.96, keys: [[0, 44, 12], [18000, 45, 13]], looks: [[0, back]] },
   { id: 'b2', team: 'blue', number: 2, height: 1.04, keys: [[0, 47, 9], [18000, 47.5, 10]], looks: [[0, back]] },
   { id: 'keeper', team: 'blue', role: 'keeper', number: 1, height: 1.06, keys: [[0, 50.6, 30]], looks: [[0, flat({ arms: 'hips' })]] },
-  { id: 'r9', team: 'red', number: 9, height: 1.0, keys: [[0, 30, 15], [18000, 22, 13]], looks: [[0, back]] },
+  { id: 'r9', team: 'red', number: 9, height: 1.0, mark: 'headband', keys: [[0, 30, 15], [18000, 22, 13]], looks: [[0, back]] },
   { id: 'r7', team: 'red', number: 7, height: 0.95, keys: [[0, 24, 10.5], [18000, 17, 9.5]], looks: [[0, back]] },
   { id: 'r11', team: 'red', number: 11, height: 1.05, keys: [[0, 27.5, 18], [18000, 21, 16]], looks: [[0, back]] },
   { id: 'referee', team: 'referee', keys: [[0, 34, 21], [18000, 30, 22]], looks: [[0, back]] },

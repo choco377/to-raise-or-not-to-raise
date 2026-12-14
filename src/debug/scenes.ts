@@ -115,7 +115,34 @@ export const SCENE_GROUPS: SceneGroup[] = [
       { id: 'm2-goal-10', label: 'Second goal scored cutscene (from 1–0)', screen: 'match2', start: 'goal', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'ignore' } } },
     ],
   },
+  {
+    title: 'Second confrontation and full time',
+    entries: [
+      { id: 'c2-A', label: 'Second confrontation — Outcome A (0–0)', screen: 'confrontation2', game: both('raise', 'raise', 'explain') },
+      { id: 'c2-B', label: 'Second confrontation — Outcome B (0–1)', screen: 'confrontation2', game: both('raise', 'down', 'explain') },
+      { id: 'c2-C', label: 'Second confrontation — Outcome C (1–0)', screen: 'confrontation2', game: both('down', 'raise', 'explain') },
+      { id: 'c2-D', label: 'Second confrontation — Outcome D (1–1)', screen: 'confrontation2', game: both('down', 'down', 'explain') },
+      { id: 'c2-explain', label: 'Second explanation', screen: 'confrontation2', start: 'explain', game: both('raise', 'down', 'explain') },
+      { id: 'c2-ignore', label: 'Let it go', screen: 'confrontation2', start: 'ignore', game: both('down', 'down', 'explain') },
+      { id: 'ft-whistle', label: 'Final whistle', screen: 'fulltime', start: 'whistle', game: both('down', 'raise', 'ignore', 'explain') },
+      { id: 'ft-empty', label: 'Empty field and flag', screen: 'fulltime', start: 'empty', game: both('raise', 'down', 'explain', 'ignore') },
+    ],
+  },
 ];
+
+/** Both calls made (and the first confrontation answered), for the scenes after the second call. */
+function both(first: 'raise' | 'down', second: 'raise' | 'down', firstResponse: 'explain' | 'ignore', secondResponse?: 'explain' | 'ignore'): Partial<GameState> {
+  const m1 = first === 'raise' ? raised : keptDown;
+  const score = { red: m1.score.red, blue: m1.score.blue + (second === 'down' ? 1 : 0) };
+  const outcome = first === 'raise' ? (second === 'raise' ? 'A' : 'B') : second === 'raise' ? 'C' : 'D';
+  return {
+    ...slept,
+    match1: m1,
+    confrontation: { team: first === 'raise' ? 'red' : 'blue', lookedAway: false, response: firstResponse },
+    match2: { decision: second, timedOut: false, correct: second === 'raise', responseMs: 1400, score },
+    confrontation2: secondResponse ? { outcome, response: secondResponse } : null,
+  };
+}
 
 export const ALL_SCENES = SCENE_GROUPS.flatMap((g) => g.entries);
 
