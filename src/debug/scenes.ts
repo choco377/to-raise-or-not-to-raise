@@ -102,6 +102,19 @@ export const SCENE_GROUPS: SceneGroup[] = [
       { id: 'minute88-down', label: '88th-minute transition (Red 1–0 Blue)', screen: 'minute88', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'ignore' } } },
     ],
   },
+  {
+    title: 'Second decision (88th minute)',
+    entries: [
+      { id: 'm2-correct', label: 'Second simulation — Previous call correct (0–0)', screen: 'match2', game: { ...slept, match1: raised, confrontation: { team: 'red', lookedAway: false, response: 'explain' } } },
+      { id: 'm2-incorrect', label: 'Second simulation — Previous call incorrect (1–0)', screen: 'match2', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'ignore' } } },
+      { id: 'm2-confirm-raise', label: 'Second decision confirmation (flag raised)', screen: 'match2', start: 'message-raise', game: { ...slept, match1: raised, confrontation: { team: 'red', lookedAway: false, response: 'explain' } } },
+      { id: 'm2-confirm-down', label: 'Second decision confirmation (flag down)', screen: 'match2', start: 'message-down', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'ignore' } } },
+      { id: 'm2-stop-00', label: 'Second flag raised cutscene (from 0–0)', screen: 'match2', start: 'stop', game: { ...slept, match1: raised, confrontation: { team: 'red', lookedAway: false, response: 'explain' } } },
+      { id: 'm2-stop-10', label: 'Second flag raised cutscene (from 1–0)', screen: 'match2', start: 'stop', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'ignore' } } },
+      { id: 'm2-goal-00', label: 'Second goal scored cutscene (from 0–0)', screen: 'match2', start: 'goal', game: { ...slept, match1: raised, confrontation: { team: 'red', lookedAway: false, response: 'explain' } } },
+      { id: 'm2-goal-10', label: 'Second goal scored cutscene (from 1–0)', screen: 'match2', start: 'goal', game: { ...slept, match1: keptDown, confrontation: { team: 'blue', lookedAway: false, response: 'ignore' } } },
+    ],
+  },
 ];
 
 export const ALL_SCENES = SCENE_GROUPS.flatMap((g) => g.entries);

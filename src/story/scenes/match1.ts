@@ -170,3 +170,40 @@ export const WHISTLE_AT = 1500;
 
 export const GOAL_LINE = 52.5;
 export const PITCH_WIDTH = 68;
+
+/* ---------------- an offside incident, as the match screen plays it ---------------- */
+
+/** Everything the match screen needs to play one offside incident from the touchline. */
+export interface Incident {
+  id: 'match1' | 'match2';
+  T: { playStart: number; pass: number; touch: number; end: number };
+  movers: Mover[];
+  /** Carried by the 'passer' until the pass, played through to the 'receiver'. */
+  ball: { carryOffset: [number, number]; pass: [number, number]; touch: [number, number] };
+  /** Who attacks (toward x = +52.5) and who defends that goal. */
+  attackers: 'red' | 'blue';
+  defenders: 'red' | 'blue';
+  decisionWindowMs: number;
+  /** How far the head may turn toward the goal (degrees): keeps the penalty area just out of frame. */
+  maxYawGoal?: number;
+  stopShot: Shot;
+  flagUpAt: number;
+  whistleAt: number;
+  goalShot: Shot;
+  goalAt: number;
+}
+
+export const MATCH1: Incident = {
+  id: 'match1',
+  T,
+  movers: LIVE_MOVERS,
+  ball: LIVE_BALL,
+  attackers: 'red',
+  defenders: 'blue',
+  decisionWindowMs: MATCH1_SETTINGS.decisionWindowMs,
+  stopShot: STOP_SHOT,
+  flagUpAt: FLAG_UP_AT,
+  whistleAt: WHISTLE_AT,
+  goalShot: GOAL_SHOT,
+  goalAt: GOAL_AT,
+};

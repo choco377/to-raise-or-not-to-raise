@@ -42,6 +42,7 @@ npm run preview  # preview the production build
 | Sound (generated in the browser: whistle, footsteps, crowd, voices, heartbeat) and the mute button | `src/audio/sound.ts`, `src/components/SoundToggle.tsx` |
 | The memory of the first call, and its aftermath | `src/screens/MemoryScreen.tsx` + `.css`; wording, timing, staging in `src/story/scenes/memory.ts` |
 | The 88th-minute time skip (score) | `src/screens/Minute88Screen.tsx` + `.css` |
+| The second decision: wording, play, timing, cutscenes | `src/screens/Match2Screen.tsx`, `src/story/scenes/match2.ts` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
 | After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
@@ -150,6 +151,22 @@ npm run preview  # preview the production build
    turns as he passes — "That was a horrible call." — and walks on; "Yeah. I know." A quiet
    moment, "Back to the game.", then **88th minute** with the score (Red 0–0 Blue / Red 1–0
    Blue). About 19 s in all; timings in `MEMORY_T`. Nothing says right or wrong.
+8. **The second decision (88th minute).** After the card, on its own. The teams have changed
+   ends, so Blue attacks toward the same goal and your touchline view is the same. A blue
+   player dribbles forward, a teammate makes a diagonal run, and the red defender tracking
+   him steps up just as he accelerates past; the through ball is played at almost exactly
+   that moment (at the pass the receiver is 15 cm beyond the defender — the game never says
+   which way it was). If your first call was wrong, "You made the wrong call last time."
+   appears near the bottom shortly before the pass. The heartbeat and the crowd build as the
+   attack develops. A 4.5 s window (`MATCH2_SETTINGS`), then the same confirmation and
+   consequences sequence. Flag up: the flag, the whistle; the blue attacker stops and turns
+   to you; the red defender, relieved. Flag down / time out: the attacker carries on, the red
+   keeper dives, Blue scores and celebrates, a red defender turns to you. The score follows
+   both calls (Red–Blue: 0–0, 0–1, 1–0 or 1–1). Saved in `game.match2` (decision, timed out,
+   correct, response time, score). It stops there for now.
+
+   Both decisions run on the same screen (`src/screens/IncidentScreen.tsx`); each incident is
+   described in `src/story/scenes/match1.ts` (`MATCH1`) and `match2.ts` (`MATCH2`).
 
 All pacing is in `src/story/scenes/nightBefore.timing.ts` and `morning.timing.ts`; all wording is in `src/story/scenes/`. "Back to title" is always
 available; leaving mid-scene cancels pending timers and stops the feed animation.

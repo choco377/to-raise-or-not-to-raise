@@ -53,7 +53,8 @@ export default function AdminPanel({ screen, start, entryId, game, onJump, onRes
 
   const m = game.match1;
   const c = game.confrontation;
-  const score = m ? `Red ${m.score.red} – ${m.score.blue} Blue` : 'Red 0 – 0 Blue (no match yet)';
+  const sc = game.match2?.score ?? m?.score;
+  const score = sc ? `Red ${sc.red} – ${sc.blue} Blue` : 'Red 0 – 0 Blue (no match yet)';
 
   return (
     <div className="admin" data-open={open || undefined} data-sfx="none">
@@ -82,6 +83,9 @@ export default function AdminPanel({ screen, start, entryId, game, onJump, onRes
             </div>
             <div>
               <b>First call:</b> {m ? `${m.decision === 'raise' ? 'flag raised' : 'flag kept down'}${m.timedOut ? ' (time ran out)' : ''} · ${m.correct ? 'correct' : 'incorrect'}` : '—'}
+            </div>
+            <div>
+              <b>Second call:</b> {game.match2 ? `${game.match2.decision === 'raise' ? 'flag raised' : 'flag kept down'}${game.match2.timedOut ? ' (time ran out)' : ` after ${(game.match2.responseMs / 1000).toFixed(1)} s`} · ${game.match2.correct ? 'correct' : 'incorrect'}` : '—'}
             </div>
             <div>
               <b>Confrontation:</b> {c ? `${c.team} team · looked away: ${c.lookedAway ? 'yes' : 'no'} · response: ${c.response ?? '—'}` : '—'}

@@ -1,13 +1,20 @@
+import { useEffect } from 'react';
 import BackToTitle from '../components/BackToTitle';
+import { useTimers } from '../hooks/useTimers';
 import type { ScreenProps } from './types';
 import './Minute88Screen.css';
 
-/**
- * The time skip to the 88th minute, with the score as it stands after the first call.
- * (The second offside decision will follow from here.)
- */
+/** How long the card stays before the second decision begins (ms). */
+export const MINUTE88_HOLD_MS = 2800;
+
+/** The time skip to the 88th minute, with the score as it stands after the first call; then the second decision. */
 export default function Minute88Screen({ goTo, game }: ScreenProps) {
   const score = game.match1?.score ?? { red: 0, blue: 0 };
+  const schedule = useTimers();
+  useEffect(() => {
+    schedule(() => goTo('match2'), MINUTE88_HOLD_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [schedule]);
   return (
     <main className="scene scene--dark minute88">
       <BackToTitle onClick={() => goTo('title')} />

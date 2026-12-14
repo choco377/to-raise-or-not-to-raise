@@ -19,6 +19,18 @@ export interface Match1Result {
   score: { red: number; blue: number };
 }
 
+/** The second incident (88th minute): a very close call. */
+export interface Match2Result {
+  decision: 'raise' | 'down';
+  timedOut: boolean;
+  /** Matches the offside call made from the positions at the pass. */
+  correct: boolean;
+  /** From the pass to your call (ms); the whole window if time ran out. */
+  responseMs: number;
+  /** The score after both decisions. */
+  score: { red: number; blue: number };
+}
+
 /** After the first call: who came at you, and how you responded. */
 export interface ConfrontationResult {
   /** The team that confronted you (red if the flag went up, blue if it stayed down). */
@@ -38,6 +50,8 @@ export interface GameState {
   match1: Match1Result | null;
   /** null until the confrontation after the first call begins. */
   confrontation: ConfrontationResult | null;
+  /** null until the second decision is made. */
+  match2: Match2Result | null;
 }
 
 export const INITIAL_GAME_STATE: GameState = {
@@ -45,4 +59,5 @@ export const INITIAL_GAME_STATE: GameState = {
   fieldIntroSeen: false,
   match1: null,
   confrontation: null,
+  match2: null,
 };

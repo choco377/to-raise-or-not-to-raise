@@ -228,6 +228,8 @@ export interface Look {
   lean?: number;
   /** Head tilt (degrees; small). */
   tilt?: number;
+  /** The whole body leaning over (degrees): a goalkeeper's dive. */
+  rotate?: number;
   /** Jumping up and down (celebrating): 0–1. */
   bob?: number;
   /** Talking: the mouth moves (and the head comes forward a little). */
@@ -383,12 +385,12 @@ function Figure({ mover, x, z, foot, scale, t, whistle, cheer, look }: { mover: 
   const talkOpen = !!look?.talk && Math.sin(t / 55 + seed) > -0.2;
   const back = !!look?.back;
   const numberText = mover.number !== undefined && look ? String(mover.number) : null;
-  const kit: Kit = coach ? { shirt, shorts: shirt } : mover.role === 'keeper' ? KITS.keeper : KITS[mover.team] ?? KITS.red;
+  const kit: Kit = coach ? { shirt, shorts: shirt } : mover.role === 'keeper' ? (mover.team === 'red' ? KITS.keeperRed : KITS.keeper) : KITS[mover.team] ?? KITS.red;
   const headT = [shakeX ? `translate(${shakeX.toFixed(2)} 0)` : '', nod ? `translate(0 ${nod.toFixed(2)})` : '', tilt ? `rotate(${tilt.toFixed(2)} 0 -83)` : ''].join(' ').trim();
   return (
     <g className="match-figure" data-id={mover.id} data-x={x.toFixed(2)} data-depth={foot[2].toFixed(1)} data-arms={look ? armsKind : undefined} data-face={look?.face && !back ? look.face : undefined} data-back={back || undefined} transform={`translate(${foot[0].toFixed(1)} ${(foot[1] - bobPx).toFixed(1)})`}>
       <ellipse cx="0" cy={bobPx.toFixed(1)} rx={(s * 22).toFixed(2)} ry={(s * 6).toFixed(2)} fill="#2f5a2c" opacity="0.3" />
-      <g transform={`scale(${(s * facing).toFixed(4)} ${s.toFixed(4)})`} fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
+      <g transform={`scale(${(s * facing).toFixed(4)} ${s.toFixed(4)})${look?.rotate ? ` rotate(${(look.rotate * smooth((t - since) / 260)).toFixed(1)} 0 -40)` : ''}`} fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
         <Legs legs={legs} kit={kit} limb={limb} fine={fine} trousers={coach ? '#3a3d44' : undefined} />
         {/* the upper body leans in toward you a little */}
         <g transform={lean > 0.005 ? `translate(0 -48) scale(${(1 + lean * 0.07).toFixed(3)}) translate(0 ${(48 + lean * 2.5).toFixed(2)})` : undefined}>

@@ -158,5 +158,6 @@ export const KITS: Record<string, Kit> = {
   red: { shirt: '#d9534f', shorts: '#fbf7ee' },
   blue: { shirt: '#4a7fd4', shorts: '#23407a' },
   keeper: { shirt: '#2f5fae', shorts: '#22301f' },
+  keeperRed: { shirt: '#e0a526', shorts: '#22301f' }, // Red's goalkeeper: a different colour from both teams
   referee: { shirt: '#2b2e35', shorts: '#2b2e35' },
 };

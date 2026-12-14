@@ -305,3 +305,27 @@
   top: calc(max(0.6rem, env(safe-area-inset-top)) + 2.9rem);
   right: max(0.75rem, env(safe-area-inset-right));
 }
+
+/* (second decision, after a wrong first call) a thought near the bottom of the view, before the pass */
+.match__pressure {
+  position: absolute;
+  z-index: 19;
+  left: 50%;
+  bottom: calc(max(0.6rem, env(safe-area-inset-bottom)) + 7.4rem);
+  width: min(calc(100% - 2rem), 34rem);
+  margin: 0;
+  translate: -50% 0;
+  text-align: center;
+  font-family: var(--font-marker);
+  font-size: clamp(1.2rem, 3.2vw, 1.8rem);
+  line-height: 1.2;
+  color: var(--ink);
+  text-shadow: 0 0 12px rgb(251 248 241 / 0.95), 0 0 4px rgb(251 248 241 / 0.9);
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+
+.match__pressure[data-visible] {
+  opacity: 1;
+}

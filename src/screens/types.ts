@@ -16,7 +16,8 @@ export type ScreenId =
   | 'match' // the first match decision ("Skip", "Start Match")
   | 'confrontation' // after the first call: the players and coaches, and your response
   | 'memory' // "Try to remember what happened.": the memory of the first call, and its aftermath
-  | 'minute88'; // the time skip to the 88th minute (the second decision follows)
+  | 'minute88' // the time skip to the 88th minute, then on to:
+  | 'match2'; // the second decision (Blue attacks)
 
 /** Props every screen receives from App. */
 export interface ScreenProps {

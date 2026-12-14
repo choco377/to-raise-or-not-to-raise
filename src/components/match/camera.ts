@@ -1,4 +1,4 @@
-import { LIVE_MOVERS, type Shot } from '../../story/scenes/match1';
+import { MATCH1, type Incident, type Shot } from '../../story/scenes/match1';
 import { liveBallAt, moverAt } from './world';
 
 /**
@@ -30,14 +30,14 @@ const MAX_YAW_BACK = (20 * Math.PI) / 180; // turning back toward the passer
 const MAX_YAW_GOAL = (7 * Math.PI) / 180; // turning toward the goal (so the penalty area and goal stay just out of frame)
 const RM = { x: 3, z: STAND_Z - 3 }; // reduced motion: one steady view
 
-const defender = LIVE_MOVERS.find((m) => m.role === 'secondLast')!;
-const receiver = LIVE_MOVERS.find((m) => m.role === 'receiver')!;
 
 const deg = (d: number) => (d * Math.PI) / 180;
 const focal = (W: number, hfov: number) => W / 2 / Math.tan(deg(hfov / 2));
 
 /** Where the live camera is and where it looks, at scene time t. */
-export function cameraAt(t: number, reducedMotion: boolean): CamState {
+export function cameraAt(t: number, reducedMotion: boolean, inc: Incident = MATCH1): CamState {
+  const defender = inc.movers.find((m) => m.role === 'secondLast')!;
+  const receiver = inc.movers.find((m) => m.role === 'receiver')!;
   if (reducedMotion) {
     // no tracking, no bob: one steady, wider view that holds the whole play
     return { x: RM.x, z: RM.z, h: EYE, yaw: 0 };
@@ -45,10 +45,11 @@ export function cameraAt(t: number, reducedMotion: boolean): CamState {
   // keep in line with the second-last defender (a short lag reads as running alongside)
   const x = moverAt(defender, t - 220)[0];
   // turn the head gently toward the action: midway between the ball and the runner (slightly lagged)
-  const ball = liveBallAt(t - 300);
+  const ball = liveBallAt(t - 300, inc);
   const runner = moverAt(receiver, t - 300);
   const aimX = (ball[0] + runner[0]) / 2;
-  const yaw = Math.max(-MAX_YAW_BACK, Math.min(MAX_YAW_GOAL, Math.atan2(aimX - x, 14 - STAND_Z)));
+  const maxGoal = inc.maxYawGoal !== undefined ? (inc.maxYawGoal * Math.PI) / 180 : MAX_YAW_GOAL;
+  const yaw = Math.max(-MAX_YAW_BACK, Math.min(maxGoal, Math.atan2(aimX - x, 14 - STAND_Z)));
   // a very small bob while moving (≈ 2 cm), scaled by how fast the camera travels
   const speed = Math.abs(moverAt(defender, t - 170)[0] - moverAt(defender, t - 270)[0]) * 10; // m/s
   const bob = 0.02 * Math.min(1, speed / 5) * Math.sin((t / 1000) * Math.PI * 2 * 2.6);

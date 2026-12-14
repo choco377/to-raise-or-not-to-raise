@@ -62,7 +62,7 @@ export default function App() {
   return (
     // data-match1 / data-confrontation mirror the saved results (no visible effect; handy for checking it was saved)
     <>
-      <div className="screen-frame" ref={frameRef} key={`${screen}:${run}`} data-match1={game.match1 ? JSON.stringify(game.match1) : undefined} data-confrontation={game.confrontation ? JSON.stringify(game.confrontation) : undefined}>
+      <div className="screen-frame" ref={frameRef} key={`${screen}:${run}`} data-match1={game.match1 ? JSON.stringify(game.match1) : undefined} data-confrontation={game.confrontation ? JSON.stringify(game.confrontation) : undefined} data-match2={game.match2 ? JSON.stringify(game.match2) : undefined}>
         <Screen goTo={goTo} game={game} updateGame={updateGame} newGame={newGame} start={start} />
       </div>
       {DEBUG && (
