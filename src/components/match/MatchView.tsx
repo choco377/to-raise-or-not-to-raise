@@ -383,7 +383,7 @@ function Figure({ mover, x, z, foot, scale, t, whistle, cheer, look }: { mover: 
   const talkOpen = !!look?.talk && Math.sin(t / 55 + seed) > -0.2;
   const back = !!look?.back;
   const numberText = mover.number !== undefined && look ? String(mover.number) : null;
-  const kit: Kit = coach ? { shirt, shorts: shirt, socks: shirt } : mover.role === 'keeper' ? KITS.keeper : KITS[mover.team] ?? KITS.red;
+  const kit: Kit = coach ? { shirt, shorts: shirt } : mover.role === 'keeper' ? KITS.keeper : KITS[mover.team] ?? KITS.red;
   const headT = [shakeX ? `translate(${shakeX.toFixed(2)} 0)` : '', nod ? `translate(0 ${nod.toFixed(2)})` : '', tilt ? `rotate(${tilt.toFixed(2)} 0 -83)` : ''].join(' ').trim();
   return (
     <g className="match-figure" data-id={mover.id} data-x={x.toFixed(2)} data-depth={foot[2].toFixed(1)} data-arms={look ? armsKind : undefined} data-face={look?.face && !back ? look.face : undefined} data-back={back || undefined} transform={`translate(${foot[0].toFixed(1)} ${(foot[1] - bobPx).toFixed(1)})`}>

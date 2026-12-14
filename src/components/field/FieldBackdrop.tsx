@@ -144,7 +144,7 @@ const POSES: Record<Pose, { legs: [Leg, Leg]; arms: [Arm, Arm] }> = {
   'arms-crossed': { legs: [[[-3, -50], [-5, -25], [-7, 0]], [[3, -50], [5, -25], [7, 0]]], arms: [[[-12, -65], [7.5, -63]], [[12, -67], [-7.5, -65]]] },
 };
 
-const kitFor = (shirt: string): Kit => (shirt === RED ? KITS.red : shirt === BLUE ? KITS.blue : shirt === REF ? KITS.referee : { shirt, shorts: shirt, socks: shirt });
+const kitFor = (shirt: string): Kit => (shirt === RED ? KITS.red : shirt === BLUE ? KITS.blue : shirt === REF ? KITS.referee : { shirt, shorts: shirt });
 
 function Figure({ person }: { person: Person }) {
   const s = (person.coach ? 0.42 : 0.38) * depth(person.y);

@@ -12,7 +12,6 @@ export type Pt = [number, number];
 export interface Kit {
   shirt: string;
   shorts: string;
-  socks: string;
 }
 
 const INK = '#22301f';
@@ -29,7 +28,7 @@ const unit = (a: Pt): Pt => mul(a, 1 / len(a));
 const perp = (a: Pt): Pt => [-a[1], a[0]];
 const f = (p: Pt) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
 
-/* ---------- legs, socks, boots and shorts ---------- */
+/* ---------- legs, boots and shorts ---------- */
 
 /** One leg: hip → knee → foot (the knee may sit on the straight line for a straight leg). */
 export type Leg = [Pt, Pt, Pt];
@@ -65,20 +64,13 @@ export function Legs({ legs, kit, limb, fine, trousers }: { legs: [Leg, Leg]; ki
   const shorts = `M-8.4 -58 L 8.4 -58 Q 9.6 -54 ${f(R.outer)} L ${f(R.inner)} Q 0 -44 ${f(L.inner)} L ${f(L.outer)} Q -9.6 -54 -8.4 -58 Z`;
   return (
     <g>
-      {legs.map((l, i) => {
-        // socks on the lower leg, then a boot
-        const shin = sub(l[2], l[1]);
-        const a = add(l[1], mul(shin, 0.42));
-        const b = add(l[1], mul(shin, 0.93));
-        return (
-          <g key={i}>
-            <path d={`M${f(l[0])} L ${f(l[1])} L ${f(l[2])}`} stroke={INK} strokeWidth={limb} fill="none" />
-            <path d={`M${f(a)} L ${f(b)}`} stroke={INK} strokeWidth={limb + 3} fill="none" />
-            <path d={`M${f(a)} L ${f(b)}`} stroke={kit.socks} strokeWidth={limb + 0.9} fill="none" />
-            <ellipse cx={l[2][0]} cy={l[2][1] - 1} rx="4.4" ry="2.2" fill={INK} stroke="none" />
-          </g>
-        );
-      })}
+      {legs.map((l, i) => (
+        // plain stick legs below the shorts, then a boot
+        <g key={i}>
+          <path d={`M${f(l[0])} L ${f(l[1])} L ${f(l[2])}`} stroke={INK} strokeWidth={limb} fill="none" />
+          <ellipse cx={l[2][0]} cy={l[2][1] - 1} rx="4.4" ry="2.2" fill={INK} stroke="none" />
+        </g>
+      ))}
       <path d={shorts} fill={kit.shorts} stroke={INK} strokeWidth={fine} strokeLinejoin="round" />
       <path d="M0 -52.5 L 0 -47" stroke={INK} strokeWidth={fine * 0.6} opacity="0.5" fill="none" />
     </g>
@@ -163,8 +155,8 @@ export function Upper({
 
 /** Kits for each side. */
 export const KITS: Record<string, Kit> = {
-  red: { shirt: '#d9534f', shorts: '#fbf7ee', socks: '#d9534f' },
-  blue: { shirt: '#4a7fd4', shorts: '#23407a', socks: '#4a7fd4' },
-  keeper: { shirt: '#2f5fae', shorts: '#22301f', socks: '#2f5fae' },
-  referee: { shirt: '#2b2e35', shorts: '#2b2e35', socks: '#2b2e35' },
+  red: { shirt: '#d9534f', shorts: '#fbf7ee' },
+  blue: { shirt: '#4a7fd4', shorts: '#23407a' },
+  keeper: { shirt: '#2f5fae', shorts: '#22301f' },
+  referee: { shirt: '#2b2e35', shorts: '#2b2e35' },
 };
