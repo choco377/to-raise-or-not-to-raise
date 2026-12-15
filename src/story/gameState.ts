@@ -47,6 +47,12 @@ export interface Confrontation2Result {
   response: 'explain' | 'ignore' | null;
 }
 
+/** The ending: what you remembered more clearly, and the audience's answer to the reflection. */
+export interface EpilogueResult {
+  remembered: 'positions' | 'dialogue' | null;
+  judged: 'yes' | 'unsure' | null;
+}
+
 export interface GameState {
   /** null until the player chooses in scene 1. */
   nightBefore: NightBeforeChoice | null;
@@ -60,6 +66,8 @@ export interface GameState {
   match2: Match2Result | null;
   /** null until the second confrontation begins. */
   confrontation2: Confrontation2Result | null;
+  /** null until the ending's first choice. */
+  epilogue: EpilogueResult | null;
 }
 
 export const INITIAL_GAME_STATE: GameState = {
@@ -69,4 +77,5 @@ export const INITIAL_GAME_STATE: GameState = {
   confrontation: null,
   match2: null,
   confrontation2: null,
+  epilogue: null,
 };

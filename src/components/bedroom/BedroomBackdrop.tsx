@@ -3,6 +3,10 @@ import './BedroomBackdrop.css';
 interface BedroomBackdropProps {
   /** 'night' (scene 1) or 'day' (waking up late). Same room, different light. */
   time?: 'night' | 'day';
+  /** Later that night (the ending): the phone lies dark on the nightstand; the flag leans against the wall. */
+  later?: boolean;
+  /** 'nightstand': centre the view a little to the right (for narrow screens, so the nightstand stays in view). */
+  focus?: 'room' | 'nightstand';
 }
 
 /**
@@ -16,15 +20,21 @@ interface BedroomBackdropProps {
  * middle (0…800); the bookshelf and door at the sides only show on wide
  * screens. Narrow screens crop the sides, so keep important things central.
  */
-export default function BedroomBackdrop({ time = 'night' }: BedroomBackdropProps) {
+export default function BedroomBackdrop({ time = 'night', later = false, focus = 'room' }: BedroomBackdropProps) {
   const night = time === 'night';
   return (
     <svg
       className={`bedroom__backdrop bedroom__backdrop--${time}`}
-      viewBox="-200 0 1200 600"
+      viewBox={focus === 'nightstand' ? '-40 0 1200 600' : '-200 0 1200 600'}
       preserveAspectRatio="xMidYMid slice"
       role="img"
-      aria-label={night ? 'A dark bedroom at night, seen from bed' : 'The same bedroom in morning daylight, seen from bed'}
+      aria-label={
+        later
+          ? 'The same dark bedroom, later that night: the phone lies dark on the nightstand and the flag leans against the wall'
+          : night
+            ? 'A dark bedroom at night, seen from bed'
+            : 'The same bedroom in morning daylight, seen from bed'
+      }
     >
       <defs>
         {/* same hand-drawn wobble as the title flag */}
@@ -40,6 +50,12 @@ export default function BedroomBackdrop({ time = 'night' }: BedroomBackdropProps
           <circle cx="304" cy="112" r="21" fill="#fff" />
           <circle cx="314" cy="104" r="18" fill="#000" />
         </mask>
+        {/* the flag's checks, muted by the dark */}
+        <pattern id="bedroom-flag-checks" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="12" height="12" fill="var(--room-flag-b)" />
+          <rect width="6" height="6" fill="var(--room-flag-a)" />
+          <rect x="6" y="6" width="6" height="6" fill="var(--room-flag-a)" />
+        </pattern>
         <radialGradient id="bedroom-vignette" cx="50%" cy="62%" r="70%">
           <stop offset="0.45" stopColor="#05060b" stopOpacity="0" />
           <stop offset="1" stopColor="#05060b" stopOpacity="0.6" />
@@ -142,6 +158,27 @@ export default function BedroomBackdrop({ time = 'night' }: BedroomBackdropProps
           <path d="M694 286 L 695 300" fill="none" strokeWidth="5" />
           <path d="M668 238 L 722 236 L 734 286 L 656 288 Z" fill="var(--room-lamp)" />
         </g>
+
+        {later && (
+          <g data-part="phone-resting">
+            {/* lying flat beside the lamp, screen off */}
+            <path d="M636 291 L 680 289.5 L 686 296.5 L 640 298.5 Z" fill="#0b0d14" strokeWidth="2.5" />
+            <path d="M646 293.4 L 668 292.6" fill="none" stroke="rgb(150 165 205 / 0.3)" strokeWidth="1.5" />
+          </g>
+        )}
+
+        {later && (
+          <g data-part="flag-leaning">
+            {/* the assistant referee flag, leaning against the wall: pole, grip, the cloth hanging from the top */}
+            <path d="M606 246 L 624 432" fill="none" stroke="#08090d" strokeWidth="5" />
+            <path d="M616 350 L 622 349 L 630 424 L 623 425 Z" fill="#08090d" strokeWidth="2.5" />
+            <path
+              d="M607 250 C 594 256, 578 252, 562 259 C 560 278, 565 296, 559 314 C 576 309, 594 314, 612 307 Z"
+              fill="url(#bedroom-flag-checks)"
+              strokeWidth="2.5"
+            />
+          </g>
+        )}
 
         <g data-part="bed-footboard">
           <path d="M30 424 L 770 414 L 772 456 L 28 464 Z" fill="var(--room-wood)" />

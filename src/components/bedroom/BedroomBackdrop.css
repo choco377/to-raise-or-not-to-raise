@@ -23,6 +23,8 @@
   --room-book-b: #3d5560;
   --room-book-c: #5a4a52;
   --room-jersey: #6f6a45; /* a yellow referee jersey, in the dark */
+  --room-flag-a: #a4612f; /* the flag's orange, in the dark */
+  --room-flag-b: #a89257; /* and its yellow */
 }
 
 .bedroom__backdrop--day {
@@ -46,6 +48,8 @@
   --room-book-b: #7fb7a6;
   --room-book-c: #e8c46a;
   --room-jersey: #f4cf4f; /* the referee jersey, bright in daylight */
+  --room-flag-a: #ff7900;
+  --room-flag-b: #ffd45c;
 }
 
 /* daylight needs much less edge darkening */

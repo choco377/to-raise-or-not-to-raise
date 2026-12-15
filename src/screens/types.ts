@@ -19,7 +19,10 @@ export type ScreenId =
   | 'minute88' // the time skip to the 88th minute, then on to:
   | 'match2' // the second decision (Blue attacks)
   | 'confrontation2' // after the second call: shaped by both calls
-  | 'fulltime'; // the final whistle, the field emptying, your flag
+  | 'fulltime' // the final whistle, the field emptying, your flag
+  | 'later' // later that night: the bedroom, "What do you remember more clearly?"
+  | 'narrative' // the personal narrative, the audience reflection, the final question
+  | 'ending'; // the flag and the six-word memoir; Play Again
 
 /** Props every screen receives from App. */
 export interface ScreenProps {

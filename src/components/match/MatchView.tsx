@@ -346,7 +346,7 @@ function FaceMarks({ face, talkOpen, sw }: { face: Face; talkOpen: boolean; sw: 
   );
 }
 
-function Figure({ mover, x, z, foot, scale, t, whistle, cheer, look }: { mover: Mover; x: number; z: number; foot: P3; scale: number; t: number; whistle: boolean; cheer: boolean; look?: Look }) {
+export function Figure({ mover, x, z, foot, scale, t, whistle, cheer, look }: { mover: Mover; x: number; z: number; foot: P3; scale: number; t: number; whistle: boolean; cheer: boolean; look?: Look }) {
   // running: legs and arms swing with distance covered, so they stop when the player stops
   const prevPos: V2 = moverAt(mover, t - 120);
   const speed = Math.hypot(x - prevPos[0], z - prevPos[1]) / 0.12; // m/s

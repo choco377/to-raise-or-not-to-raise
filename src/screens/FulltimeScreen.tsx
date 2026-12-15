@@ -35,7 +35,7 @@ const clockText = (secs: number) => {
 /**
  * The end of the match: the clock runs on, the final whistle, handshakes and benches, the
  * full-time score, the field emptying; then, alone on the touchline, the view lowers to the
- * flag in your hand, holds, and fades to black.
+ * flag in your hand, holds, and fades to black; then later that night.
  */
 export default function FulltimeScreen({ goTo, game, start }: ScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
@@ -125,6 +125,12 @@ export default function FulltimeScreen({ goTo, game, start }: ScreenProps) {
   const boardShown = m >= T.boardFrom && m < T.boardTo;
   const fade = smooth((m - (T.lowerFrom + T.lowerMs + T.holdMs)) / T.fadeMs);
   const phase = m < T.whistleAt ? 'play' : m < T.emptyFrom ? 'whistle' : m < T.lowerFrom ? 'emptying' : m < T.lowerFrom + T.lowerMs + T.holdMs ? 'flag' : m < endAt ? 'fade' : 'end';
+  // after the fade to black: later that night
+  const ended = phase === 'end';
+  useEffect(() => {
+    if (ended) goTo('later');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ended]);
   const drawn = FT_CAST.filter((a) => {
     // gone once they're well off the far side
     const p = along(a.keys, m);

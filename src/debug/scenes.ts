@@ -23,6 +23,8 @@ export interface SceneGroup {
 const slept: Partial<GameState> = { nightBefore: 'sleep', fieldIntroSeen: true };
 const raised: Match1Result = { decision: 'raise', timedOut: false, correct: true, score: { red: 0, blue: 0 } };
 const keptDown: Match1Result = { decision: 'down', timedOut: false, correct: false, score: { red: 1, blue: 0 } };
+/** The whole match played (for the ending's scenes). */
+const afterward: Partial<GameState> = { ...both('down', 'down', 'explain', 'ignore'), epilogue: { remembered: 'dialogue', judged: null } };
 
 export const SCENE_GROUPS: SceneGroup[] = [
   {
@@ -126,6 +128,20 @@ export const SCENE_GROUPS: SceneGroup[] = [
       { id: 'c2-ignore', label: 'Let it go', screen: 'confrontation2', start: 'ignore', game: both('down', 'down', 'explain') },
       { id: 'ft-whistle', label: 'Final whistle', screen: 'fulltime', start: 'whistle', game: both('down', 'raise', 'ignore', 'explain') },
       { id: 'ft-empty', label: 'Empty field and flag', screen: 'fulltime', start: 'empty', game: both('raise', 'down', 'explain', 'ignore') },
+    ],
+  },
+  {
+    title: 'Ending',
+    entries: [
+      { id: 'later', label: 'Later that night', screen: 'later', game: both('down', 'down', 'explain', 'ignore') },
+      { id: 'later-question', label: 'What do you remember?', screen: 'later', start: 'question', game: both('down', 'down', 'explain', 'ignore') },
+      { id: 'later-positions', label: 'Memory — Player positions', screen: 'later', start: 'positions', game: both('raise', 'down', 'explain', 'explain') },
+      { id: 'later-dialogue', label: 'Memory — Dialogue', screen: 'later', start: 'dialogue', game: both('down', 'down', 'explain', 'ignore') },
+      ...[1, 2, 3, 4, 5].map((n) => ({ id: `story-p${n}`, label: `Personal narrative — Passage ${n}`, screen: 'narrative' as const, start: `p${n}`, game: afterward })),
+      { id: 'story-reflect', label: 'Audience reflection', screen: 'narrative', start: 'reflect', game: afterward },
+      { id: 'story-final', label: 'Final question', screen: 'narrative', start: 'final', game: afterward },
+      { id: 'memoir', label: 'Six-word memoir', screen: 'ending', game: afterward },
+      { id: 'memoir-done', label: 'Ending screen', screen: 'ending', start: 'done', game: afterward },
     ],
   },
 ];

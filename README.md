@@ -45,6 +45,10 @@ npm run preview  # preview the production build
 | The second decision: wording, play, timing, cutscenes | `src/screens/Match2Screen.tsx`, `src/story/scenes/match2.ts` |
 | The second confrontation (four outcomes, your response) | `src/screens/Confrontation2Screen.tsx`; wording, cast, timing in `src/story/scenes/confrontation2.ts` |
 | Full time: clock, final whistle, handshakes, score, empty field, flag, fade | `src/screens/FulltimeScreen.tsx` + `.css`; timing and staging in `src/story/scenes/fulltime.ts` |
+| The ending's wording (personal passages, reflection, memoir) and timing | `src/story/scenes/ending.ts` |
+| Later that night (bedroom, the two memories) | `src/screens/LaterScreen.tsx` + `.css`; the room's phone and flag in `BedroomBackdrop` (`later`) |
+| The personal narrative, reflection, final question | `src/screens/NarrativeScreen.tsx` + `.css`; drawings in `src/components/ending/` |
+| The six-word memoir and Play Again | `src/screens/EndingScreen.tsx` + `.css` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
 | After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
@@ -190,9 +194,34 @@ npm run preview  # preview the production build
    their benches, where the coaches gather them. The full-time score appears on the same
    scoreboard ("Full time", Red x–y Blue; a draw is just a draw). The field empties and the
    crowd thins to a quiet ambience; you're alone on the touchline, the view lowers to the flag
-   in your hand, holds about 3 s and slowly fades to black. It stops there for now. Timing
-   and staging in `src/story/scenes/fulltime.ts` (`FULLTIME_T`), screen
-   `src/screens/FulltimeScreen.tsx`.
+   in your hand, holds about 3 s and slowly fades to black. Timing and staging in
+   `src/story/scenes/fulltime.ts` (`FULLTIME_T`), screen `src/screens/FulltimeScreen.tsx`.
+11. **Later that night.** About 2 s of black (the last of the crowd fading out), "Later that
+   night.", then the same bedroom from the opening: the phone lies dark on the nightstand, the
+   flag leans against the wall, quiet night sounds (room tone, a cricket now and then). On
+   narrow screens the view is centred a little further right so the nightstand stays in view.
+   "What do you remember more clearly?" — **The position of the players.** (two blurred
+   fragments of the second play: the passer on the ball, then the runner and the defender side
+   by side; gone before the pass, so the call stays unresolved) or **What they said to you.**
+   (two or three lines this playthrough actually heard, faint against the darkened room, with
+   muffled voices; chosen in `rememberedLines()`). Both return to the room; then the room fades
+   into the title screen's paper. `src/screens/LaterScreen.tsx`.
+12. **In my own words.** On paper, with the title flag: "I referee soccer games almost every
+   weekend.", then five passages, each with a small drawing (the flag going up with players in
+   the distance; the same player from the first confrontation, frustrated and then giving a
+   thumbs-up; me alone on the touchline as the players walk away; an unfinished "…" bubble
+   fading; then nothing but the words and the flag). Click / tap / → to go on, the arrow at the
+   bottom left (or ←) to go back; nothing has to finish first. Then "Have you ever been judged
+   by a single moment?" — Yes. / I'm not sure. — a follow-up, a few seconds to think, and the
+   final question, which stays until you go on. `src/screens/NarrativeScreen.tsx`, drawings in
+   `src/components/ending/EndingArt.tsx`.
+13. **The end.** The title flag, "You can't make both sides happy." appearing word by word,
+   then a small **Play Again** (clears every choice and returns to the title screen).
+   `src/screens/EndingScreen.tsx`. The choices in the ending are saved in `game.epilogue`.
+
+   **All the ending's wording — including the personal passages — is in
+   `src/story/scenes/ending.ts`** (with its timings in `ENDING_T`), so the writing can be
+   revised without touching the screens.
 
    Both decisions run on the same screen (`src/screens/IncidentScreen.tsx`); each incident is
    described in `src/story/scenes/match1.ts` (`MATCH1`) and `match2.ts` (`MATCH2`).

@@ -1,0 +1,64 @@
+/* The six-word memoir: the title flag, the words beneath it, then Play Again. */
+
+.memoir {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.2rem, 4vh, 2.4rem);
+  padding: 1.5rem 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+/* the same size as on the title screen */
+.memoir__flag {
+  display: flex;
+  justify-content: center;
+  animation: memoir-in var(--flag-in-ms, 1100ms) ease-out both;
+}
+
+.memoir__flag .ref-flag {
+  width: auto;
+  height: clamp(8.5rem, 29.5vh, 17rem);
+  max-width: 80vw;
+}
+
+.memoir__text {
+  margin: 0;
+  max-width: min(100%, 40rem);
+  font-family: var(--font-hand);
+  text-wrap: balance;
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.memoir__word {
+  display: inline;
+  animation: memoir-word var(--word-fade-ms, 1000ms) ease-out both;
+}
+
+/* keeps its place, so the words don't move as they appear */
+.memoir__again {
+  min-height: 3.6rem;
+}
+
+.memoir__button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.35em 1.2em;
+  font-size: 1.15rem;
+  animation: memoir-in 900ms ease-out both;
+}
+
+@keyframes memoir-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes memoir-word {
+  from { opacity: 0; filter: blur(2px); }
+  to   { opacity: 1; filter: none; }
+}

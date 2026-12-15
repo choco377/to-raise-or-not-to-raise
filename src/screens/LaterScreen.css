@@ -1,0 +1,227 @@
+/* Later that night: the same bedroom (NightBeforeScreen.css), the question, the memories, and the turn to paper. */
+
+.later .bedroom__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* black at first (after the field fades out), then the room fades in */
+.later__black {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--room-in-ms, 1800ms) ease-in-out;
+}
+
+.later__black[data-on] {
+  opacity: 1;
+  transition: none;
+}
+
+.later__card {
+  position: absolute;
+  z-index: 9;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+  margin: 0;
+  padding: 0 1.25rem;
+  text-align: center;
+  font-family: var(--font-marker);
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1.15;
+  color: var(--paper);
+  transform: rotate(-1deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--card-out-ms, 800ms) ease-in;
+}
+
+.later__card[data-visible] {
+  opacity: 1;
+  transition: opacity var(--card-in-ms, 900ms) ease-out;
+}
+
+/* darker while you remember */
+.later__dim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #05060b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--back-ms, 1400ms) ease-in-out;
+}
+
+.later__dim[data-on] {
+  opacity: 0.84;
+  transition-duration: var(--dim-ms, 900ms);
+}
+
+/* ---------- the question ---------- */
+
+.later__ask {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.9rem, 2.4vh, 1.4rem);
+  padding: 0 1rem max(1.25rem, env(safe-area-inset-bottom));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 900ms ease,
+    visibility 0s linear 900ms;
+}
+
+.later__ask[data-visible] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 900ms ease,
+    visibility 0s;
+}
+
+.later__question {
+  margin: 0;
+  max-width: 30rem;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  line-height: 1.2;
+  color: var(--paper);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.7);
+}
+
+/* ---------- "The position of the players.": the memory of the second play ---------- */
+
+.later__memory {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  filter: saturate(0.45) sepia(0.12) blur(1.4px);
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 40%, transparent 100%);
+}
+
+.later__memory-view {
+  position: absolute;
+  inset: 0;
+}
+
+.later__memory-view > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- "What they said to you." ---------- */
+
+.later__lines {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.later__line {
+  position: absolute;
+  width: max-content;
+  max-width: min(80vw, 24rem);
+  margin: 0;
+  translate: -50% 0;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: clamp(1.45rem, 3.6vw, 2.1rem);
+  line-height: 1.2;
+  color: rgb(236 233 224 / 0.86);
+  text-shadow: 0 0 18px rgb(0 0 0 / 0.8);
+  opacity: 0;
+  animation: later-line var(--line-ms, 3900ms) ease-in-out both;
+}
+
+.later__line--0 {
+  left: 34%;
+  top: 22%;
+}
+
+.later__line--1 {
+  left: 64%;
+  top: 41%;
+}
+
+.later__line--2 {
+  left: 44%;
+  top: 60%;
+}
+
+@media (max-width: 640px) {
+  .later__line--0 {
+    left: 46%;
+  }
+
+  .later__line--1 {
+    left: 56%;
+  }
+
+  .later__line--2 {
+    left: 48%;
+  }
+}
+
+/* in (soft), hold, out (drifting away) */
+@keyframes later-line {
+  0% { opacity: 0; filter: blur(4px); }
+  18% { opacity: 1; filter: blur(0.3px); }
+  69% { opacity: 0.9; filter: blur(0.6px); }
+  100% { opacity: 0; filter: blur(3px); }
+}
+
+/* ---------- the room fades into paper ---------- */
+
+.later__paper {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background-color: var(--paper);
+  background-image:
+    url('../assets/paper-grain.svg'),
+    radial-gradient(ellipse at 8% 12%, rgb(169 214 245 / 0.22), transparent 42%),
+    radial-gradient(ellipse at 94% 90%, rgb(191 233 211 / 0.25), transparent 40%);
+  opacity: 0;
+  transition: opacity var(--paper-ms, 2600ms) ease-in-out;
+}
+
+.later__paper[data-on] {
+  opacity: 1;
+}
+
+/* ---------- controls ---------- */
+
+.later .later__sound {
+  position: absolute;
+  z-index: 30;
+  top: max(0.6rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .later__line {
+    animation-name: later-line-still;
+  }
+
+  @keyframes later-line-still {
+    0% { opacity: 0; }
+    18% { opacity: 1; }
+    69% { opacity: 0.9; }
+    100% { opacity: 0; }
+  }
+}
