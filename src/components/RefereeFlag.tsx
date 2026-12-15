@@ -5,7 +5,7 @@ interface RefereeFlagProps {
   /** 'tilted': 45° as on the title screen (default). 'lying': flat on the grass, seen from above at about 45°.
    *  'held': held low at your side, the pole pointing straight down and the cloth hanging along it.
    *  'up': raised straight up (the pole vertical), the cloth flying; just the flag, as in the match.
-   *  'raised': the same, with your arm and hand around the grip (the ending's drawing). */
+   *  'raised': the same, with your arm reaching up to the grip (the ending's drawing). */
   pose?: 'tilted' | 'lying' | 'held' | 'up' | 'raised';
   /** Hide from screen readers when a surrounding control already names it. */
   decorative?: boolean;
@@ -119,20 +119,16 @@ export default function RefereeFlag({ className, pose = 'tilted', decorative = f
         </g>
         )}
         </g>
-        {/* raised: your arm reaching up from below, the hand around the grip */}
+        {/* raised: your arm, a plain stick reaching up from below and ending on the grip */}
         {raised && (
           <g className="ref-flag__hand">
-            <path d="M94 258 C 122 290, 158 316, 204 352" fill="none" stroke="var(--ink)" strokeWidth="13" />
-            <ellipse cx="90" cy="254" rx="17" ry="20" fill="#fdfcf8" stroke="var(--ink)" strokeWidth="5" />
-            <path d="M77 248 C 83 252, 93 254, 103 252 M 76 259 C 83 263, 93 265, 102 262" fill="none" stroke="var(--ink)" strokeWidth="2.6" />
+            <path d="M91 256 C 122 290, 158 316, 204 352" fill="none" stroke="var(--ink)" strokeWidth="13" />
           </g>
         )}
-        {/* held at your side: the hand around the grip, your arm coming down to it from above */}
+        {/* held at your side: your arm, a plain stick coming down from above and ending on the grip */}
         {held && (
           <g className="ref-flag__hand">
-            <path d="M216 57 C 250 24, 330 -56, 540 -250" fill="none" stroke="var(--ink)" strokeWidth="13" />
-            <ellipse cx="210" cy="66" rx="17" ry="20" fill="#fdfcf8" stroke="var(--ink)" strokeWidth="5" />
-            <path d="M197 60 C 203 64, 213 66, 223 64 M 196 71 C 203 75, 213 77, 222 74" fill="none" stroke="var(--ink)" strokeWidth="2.6" />
+            <path d="M209 68 C 246 30, 330 -56, 540 -250" fill="none" stroke="var(--ink)" strokeWidth="13" />
           </g>
         )}
       </g>

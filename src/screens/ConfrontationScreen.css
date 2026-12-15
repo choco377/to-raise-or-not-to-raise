@@ -2,6 +2,9 @@
 
 .confront {
   --intensity: 0;
+  /* where the held flag sits at the end (shared with the remember button, which keeps clear of it) */
+  --flag-r: 16vw;
+  --flag-h: min(70vh, 110vw);
 }
 
 .confront__defs {
@@ -39,9 +42,9 @@
 .confront__flag-held {
   position: absolute;
   z-index: 15;
-  right: 16vw;
+  right: var(--flag-r);
   bottom: -16vh; /* the lower end of the pole and the cloth go past the bottom of the view */
-  height: min(70vh, 110vw);
+  height: var(--flag-h);
   pointer-events: none;
 }
 
@@ -169,6 +172,17 @@
   padding: 0.5em 1em;
 }
 
+/* the remember button stays to the left of the hanging flag: centred when there's room,
+   otherwise moved left (and, on narrow screens, narrowed) so the two never overlap.
+   The cloth's left edge is about 0.23 × the flag's height in from the flag's right side. */
+.confront__remember {
+  --room: calc(100vw - var(--flag-r) - 0.23 * var(--flag-h) - 1rem);
+  --bw: min(30rem, calc(100vw - 2rem), calc(var(--room) - 1rem));
+  width: var(--bw);
+  left: min(calc(50vw - var(--bw) / 2), calc(var(--room) - var(--bw)));
+  translate: 0 0;
+}
+
 .confront__remember .confront__choice {
   text-align: center;
 }
@@ -192,10 +206,13 @@
 }
 
 @media (max-width: 600px) {
+  .confront {
+    --flag-r: 3vw;
+    --flag-h: min(66vh, 130vw);
+  }
+
   .confront__flag-held {
-    right: 20vw;
     bottom: -10vh;
-    height: min(66vh, 130vw);
   }
 }
 

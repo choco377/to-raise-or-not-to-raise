@@ -35,14 +35,13 @@ export type Leg = [Pt, Pt, Pt];
 
 export function Legs({ legs, kit, limb, fine, trousers }: { legs: [Leg, Leg]; kit: Kit; limb: number; fine: number; trousers?: string }) {
   if (trousers) {
-    // a coach: plain trousers and shoes
+    // a coach: plain trousers (no shoes)
     return (
       <g>
         {legs.map((l, i) => (
           <g key={i}>
             <path d={`M${f(l[0])} L ${f(l[1])} L ${f(l[2])}`} stroke={INK} strokeWidth={limb + 3.4} fill="none" />
             <path d={`M${f(l[0])} L ${f(l[1])} L ${f(l[2])}`} stroke={trousers} strokeWidth={limb + 1.2} fill="none" />
-            <ellipse cx={l[2][0]} cy={l[2][1] - 1} rx="4.2" ry="2.1" fill={INK} stroke="none" />
           </g>
         ))}
       </g>
@@ -156,10 +155,10 @@ export function Upper({
           {number}
         </text>
       )}
-      {/* forearms (and hands) from the end of each sleeve */}
+      {/* forearms from the end of each sleeve (a coach's long sleeves already reach the wrist) */}
       {sleeves.map((sl, i) => {
         const [e, h] = arms[i];
-        if (sl.long) return <circle key={i} cx={h[0]} cy={h[1]} r={limb * 0.55} fill={INK} stroke="none" />;
+        if (sl.long) return null;
         return <path key={i} d={`M${f(sl.from)} L ${f(e)} L ${f(h)}`} stroke={INK} strokeWidth={limb} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
       })}
     </g>

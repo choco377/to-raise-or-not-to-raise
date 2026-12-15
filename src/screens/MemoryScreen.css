@@ -55,7 +55,7 @@
 
 @media (max-width: 600px) {
   .memory__flag {
-    right: 20vw;
+    right: 3vw;
     bottom: -10vh;
     height: min(66vh, 130vw);
   }
