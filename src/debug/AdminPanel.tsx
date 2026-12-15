@@ -6,12 +6,11 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ScreenId } from '../screens/types';
 import type { GameState } from '../story/gameState';
 import { SCENE_GROUPS, sceneName, type SceneEntry } from './scenes';
-import { getSpeed, installTimeControl, isPaused, onTimeChange, setPaused, setSpeed } from './timeControl';
+import { getSpeed, isPaused, onTimeChange, setPaused, setSpeed } from './timeControl';
 import { ADMIN_ENABLED } from './config';
 import './AdminPanel.css';
 
 if (ADMIN_ENABLED) {
-  installTimeControl();
   // lets scenes nudge their own top-right controls down a little to make room for the button
   document.documentElement.classList.add('admin-on');
 }

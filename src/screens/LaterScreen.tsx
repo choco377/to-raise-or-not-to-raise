@@ -5,6 +5,7 @@ import SoundToggle from '../components/SoundToggle';
 import MatchView from '../components/match/MatchView';
 import { cameraAt, lensFor, project } from '../components/match/camera';
 import { liveBallAt, moverAt } from '../components/match/world';
+import { setAmbience } from '../audio/ambience';
 import { SceneSound } from '../audio/sound';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useTimers } from '../hooks/useTimers';
@@ -47,6 +48,8 @@ export default function LaterScreen({ goTo, game, updateGame, start }: ScreenPro
   const locked = useRef(false);
   const sound = useRef<SceneSound | null>(null);
   const lines = rememberedLines(game);
+  // the same night-time sounds as the night before the match, a little quieter
+  const night = (level: number, seconds = 1) => setAmbience('night', 0.8 * level, seconds);
 
   useEffect(() => {
     const onResize = () => setSize({ W: window.innerWidth, H: window.innerHeight });
@@ -61,7 +64,7 @@ export default function LaterScreen({ goTo, game, updateGame, start }: ScreenPro
     s.startCrowd(start ? 0 : 0.07);
     s.setMuffle(0.8);
     const id = window.setTimeout(() => s.setCrowd(0, 1.8), 120);
-    if (start) s.startNight(1);
+    if (start) night(1);
     return () => {
       window.clearTimeout(id);
       s.dispose();
@@ -79,7 +82,7 @@ export default function LaterScreen({ goTo, game, updateGame, start }: ScreenPro
     at += T.cardOut;
     schedule(() => {
       setPhase('room');
-      sound.current?.startNight(1);
+      night(1, 2.5);
     }, at);
     at += T.roomIn + T.questionAfter;
     schedule(() => setPhase('question'), at);
@@ -96,7 +99,7 @@ export default function LaterScreen({ goTo, game, updateGame, start }: ScreenPro
     let back: number;
     if (r === 'positions') {
       // the field, faint and muffled, for a moment
-      s?.setNight(0.4, 1);
+      night(0.4, 1);
       schedule(() => {
         s?.setMuffle(0.9);
         s?.setCrowd(0.16, 0.8);
@@ -105,7 +108,7 @@ export default function LaterScreen({ goTo, game, updateGame, start }: ScreenPro
       back = positionsMs;
     } else {
       // faint, muffled voices with each line
-      s?.setNight(0.5, 1);
+      night(0.5, 1);
       lines.forEach((_, i) => {
         const id = `memory-${i}`;
         s?.addTalker(id, { far: true, rate: 0.98 + i * 0.05 });
@@ -120,11 +123,11 @@ export default function LaterScreen({ goTo, game, updateGame, start }: ScreenPro
     }
     schedule(() => {
       setPhase('back');
-      s?.setNight(1, 1.5);
+      night(1, 1.5);
     }, back);
     schedule(() => {
       setPhase('paper');
-      s?.setNight(0, TP.fade / 1000);
+      night(0, TP.fade / 1000);
     }, back + DL.back + TP.pause);
     schedule(() => goTo('narrative'), back + DL.back + TP.pause + TP.fade);
   };

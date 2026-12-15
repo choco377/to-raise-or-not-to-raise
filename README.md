@@ -40,6 +40,8 @@ npm run preview  # preview the production build
 | Confrontation wording, cast, paths, gestures, dialogue timing | `src/story/scenes/confrontation.ts` |
 | Stick figures with faces, numbers, coaches, gestures | `src/components/match/MatchView.tsx` (`Look`) |
 | Sound (generated in the browser: whistle, footsteps, crowd, voices, heartbeat) and the mute button | `src/audio/sound.ts`, `src/components/SoundToggle.tsx` |
+| Background ambience (bedroom at night / in the morning, the field before the match) and which screen gets which | `src/audio/ambience.ts`, `src/audio/screenAmbience.ts` |
+| The game clock: everything pauses while the tab is hidden | `src/utils/gameClock.ts` |
 | The memory of the first call, and its aftermath | `src/screens/MemoryScreen.tsx` + `.css`; wording, timing, staging in `src/story/scenes/memory.ts` |
 | The 88th-minute time skip (score) | `src/screens/Minute88Screen.tsx` + `.css` |
 | The second decision: wording, play, timing, cutscenes | `src/screens/Match2Screen.tsx`, `src/story/scenes/match2.ts` |
@@ -198,7 +200,7 @@ npm run preview  # preview the production build
    `src/story/scenes/fulltime.ts` (`FULLTIME_T`), screen `src/screens/FulltimeScreen.tsx`.
 11. **Later that night.** About 2 s of black (the last of the crowd fading out), "Later that
    night.", then the same bedroom from the opening: the phone lies dark on the nightstand, the
-   flag leans against the wall, quiet night sounds (room tone, a cricket now and then). On
+   flag leans against the wall, the same night sounds as before the match, a little quieter. On
    narrow screens the view is centred a little further right so the nightstand stays in view.
    "What do you remember more clearly?" — **The position of the players.** (two blurred
    fragments of the second play: the passer on the ball, then the runner and the defender side
@@ -263,6 +265,16 @@ current scene, the score and the decisions so far. It's purely local: no backend
 - **To hide it locally too:** set `ADMIN_IN_DEVELOPMENT = false` in `src/debug/config.ts`.
 - **To test a production build with it:** `VITE_ADMIN=true npm run build`, then `npm run preview`.
 
+## Pausing in a hidden tab
+
+The whole game pauses whenever its tab is hidden (switching tabs, minimising the window,
+locking the phone) and carries on from exactly the same moment on return: cutscenes,
+animations, camera moves, dialogue, thoughts, decision timers, CSS transitions and sound.
+It works through one game clock (`src/utils/gameClock.ts`, installed in `src/main.tsx`) that
+`setTimeout`, `setInterval`, `requestAnimationFrame`, `performance.now()` and CSS animations
+all follow, so scenes need nothing special. The admin panel's pause and speed use the same
+clock; returning to the tab never undoes a pause made there, and the mute setting is untouched.
+
 ## Deployment
 
 The site is hosted on GitHub Pages. `.github/workflows/deploy.yml` builds the site and
@@ -288,3 +300,9 @@ eguobyte (https://freesound.org/people/eguobyte/sounds/360703/), CC0 1.0 (public
 via Wikimedia Commons; converted to `src/assets/audio/crowd-chatter.m4a` (mono AAC) and a
 short WAV fallback. The whistle, footsteps, goal roar and heartbeat are generated in the
 browser (`src/audio/sound.ts`).
+
+Background ambience (`src/audio/ambience.ts`) is generated in the browser too: room tone,
+crickets, distant cars and wind at night; birds and a distant road in the morning; wind,
+balls being kicked and someone jogging past on the field. The field's distant chatter and
+nearby conversations use the same CC0 crowd recording. The phone's notification chime is
+generated in `src/audio/uiSounds.ts`. There is no music.

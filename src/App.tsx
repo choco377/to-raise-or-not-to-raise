@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ambienceForScreen } from './audio/screenAmbience';
 import { FIRST_SCENE, FIRST_SCREEN, SCREENS, type ScreenId } from './screens';
 import { INITIAL_GAME_STATE, type GameState } from './story/gameState';
 // admin panel: local development only (see src/debug/config.ts); not part of the published build
@@ -48,6 +49,10 @@ export default function App() {
     setGame(INITIAL_GAME_STATE);
     goTo(FIRST_SCENE);
   };
+
+  // the background sounds of the new screen (crossfading from the last); before the
+  // screen's own effects, so a screen can change it straight away
+  useLayoutEffect(() => ambienceForScreen(screen), [screen, run]);
 
   // After moving between screens, put keyboard / screen-reader focus on the
   // new screen's heading so the user lands at the top of the new content.

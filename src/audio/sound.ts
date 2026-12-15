@@ -63,7 +63,7 @@ function audio(): AudioContext | null {
 }
 
 let held = false;
-/** Development (admin panel): hold all sound while the game is paused. */
+/** Hold all sound while the game is paused (hidden tab or the admin panel's pause; see utils/gameClock.ts). */
 export function suspendAudio(hold: boolean) {
   held = hold;
   if (!ctx) return;
@@ -110,6 +110,17 @@ export function uiOutput(): { c: AudioContext; out: AudioNode } | 'muted' | null
     uiGain.connect(master);
   }
   return { c, out: uiGain };
+}
+
+/** For the background ambience (audio/ambience.ts): the shared context and the master output, or null without Web Audio. */
+export function ambienceBus(): { c: AudioContext; out: AudioNode } | null {
+  const c = audio();
+  return c && master ? { c, out: master } : null;
+}
+
+/** The crowd recording (decoded once, shared), for the ambience on the field. */
+export function crowdRecording(c: AudioContext) {
+  return loadChatter(c);
 }
 
 /** Shared white noise for short sounds. */
@@ -511,72 +522,10 @@ export class SceneSound {
     this.events++;
   }
 
-  /* ---------- a quiet room at night ---------- */
-
-  private night: GainNode | null = null;
-  private nightTimer = 0;
-
-  /**
-   * A bedroom at night: a very soft room tone, and now and then a cricket outside the
-   * window. level 0–1, eased in.
-   */
-  startNight(level = 1) {
-    if (!this.ok || this.night) return;
-    const c = this.c!;
-    const g = c.createGain();
-    g.gain.value = 0;
-    g.connect(this.out!);
-    this.night = g;
-    // room tone: barely-there low noise
-    const n = this.track(noise(c));
-    const lp = c.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 320;
-    const tone = c.createGain();
-    tone.gain.value = 0.07;
-    n.connect(lp).connect(tone).connect(g);
-    n.start();
-    // a cricket, far off: a few quick pulses
-    const chirp = () => {
-      if (!this.ok) return;
-      const t = c.currentTime + 0.02;
-      const o = this.track(c.createOscillator());
-      o.frequency.value = 4200 + Math.random() * 600;
-      const cg = c.createGain();
-      cg.gain.value = 0;
-      const pulses = 3 + Math.floor(Math.random() * 3);
-      const peak = 0.009 + Math.random() * 0.009;
-      for (let i = 0; i < pulses; i++) {
-        const a = t + i * 0.058;
-        cg.gain.setValueAtTime(0, a);
-        cg.gain.linearRampToValueAtTime(peak, a + 0.012);
-        cg.gain.linearRampToValueAtTime(0, a + 0.036);
-      }
-      o.connect(cg).connect(this.panner(Math.random() * 1.2 - 0.6, g));
-      o.start(t);
-      o.stop(t + pulses * 0.058 + 0.06);
-      this.events++;
-    };
-    const loop = () => {
-      chirp();
-      this.nightTimer = window.setTimeout(loop, 1600 + Math.random() * 3200);
-    };
-    this.nightTimer = window.setTimeout(loop, 1200);
-    this.setNight(level, 2.5);
-    this.events++;
-  }
-
-  /** The night sounds' level (0–1), eased over `seconds`. */
-  setNight(level: number, seconds = 1) {
-    if (!this.ok || !this.night) return;
-    this.night.gain.setTargetAtTime(Math.max(0, level), this.c!.currentTime, seconds / 3);
-  }
-
   /** Fade everything out and stop it. */
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    window.clearTimeout(this.nightTimer);
     const c = this.c;
     if (!c || !this.out) return;
     this.out.gain.cancelScheduledValues(c.currentTime);

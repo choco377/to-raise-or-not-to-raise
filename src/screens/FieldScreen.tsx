@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import BackToTitle from '../components/BackToTitle';
+import SoundToggle from '../components/SoundToggle';
 import RefereeFlag from '../components/RefereeFlag';
 import FieldBackdrop from '../components/field/FieldBackdrop';
 import FieldPanel from '../components/field/FieldPanel';
@@ -105,6 +106,7 @@ export default function FieldScreen({ goTo, game, updateGame, start }: ScreenPro
   return (
     <main className="scene scene--light field" data-cam={cam} data-ready={ready || undefined} style={vars}>
       <BackToTitle onClick={() => goTo('title')} />
+      <SoundToggle className="sound-toggle--corner" />
       <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
         {content.heading}
       </h1>

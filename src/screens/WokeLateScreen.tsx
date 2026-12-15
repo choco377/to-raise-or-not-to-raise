@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import BackToTitle from '../components/BackToTitle';
+import SoundToggle from '../components/SoundToggle';
 import BedroomBackdrop from '../components/bedroom/BedroomBackdrop';
 import LockScreen from '../components/bedroom/LockScreen';
 import { useTimers } from '../hooks/useTimers';
@@ -60,6 +61,7 @@ export default function WokeLateScreen({ goTo, updateGame }: ScreenProps) {
       <div className="late__scrim" aria-hidden="true" />
 
       <BackToTitle onClick={() => goTo('title')} />
+      <SoundToggle className="sound-toggle--corner" />
       <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
         {content.heading}
       </h1>

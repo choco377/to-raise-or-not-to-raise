@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import BackToTitle from '../components/BackToTitle';
+import SoundToggle from '../components/SoundToggle';
 import PlayStage from '../components/tactics/PlayStage';
 import TacticsBoard, { type BoardOverlays } from '../components/tactics/TacticsBoard';
 import { frameFromPlay } from '../components/tactics/frames';
@@ -146,6 +147,7 @@ export default function OffsidePracticeScreen({ goTo, start }: ScreenProps) {
   return (
     <main className="scene scene--light offside offside--practice" data-example={finished ? 'done' : index + 1} data-answered={choice ?? undefined} data-revealed={revealed || undefined}>
       <BackToTitle onClick={() => goTo('title')} />
+      <SoundToggle className="sound-toggle--corner" />
       <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
         {content.heading}
       </h1>

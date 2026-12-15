@@ -25,3 +25,11 @@
   outline: 3px dashed var(--ink);
   outline-offset: 3px;
 }
+
+/* in the top-right corner of a scene that has no other controls there (bedroom, field, tutorial) */
+.sound-toggle--corner {
+  position: absolute;
+  z-index: 40;
+  top: max(0.6rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+}

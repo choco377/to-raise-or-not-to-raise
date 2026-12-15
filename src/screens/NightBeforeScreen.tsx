@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { setAmbience } from '../audio/ambience';
+import { playSfx } from '../audio/uiSounds';
 import BackToTitle from '../components/BackToTitle';
+import SoundToggle from '../components/SoundToggle';
 import BedroomBackdrop from '../components/bedroom/BedroomBackdrop';
 import Phone from '../components/bedroom/Phone';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -39,7 +42,10 @@ export default function NightBeforeScreen({ goTo, game, updateGame, start }: Scr
   // Opening cutscene. Timers are cancelled automatically if the player leaves.
   useEffect(() => {
     if (start) return;
-    schedule(() => setPhase('reminder'), T.browseBeforeReminder);
+    schedule(() => {
+      setPhase('reminder');
+      playSfx('notify'); // the reminder arrives
+    }, T.browseBeforeReminder);
     schedule(() => setPhase('choosing'), T.browseBeforeReminder + T.readReminder);
   }, [schedule, start]);
 
@@ -50,13 +56,20 @@ export default function NightBeforeScreen({ goTo, game, updateGame, start }: Scr
 
     if (choice === 'sleep') {
       setPhase('dimming');
+      // the room's quiet sounds go with the light
+      setAmbience('night', 0, (T.phoneDim + T.fadeToBlack) / 1000);
       schedule(() => setPhase('fading'), T.phoneDim);
       schedule(() => goTo('next-morning'), T.phoneDim + T.fadeToBlack);
     } else {
       // One continuous cutscene; no further clicks.
       setPhase('timelapse');
+      // the room's sounds fade with the room, and are gone with the fade to black
+      setAmbience('night', 0.2, T.roomDarken / 1000);
       schedule(() => setMessageShown(true), T.messageAfter);
-      schedule(() => setPhase('leaving'), T.timelapse);
+      schedule(() => {
+        setPhase('leaving');
+        setAmbience('night', 0, T.fadeToBlack / 1000);
+      }, T.timelapse);
       schedule(() => goTo('next-morning'), T.timelapse + T.fadeToBlack);
     }
   };
@@ -90,6 +103,7 @@ export default function NightBeforeScreen({ goTo, game, updateGame, start }: Scr
       <div className="night__scrim" aria-hidden="true" />
 
       <BackToTitle onClick={() => goTo('title')} />
+      <SoundToggle className="sound-toggle--corner" />
       <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
         {content.heading}
       </h1>

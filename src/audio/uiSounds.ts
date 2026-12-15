@@ -2,16 +2,16 @@
  * Short interface sounds, generated in the browser: a barely-there tick on hover, a soft
  * wooden tap on buttons, a deeper tap for story decisions (the same for every option),
  * paper / ball / fabric sounds for the objects on the field, and a low swell under
- * "This action will have consequences…". All follow the mute setting.
+ * "This action will have consequences…", and a phone's notification chime. All follow the mute setting.
  *
  * Buttons choose their sound with data-sfx="click | decision | paper | ball | fabric | none"
  * (default: click). Disabled buttons make no sound; quick repeats don't stack.
  */
 import { noiseSource, uiOutput } from './sound';
 
-export type Sfx = 'hover' | 'click' | 'decision' | 'paper' | 'ball' | 'fabric' | 'consequence';
+export type Sfx = 'hover' | 'click' | 'decision' | 'paper' | 'ball' | 'fabric' | 'consequence' | 'notify';
 
-const MIN_GAP: Record<Sfx, number> = { hover: 110, click: 70, decision: 300, paper: 250, ball: 200, fabric: 250, consequence: 1500 };
+const MIN_GAP: Record<Sfx, number> = { hover: 110, click: 70, decision: 300, paper: 250, ball: 200, fabric: 250, consequence: 1500, notify: 1500 };
 const last: Partial<Record<Sfx, number>> = {};
 let active = 0;
 let played = 0;
@@ -180,6 +180,34 @@ export function playSfx(kind: Sfx) {
       n.start(t);
       n.stop(t + 3.5);
       len = 3.5;
+      break;
+    }
+    case 'notify': {
+      // a phone notification: two short bright notes, a fourth apart, through a small speaker
+      const hp = c.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 500;
+      hp.connect(out);
+      for (const [dt, f] of [
+        [0, 1174.7],
+        [0.12, 1568],
+      ] as const) {
+        for (const [mult, a] of [
+          [1, 0.075],
+          [2.01, 0.018],
+        ] as const) {
+          const os = c.createOscillator();
+          os.frequency.value = f * mult;
+          const g = c.createGain();
+          g.gain.setValueAtTime(0, t + dt);
+          g.gain.linearRampToValueAtTime(a, t + dt + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0005, t + dt + 0.42);
+          os.connect(g).connect(hp);
+          os.start(t + dt);
+          os.stop(t + dt + 0.45);
+        }
+      }
+      len = 0.6;
       break;
     }
   }

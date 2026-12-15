@@ -145,6 +145,7 @@
   top: calc(max(0.6rem, env(safe-area-inset-top)) + 4.15rem);
 }
 
-.admin-on .later .later__sound {
+.admin-on .later .later__sound,
+.admin-on .sound-toggle--corner {
   top: calc(max(0.6rem, env(safe-area-inset-top)) + 1.6rem);
 }

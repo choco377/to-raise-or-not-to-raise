@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import BackToTitle from '../components/BackToTitle';
+import SoundToggle from '../components/SoundToggle';
 import { FlagIcon } from '../components/tactics/FlagIcon';
 import TacticsBoard, { type BoardOverlays, type Orientation } from '../components/tactics/TacticsBoard';
 import { frameFromGuided, type BoardFrame } from '../components/tactics/frames';
@@ -122,6 +123,7 @@ export default function OffsideTutorialScreen({ goTo, start }: ScreenProps) {
   return (
     <main className="scene scene--light offside offside--guide" data-step={id} data-phase={id === 'setup' ? undefined : phase}>
       <BackToTitle onClick={() => goTo('title')} />
+      <SoundToggle className="sound-toggle--corner" />
       <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
         {content.heading}
       </h1>
