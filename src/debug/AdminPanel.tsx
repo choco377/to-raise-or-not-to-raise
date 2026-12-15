@@ -1,7 +1,6 @@
 /**
- * DEVELOPMENT ONLY: the admin / scene selection panel. Shown only when the URL has
- * ?debug=true. To remove before submission: delete src/debug/ and the few lines
- * marked "admin panel" in src/App.tsx (see README).
+ * DEVELOPMENT ONLY: the admin / scene selection panel (see ./config.ts). Loaded only
+ * when it's enabled, so it isn't part of the published build.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ScreenId } from '../screens/types';
@@ -10,11 +9,6 @@ import { SCENE_GROUPS, sceneName, type SceneEntry } from './scenes';
 import { getSpeed, installTimeControl, isPaused, onTimeChange, setPaused, setSpeed } from './timeControl';
 import { ADMIN_ENABLED } from './config';
 import './AdminPanel.css';
-
-/** Whether the panel is on (see ./config.ts). */
-export function debugEnabled() {
-  return ADMIN_ENABLED;
-}
 
 if (ADMIN_ENABLED) {
   installTimeControl();

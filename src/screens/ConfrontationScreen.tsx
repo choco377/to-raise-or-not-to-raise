@@ -565,7 +565,8 @@ export function ConfrontationView({ goTo, updateGame, start, variant }: ScreenPr
   const flagUpOnScreen = variant.flagUpAtStart && t < T.flagDown;
   // thoughts over the scene, and (some scenes) a fade onward at the end
   const thoughts = [
-    ...(variant.thoughts ?? []),
+    // the thought before the choice ends as soon as you respond (it never lingers under what's said next)
+    ...(variant.thoughts ?? []).map((th) => (S.response ? { ...th, to: Math.min(th.to, S.tr) } : th)),
     ...(S.response && variant.responseThought?.[S.response] ? [{ text: variant.responseThought[S.response]!.text, from: S.tr + variant.responseThought[S.response]!.at, to: S.tr + variant.responseThought[S.response]!.to }] : []),
   ];
   const outFade = variant.ending.kind === 'next' && S.phase === 'end' ? clamp01((t - S.te - variant.ending.afterMs) / variant.ending.fadeMs) : 0;

@@ -176,7 +176,7 @@
 .match__cut {
   position: absolute;
   inset: 0;
-  z-index: 14;
+  z-index: 16; /* over the flag in your hand, so a fade to black covers it too */
   background: #0d0f0c;
   pointer-events: none;
 }

@@ -250,15 +250,18 @@ sharp at any screen size. Fonts and the paper texture are in `src/assets/`.
 
 ## Admin panel (development only)
 
-While the game is in development there's a small **Admin** button in the **top-right corner of
-every scene** (also **Shift + D**). It opens any scene or branch directly, with the earlier
-choices it needs filled in, and can restart the current scene, pause/resume, change the
-playback speed (0.25×–2×) and reset the game. It also shows the current scene, the score and
-the decisions so far. It's purely local: no backend, nothing saved.
+The admin panel is a scene-testing tool for local development. It **never appears on the
+published site** (it isn't even included in the production build): visitors go straight to
+the title screen.
 
-**To turn it off before submission:** set `ADMIN_ENABLED = false` in `src/debug/config.ts`.
-Nothing of the panel then appears or runs. (To remove the code entirely, also delete
-`src/debug/` and the lines marked "admin panel" in `src/App.tsx`.)
+When you run the game locally with `npm run dev`, there's a small **Admin** button in the
+**top-right corner of every scene** (also **Shift + D**). It opens any scene or branch
+directly, with the earlier choices it needs filled in, and can restart the current scene,
+pause/resume, change the playback speed (0.25×–2×) and reset the game. It also shows the
+current scene, the score and the decisions so far. It's purely local: no backend, nothing saved.
+
+- **To hide it locally too:** set `ADMIN_IN_DEVELOPMENT = false` in `src/debug/config.ts`.
+- **To test a production build with it:** `VITE_ADMIN=true npm run build`, then `npm run preview`.
 
 ## Deployment
 

@@ -218,6 +218,14 @@
   --ar: 280 / 156;
 }
 
+/* 4:3-ish screens: the flag moves in a little, so its handle stays in view */
+@media (max-aspect-ratio: 3/2) and (min-aspect-ratio: 5/4) {
+  .field-object--flag {
+    --x: 330;
+    --w: 540;
+  }
+}
+
 /* squarer screens */
 @media (max-aspect-ratio: 5/4) {
   .field-object--clipboard {

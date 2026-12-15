@@ -11,16 +11,8 @@ interface RefereeFlagProps {
 }
 
 /**
- * Placeholder hand-drawn assistant referee flag, drawn in SVG.
- *
- * To swap in your own artwork later: put the image in src/assets/
- * (e.g. src/assets/my-flag.png), then replace this component's body with
- *
- *   import flagUrl from '../assets/my-flag.png';
- *   return <img src={flagUrl} alt="Assistant referee flag" className={className} />;
- *
- * Importing the file (rather than writing a "/my-flag.png" path) keeps it
- * working when the site is hosted in a GitHub Pages subdirectory.
+ * The hand-drawn assistant referee flag (black pole and grip, orange/yellow diamond checks),
+ * drawn in SVG: on the title screen, the field, in your hand during the match, and at the end.
  */
 const LYING_TRANSFORM = 'translate(150 170) scale(1 0.68) rotate(-74) translate(-150 -170)';
 

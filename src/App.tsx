@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { FIRST_SCENE, FIRST_SCREEN, SCREENS, type ScreenId } from './screens';
 import { INITIAL_GAME_STATE, type GameState } from './story/gameState';
-// admin panel (development only; remove with src/debug/ before submission)
-import AdminPanel, { debugEnabled } from './debug/AdminPanel';
+// admin panel: local development only (see src/debug/config.ts); not part of the published build
+import { ADMIN_ENABLED } from './debug/config';
 import type { SceneEntry } from './debug/scenes';
 
-const DEBUG = debugEnabled();
+const DEBUG = ADMIN_ENABLED;
+const AdminPanel = ADMIN_ENABLED ? lazy(() => import('./debug/AdminPanel')) : null;
 
 /**
  * App holds which screen is showing and the player's choices (game state).
@@ -62,10 +63,11 @@ export default function App() {
   return (
     // data-match1 / data-confrontation mirror the saved results (no visible effect; handy for checking it was saved)
     <>
-      <div className="screen-frame" ref={frameRef} key={`${screen}:${run}`} data-match1={game.match1 ? JSON.stringify(game.match1) : undefined} data-confrontation={game.confrontation ? JSON.stringify(game.confrontation) : undefined} data-match2={game.match2 ? JSON.stringify(game.match2) : undefined} data-confrontation2={game.confrontation2 ? JSON.stringify(game.confrontation2) : undefined} data-epilogue={game.epilogue ? JSON.stringify(game.epilogue) : undefined}>
+      <div className="screen-frame" ref={frameRef} key={`${screen}:${run}`} {...(DEBUG ? savedState(game) : {})}>
         <Screen goTo={goTo} game={game} updateGame={updateGame} newGame={newGame} start={start} />
       </div>
-      {DEBUG && (
+      {DEBUG && AdminPanel && (
+        <Suspense fallback={null}>
         <AdminPanel
           screen={screen}
           start={start}
@@ -81,7 +83,20 @@ export default function App() {
             setRun((r) => r + 1);
           }}
         />
+        </Suspense>
       )}
     </>
   );
+}
+
+/** (Admin panel / testing) the saved choices as data attributes on the frame; no visible effect. */
+function savedState(game: GameState) {
+  const j = (v: unknown) => (v ? JSON.stringify(v) : undefined);
+  return {
+    'data-match1': j(game.match1),
+    'data-confrontation': j(game.confrontation),
+    'data-match2': j(game.match2),
+    'data-confrontation2': j(game.confrontation2),
+    'data-epilogue': j(game.epilogue),
+  };
 }

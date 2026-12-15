@@ -1,9 +1,12 @@
 /**
  * DEVELOPMENT ONLY: the admin / scene selection panel.
  *
- * true  → a small "Admin" button in the top-right corner of every scene (and Shift + D).
- * false → the panel is completely disabled: nothing of it appears or runs.
+ * The panel never appears on the published site. In local development (`npm run dev`) it
+ * appears when ADMIN_IN_DEVELOPMENT is true: a small "Admin" button in the top-right
+ * corner of every scene (and Shift + D). Set it to false to hide it locally too.
  *
- * Set this to false before submitting the final project.
+ * (For testing a production build with the panel: `VITE_ADMIN=true npm run build`.)
  */
-export const ADMIN_ENABLED = true;
+export const ADMIN_IN_DEVELOPMENT = true;
+
+export const ADMIN_ENABLED = (import.meta.env.DEV && ADMIN_IN_DEVELOPMENT) || import.meta.env.VITE_ADMIN === 'true';

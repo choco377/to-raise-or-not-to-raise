@@ -242,7 +242,8 @@ export default function MemoryScreen({ goTo, game, start }: ScreenProps) {
       )}
 
       {/* the edges of a memory: softer and darker */}
-      <div className="memory__periphery" aria-hidden="true" data-reduced={reducedMotion || undefined} />
+      {/* (only while it blurs anything: a mounted backdrop filter costs every frame even at 0px) */}
+      {Math.max(into, pastOpacity) > 0.001 && <div className="memory__periphery" aria-hidden="true" data-reduced={reducedMotion || undefined} />}
       <div className="memory__vignette" aria-hidden="true" />
 
       {/* your flag in your hand, while you're looking down at it */}

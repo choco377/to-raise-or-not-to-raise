@@ -126,3 +126,10 @@
     top: calc(17% + 4.6rem);
   }
 }
+
+/* a phone held sideways: keep the thoughts clear of the score in the corner */
+@media (max-height: 500px) and (min-width: 600px) {
+  .memory__thought {
+    width: min(calc(100% - 25rem), 34rem);
+  }
+}

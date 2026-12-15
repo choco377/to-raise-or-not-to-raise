@@ -86,9 +86,10 @@ h3 {
   animation: screen-in 450ms ease-out both;
 }
 
+/* a plain fade (sliding up would briefly push the page taller than the window and show a scrollbar) */
 @keyframes screen-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* Headings get focus after navigation; no ring needed on them. */

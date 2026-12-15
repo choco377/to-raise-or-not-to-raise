@@ -120,15 +120,25 @@ export function noiseSource(c: AudioContext) {
 /* ---------------------------------------------------------------- */
 
 let chatter: Promise<AudioBuffer | null> | null = null;
+let chatterBytes: Promise<ArrayBuffer> | null = null;
+const fetchBytes = (url: string) => fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+
+/** Start downloading the crowd recording early (on page load), so the first match scene never waits for it. */
+export function preloadSounds() {
+  if (!chatterBytes) {
+    chatterBytes = fetchBytes(chatterUrl);
+    chatterBytes.catch(() => {});
+  }
+}
+
 /** The crowd recording, decoded once and shared. Resolves to null if it can't be loaded. */
 function loadChatter(c: AudioContext) {
   if (!chatter) {
-    const get = (url: string) =>
-      fetch(url)
-        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-        .then((b) => new Promise<AudioBuffer>((res, rej) => c.decodeAudioData(b, res, rej)));
-    chatter = get(chatterUrl)
-      .catch(() => get(chatterFallbackUrl))
+    const decode = (b: ArrayBuffer) => new Promise<AudioBuffer>((res, rej) => c.decodeAudioData(b, res, rej));
+    preloadSounds();
+    chatter = chatterBytes!
+      .then(decode)
+      .catch(() => fetchBytes(chatterFallbackUrl).then(decode))
       .catch(() => null);
   }
   return chatter;
@@ -523,7 +533,7 @@ export class SceneSound {
     lp.type = 'lowpass';
     lp.frequency.value = 320;
     const tone = c.createGain();
-    tone.gain.value = 0.045;
+    tone.gain.value = 0.07;
     n.connect(lp).connect(tone).connect(g);
     n.start();
     // a cricket, far off: a few quick pulses
@@ -535,7 +545,7 @@ export class SceneSound {
       const cg = c.createGain();
       cg.gain.value = 0;
       const pulses = 3 + Math.floor(Math.random() * 3);
-      const peak = 0.006 + Math.random() * 0.006;
+      const peak = 0.009 + Math.random() * 0.009;
       for (let i = 0; i < pulses; i++) {
         const a = t + i * 0.058;
         cg.gain.setValueAtTime(0, a);

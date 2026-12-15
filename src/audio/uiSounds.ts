@@ -88,8 +88,8 @@ export function playSfx(kind: Sfx) {
       break;
     case 'decision': {
       // deeper and fuller: a low knock with a short, soft tail
-      tap(c, out, t, [[320, 6, 1], [950, 5, 0.5]], 0.09, 0.32);
-      thump(c, out, t, 96, 52, 0.26, 0.3);
+      tap(c, out, t, [[320, 6, 1], [950, 5, 0.5]], 0.09, 0.23);
+      thump(c, out, t, 96, 52, 0.26, 0.21);
       const n = noiseSource(c);
       const lp = c.createBiquadFilter();
       lp.type = 'lowpass';
