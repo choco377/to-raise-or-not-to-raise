@@ -51,7 +51,7 @@ npm run preview  # preview the production build
 | Later that night (bedroom, the two memories) | `src/screens/LaterScreen.tsx` + `.css`; the room's phone and flag in `BedroomBackdrop` (`later`) |
 | The personal narrative, reflection, final question | `src/screens/NarrativeScreen.tsx` + `.css`; drawings in `src/components/ending/` |
 | The six-word memoir, Play Again and What I Left Out | `src/screens/EndingScreen.tsx` + `.css` |
-| The "What I Left Out" page (its writing goes in `paragraphs`) | `src/screens/LeftOutScreen.tsx` + `.css`, `src/story/scenes/leftOut.ts` |
+| The "What I Left Out" page: **all of its writing is in `reflection.md`** (Markdown) | `reflection.md`; page: `src/screens/LeftOutScreen.tsx` + `.css` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
 | After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
@@ -223,8 +223,18 @@ npm run preview  # preview the production build
    in `game.epilogue`.
 14. **What I Left Out.** A separate page that scrolls like an ordinary web page (the game's
    screens stay fixed to the window), with a button back to the finished ending screen; no
-   choices are lost. Its writing goes in `src/story/scenes/leftOut.ts` (`paragraphs`: empty
-   for now). `src/screens/LeftOutScreen.tsx`.
+   choices are lost. Everything written on it comes from **`reflection.md`** (see below).
+   Direct link: `…/#what-i-left-out`. `src/screens/LeftOutScreen.tsx`.
+
+### Editing "What I Left Out" (`reflection.md`)
+
+All the writing on the final page is in [`reflection.md`](reflection.md), in Markdown. Edit it
+on GitHub (open the file, then the pencil icon), commit to `main`, and the site rebuilds and
+publishes itself in about a minute (Actions → "Deploy to GitHub Pages"). No other file needs
+to change. Supported: `#`/`##`/`###` headings, paragraphs (a blank line between them),
+`**bold**`, `*italic*`, `> quotes`, `[links](https://…)` (other sites open in a new tab),
+and `---` dividers. Raw HTML is shown as plain text. To check it, open
+`https://choco377.github.io/to-raise-or-not-to-raise/#what-i-left-out`.
 
    **All the ending's wording — including the personal passages — is in
    `src/story/scenes/ending.ts`** (with its timings in `ENDING_T`), so the writing can be

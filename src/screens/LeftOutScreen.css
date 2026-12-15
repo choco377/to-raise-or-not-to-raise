@@ -1,4 +1,6 @@
-/* "What I Left Out": an ordinary, scrolling page on the same paper, in the same hands. */
+/* "What I Left Out": an ordinary, scrolling page on the same paper. Headings in the game's
+   hand-drawn lettering; the writing itself in a calm, readable book face for long reading.
+   Everything inside .left-out__body comes from reflection.md. */
 
 .left-out {
   max-width: 42rem; /* a comfortable line length for reading */
@@ -17,18 +19,129 @@
   margin-left: -0.6em; /* lines the arrow up with the text below */
 }
 
-.left-out__heading {
-  margin: clamp(1.5rem, 6vh, 3.5rem) 0 clamp(1.5rem, 5vh, 3rem);
-  font-size: clamp(2.3rem, 8vw, 3.6rem);
-  line-height: 1.12;
+/* ---------- the writing ---------- */
+
+.left-out__body {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Noto Serif', serif;
+  font-size: clamp(1.08rem, 1rem + 0.35vw, 1.2rem);
+  line-height: 1.72;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+/* headings: the game's hand lettering */
+.left-out__body h1,
+.left-out__body h2 {
+  font-family: var(--font-marker);
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.left-out__body h1 {
+  margin: clamp(3rem, 10vh, 5.5rem) 0 clamp(1.2rem, 4vh, 2rem);
+  font-size: clamp(2.1rem, 7vw, 3.3rem);
   text-align: center;
 }
 
-.left-out__body {
-  font-size: 1.3rem;
-  line-height: 1.65;
+.left-out__body h2 {
+  margin: 2.4em 0 0.7em;
+  font-size: clamp(1.5rem, 4.6vw, 2rem);
 }
 
-.left-out__body p {
-  margin: 0 0 1.3em;
+.left-out__body h3,
+.left-out__body h4,
+.left-out__body h5,
+.left-out__body h6 {
+  margin: 2em 0 0.5em;
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.left-out__body h4,
+.left-out__body h5,
+.left-out__body h6 {
+  font-size: 1.3rem;
+}
+
+/* the first thing on the page sits where the page's title always has */
+.left-out__body > :first-child {
+  margin-top: clamp(1.5rem, 6vh, 3.5rem);
+}
+
+.left-out__body > :last-child {
+  margin-bottom: 0;
+}
+
+.left-out__body p,
+.left-out__body ul,
+.left-out__body ol {
+  margin: 0 0 1.25em;
+}
+
+.left-out__body ul,
+.left-out__body ol {
+  padding-left: 1.4em;
+}
+
+.left-out__body li + li {
+  margin-top: 0.35em;
+}
+
+.left-out__body strong {
+  font-weight: 700;
+}
+
+.left-out__body em {
+  font-style: italic;
+}
+
+.left-out__body blockquote {
+  margin: 1.6em 0;
+  padding: 0.1em 0 0.1em 1.15em;
+  border-left: 3px solid var(--ink-soft);
+  color: var(--ink-soft);
+}
+
+.left-out__body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* a short hand-drawn stroke between sections */
+.left-out__body hr {
+  width: min(60%, 13rem);
+  height: 14px;
+  margin: 2.8em auto;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 22 3, 38 12, 60 7 S 98 3, 117 7' fill='none' stroke='%231d1d1b' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  opacity: 0.75;
+}
+
+.left-out__body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-color: #6fa9d6;
+}
+
+.left-out__body a:hover {
+  background: rgb(255 224 138 / 0.55);
+}
+
+.left-out__body a:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.left-out__body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.left-out__body [data-screen-heading]:focus {
+  outline: none;
 }

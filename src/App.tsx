@@ -7,6 +7,9 @@ import { ADMIN_ENABLED } from './debug/config';
 import type { SceneEntry } from './debug/scenes';
 
 const DEBUG = ADMIN_ENABLED;
+
+/** A direct link to the "What I Left Out" page (…/#what-i-left-out), for checking edits to reflection.md. */
+const LEFT_OUT_LINK = '#what-i-left-out';
 const AdminPanel = ADMIN_ENABLED ? lazy(() => import('./debug/AdminPanel')) : null;
 
 /**
@@ -15,7 +18,7 @@ const AdminPanel = ADMIN_ENABLED ? lazy(() => import('./debug/AdminPanel')) : nu
  * to record choices.
  */
 export default function App() {
-  const [screen, setScreen] = useState<ScreenId>(FIRST_SCREEN);
+  const [screen, setScreen] = useState<ScreenId>(() => (window.location.hash === LEFT_OUT_LINK ? 'left-out' : FIRST_SCREEN));
   const [game, setGame] = useState<GameState>(INITIAL_GAME_STATE);
   /** Where inside the next screen to begin (the admin panel, or a screen returning to a finished state). */
   const [start, setStart] = useState<string | undefined>(undefined);
@@ -28,6 +31,8 @@ export default function App() {
 
   const goTo = (next: ScreenId, at?: string) => {
     hasNavigated.current = true;
+    // once you move on from a direct link, a reload starts the game as usual
+    if (window.location.hash === LEFT_OUT_LINK) history.replaceState(null, '', window.location.pathname + window.location.search);
     setStart(at);
     setEntryId(undefined);
     setScreen(next);
