@@ -50,7 +50,7 @@ npm run preview  # preview the production build
 | The ending's wording (personal passages, reflection, memoir) and timing | `src/story/scenes/ending.ts` |
 | Later that night (bedroom, the two memories) | `src/screens/LaterScreen.tsx` + `.css`; the room's phone and flag in `BedroomBackdrop` (`later`) |
 | The personal narrative, reflection, final question | `src/screens/NarrativeScreen.tsx` + `.css`; drawings in `src/components/ending/` |
-| The six-word memoir, Play Again and What I Left Out | `src/screens/EndingScreen.tsx` + `.css` |
+| "The End", Play Again and What I Left Out | `src/screens/EndingScreen.tsx` + `.css` |
 | The "What I Left Out" page: **all of its writing is in `reflection.md`** (Markdown) | `reflection.md`; page: `src/screens/LeftOutScreen.tsx` + `.css` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
@@ -217,7 +217,7 @@ npm run preview  # preview the production build
    by a single moment?" — Yes. / I'm not sure. — a follow-up, a few seconds to think, and the
    final question, which stays until you go on. `src/screens/NarrativeScreen.tsx`, drawings in
    `src/components/ending/EndingArt.tsx`.
-13. **The end.** The title flag, "You can't make both sides happy." appearing word by word,
+13. **The end.** The title flag, "The End" appearing word by word,
    then two small buttons: **Play Again** (clears every choice and returns to the title screen)
    and **What I Left Out**. `src/screens/EndingScreen.tsx`. The choices in the ending are saved
    in `game.epilogue`.

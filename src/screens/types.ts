@@ -22,7 +22,7 @@ export type ScreenId =
   | 'fulltime' // the final whistle, the field emptying, your flag
   | 'later' // later that night: the bedroom, "What do you remember more clearly?"
   | 'narrative' // the personal narrative, the audience reflection, the final question
-  | 'ending' // the flag and the six-word memoir; Play Again / What I Left Out
+  | 'ending' // the flag and "The End"; Play Again / What I Left Out
   | 'left-out'; // "What I Left Out": a separate page that scrolls like an ordinary web page
 
 /** Props every screen receives from App. */

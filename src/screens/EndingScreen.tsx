@@ -9,7 +9,7 @@ import './EndingScreen.css';
 const M = ENDING_T.memoir;
 
 /**
- * The last screen: the title flag, the six-word memoir revealed beneath it, then two small
+ * The last screen: the title flag, "The End" revealed word by word beneath it, then two small
  * buttons: "Play Again" (clears every choice and goes back to the title screen) and
  * "What I Left Out" (a separate page; its back button returns here, already finished).
  */

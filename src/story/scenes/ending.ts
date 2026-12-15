@@ -1,6 +1,6 @@
 /**
  * The ending: later that night, the personal narrative, the audience reflection and the
- * six-word memoir. All the wording is here, so the personal writing can be revised
+ * closing "The End". All the wording is here, so the personal writing can be revised
  * without touching the screens. Timings are in ENDING_T below.
  */
 import { BRANCHES } from './confrontation';
@@ -61,7 +61,8 @@ export const ending = {
     final: 'When was the last time you made up your mind about someone before giving them that chance?',
   },
 
-  memoir: 'You can’t make both sides happy.',
+  /** The last words on screen, appearing word by word under the flag. */
+  memoir: 'The End',
   playAgain: 'Play Again',
   leftOut: 'What I Left Out',
 
