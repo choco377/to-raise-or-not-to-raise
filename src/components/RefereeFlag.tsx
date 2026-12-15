@@ -3,9 +3,10 @@ import './RefereeFlag.css';
 interface RefereeFlagProps {
   className?: string;
   /** 'tilted': 45° as on the title screen (default). 'lying': flat on the grass, seen from above at about 45°.
-   *  'held': held low in your hand, the pole pointing down and the cloth hanging still.
-   *  'raised': held up in your hand, nearly upright, the cloth flying. */
-  pose?: 'tilted' | 'lying' | 'held' | 'raised';
+   *  'held': held low at your side, the pole pointing straight down and the cloth hanging along it.
+   *  'up': raised straight up (the pole vertical), the cloth flying; just the flag, as in the match.
+   *  'raised': the same, with your arm and hand around the grip (the ending's drawing). */
+  pose?: 'tilted' | 'lying' | 'held' | 'up' | 'raised';
   /** Hide from screen readers when a surrounding control already names it. */
   decorative?: boolean;
 }
@@ -15,15 +16,20 @@ interface RefereeFlagProps {
  * drawn in SVG: on the title screen, the field, in your hand during the match, and at the end.
  */
 const LYING_TRANSFORM = 'translate(150 170) scale(1 0.68) rotate(-74) translate(-150 -170)';
+/** The pole as drawn leans 1.47° (tip at 86,30, butt at 93,302); this turns it exactly vertical. */
+const UPRIGHT = 'rotate(1.47 150 165)';
+/** Pointing straight down: upright, turned half a circle. */
+const DOWN = 'rotate(181.47 150 165)';
 
 export default function RefereeFlag({ className, pose = 'tilted', decorative = false }: RefereeFlagProps) {
   const lying = pose === 'lying';
   const held = pose === 'held';
   const raised = pose === 'raised';
+  const up = pose === 'up' || raised;
   return (
     <svg
-      className={['ref-flag', lying && 'ref-flag--lying', held && 'ref-flag--held', raised && 'ref-flag--raised', className].filter(Boolean).join(' ')}
-      viewBox={lying ? '-10 90 280 156' : held ? '28 30 236 300' : raised ? '40 4 260 330' : '-12 14 314 238'}
+      className={['ref-flag', lying && 'ref-flag--lying', held && 'ref-flag--held', up && 'ref-flag--up', raised && 'ref-flag--raised', className].filter(Boolean).join(' ')}
+      viewBox={lying ? '-10 90 280 156' : held ? '140 20 100 370' : raised ? '40 14 230 336' : up ? '74 18 182 288' : '-12 14 314 238'}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : 'A hand-drawn assistant referee flag'}
       aria-hidden={decorative || undefined}
@@ -50,7 +56,7 @@ export default function RefereeFlag({ className, pose = 'tilted', decorative = f
 
       <g filter="url(#ref-flag-wobble)" strokeLinecap="round" strokeLinejoin="round">
         {/* mint grass scribble under the end of the handle (stays level; not when lying on real grass) */}
-        {!lying && !held && !raised && (
+        {!lying && !held && !up && (
         <path
           d="M52 312 C 78 302, 120 302, 150 309 C 122 316, 86 317, 62 312"
           transform="translate(-57 -73)"
@@ -60,8 +66,21 @@ export default function RefereeFlag({ className, pose = 'tilted', decorative = f
         />
         )}
 
-        {/* the whole flag: tilted 45° clockwise so the pole points up and to the right, or lying flat */}
-        <g transform={lying ? LYING_TRANSFORM : held ? 'rotate(195 150 165)' : raised ? 'rotate(12 150 165)' : 'rotate(45 150 165)'}>
+        {/* held: the cloth hangs straight down beside the pole, past its tip, in a few soft folds */}
+        {held && (
+          <g className="ref-flag__cloth">
+            <path
+              d="M209 182 C 197 186, 183 191, 173 198 C 167 248, 161 312, 157 368 C 167 378, 177 370, 187 378 C 195 384, 203 376, 212 372 L 212 182 Z"
+              fill="url(#ref-flag-checks)"
+              stroke="var(--ink)"
+              strokeWidth="4"
+            />
+            <path d="M185 194 C 182 250, 179 312, 177 374 M 199 188 C 198 250, 198 312, 200 378" fill="none" stroke="var(--ink)" strokeWidth="1.8" opacity="0.45" />
+          </g>
+        )}
+
+        {/* the whole flag: tilted 45° clockwise so the pole points up and to the right, lying flat, straight up or straight down */}
+        <g transform={lying ? LYING_TRANSFORM : held ? DOWN : up ? UPRIGHT : 'rotate(45 150 165)'}>
         {/* pole */}
         <path d="M86 30 C 87 120, 89 210, 93 302" fill="none" stroke="var(--ink)" strokeWidth="8" />
         {/* grip */}
@@ -72,7 +91,8 @@ export default function RefereeFlag({ className, pose = 'tilted', decorative = f
           strokeWidth="3.5"
         />
 
-        {/* cloth (this group gently waves) */}
+        {/* cloth (this group gently waves); held: drawn hanging, above */}
+        {!held && (
         <g className="ref-flag__cloth">
           <path
             d="M90 40 C 120 30, 148 52, 180 42 C 198 36, 212 38, 226 44 C 221 74, 228 106, 222 142 C 194 152, 166 136, 136 148 C 118 155, 102 152, 92 148 Z"
@@ -89,6 +109,7 @@ export default function RefereeFlag({ className, pose = 'tilted', decorative = f
             opacity="0.55"
           />
         </g>
+        )}
 
         {/* motion lines (not when it's lying still) */}
         {!lying && !held && (
@@ -101,17 +122,17 @@ export default function RefereeFlag({ className, pose = 'tilted', decorative = f
         {/* raised: your arm reaching up from below, the hand around the grip */}
         {raised && (
           <g className="ref-flag__hand">
-            <path d="M80 250 C 112 280, 150 300, 200 345" fill="none" stroke="var(--ink)" strokeWidth="13" />
-            <ellipse cx="78" cy="246" rx="17" ry="20" transform="rotate(12 78 246)" fill="#fdfcf8" stroke="var(--ink)" strokeWidth="5" />
-            <path d="M66 238 C 72 242, 82 244, 92 242 M 65 249 C 72 253, 82 255, 91 252" fill="none" stroke="var(--ink)" strokeWidth="2.6" />
+            <path d="M94 258 C 122 290, 158 316, 204 352" fill="none" stroke="var(--ink)" strokeWidth="13" />
+            <ellipse cx="90" cy="254" rx="17" ry="20" fill="#fdfcf8" stroke="var(--ink)" strokeWidth="5" />
+            <path d="M77 248 C 83 252, 93 254, 103 252 M 76 259 C 83 263, 93 265, 102 262" fill="none" stroke="var(--ink)" strokeWidth="2.6" />
           </g>
         )}
-        {/* held: your arm and hand around the grip (stick-figure style, like the players) */}
+        {/* held at your side: the hand around the grip, your arm coming down to it from above */}
         {held && (
           <g className="ref-flag__hand">
-            <path d="M232 92 C 262 170, 300 260, 330 420" fill="none" stroke="var(--ink)" strokeWidth="13" />
-            <ellipse cx="229" cy="92" rx="17" ry="20" transform="rotate(16 229 92)" fill="#fdfcf8" stroke="var(--ink)" strokeWidth="5" />
-            <path d="M216 86 C 222 90, 232 92, 242 90 M 215 97 C 222 101, 232 103, 241 100" fill="none" stroke="var(--ink)" strokeWidth="2.6" />
+            <path d="M216 57 C 250 24, 330 -56, 540 -250" fill="none" stroke="var(--ink)" strokeWidth="13" />
+            <ellipse cx="210" cy="66" rx="17" ry="20" fill="#fdfcf8" stroke="var(--ink)" strokeWidth="5" />
+            <path d="M197 60 C 203 64, 213 66, 223 64 M 196 71 C 203 75, 213 77, 222 74" fill="none" stroke="var(--ink)" strokeWidth="2.6" />
           </g>
         )}
       </g>

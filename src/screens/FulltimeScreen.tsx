@@ -166,7 +166,7 @@ export default function FulltimeScreen({ goTo, game, start }: ScreenProps) {
 
       {/* alone on the touchline: the flag in your hand */}
       {lowerU > 0.001 && (
-        <div className="memory__flag" aria-hidden="true" style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 16vh)))` }}>
+        <div className="memory__flag" aria-hidden="true" style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 70vh)))` }}>
           <RefereeFlag pose="held" decorative />
         </div>
       )}

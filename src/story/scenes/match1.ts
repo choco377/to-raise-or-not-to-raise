@@ -70,8 +70,6 @@ export interface Mover {
   height?: number;
   /** A coach: jacket and cap instead of a kit. */
   kind?: 'player' | 'coach';
-  /** Something that makes a recurring player recognisable (in the scenes that show details). */
-  mark?: 'headband' | 'armband';
 }
 
 const P = T.playStart;

@@ -169,17 +169,7 @@ export default function MemoryScreen({ goTo, game, start }: ScreenProps) {
       {text}
     </p>
   );
-  const recall = between(m, [M.recallFrom, M.recallFrom + M.recallMs]);
-  const recallLines =
-    response === 'explain'
-      ? [
-          { key: 'yours', text: branch.explain.yours, at: M.recallFrom, x: W / 2, y: H * 0.72, tail: [W / 2, H + 40] as [number, number] },
-          { key: 'cut', text: branch.explain.lines[0].text, at: M.recallFrom + 650, x: W / 2 - Math.min(160, W * 0.18), y: H * 0.5, tail: [W / 2 - Math.min(160, W * 0.18), H * 0.5 + 120] as [number, number] },
-        ]
-      : [
-          { key: 'i1', text: branch.ignore.lines[0].text, at: M.recallFrom, x: W * 0.36, y: H * 0.42, tail: [W * 0.34, H * 0.62] as [number, number] },
-          { key: 'i2', text: branch.ignore.lines[2].text, at: M.recallFrom + 600, x: W * 0.62, y: H * 0.56, tail: [W * 0.66, H * 0.76] as [number, number] },
-        ];
+  // (no speech bubbles from the confrontation here: the only bubble in this scene is the one below)
 
   // flag down: the defender's bubble, above his head as he passes
   let horrible: { x: number; y: number } | null = null;
@@ -248,16 +238,10 @@ export default function MemoryScreen({ goTo, game, start }: ScreenProps) {
 
       {/* your flag in your hand, while you're looking down at it */}
       {showPresent && lowerU > 0.001 && (
-        <div className="memory__flag" aria-hidden="true" style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 16vh)))` }}>
+        <div className="memory__flag" aria-hidden="true" style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 70vh)))` }}>
           <RefereeFlag pose="held" decorative />
         </div>
       )}
-
-      {/* a fragment of the confrontation, coming back faintly */}
-      {recall &&
-        recallLines.map((l) =>
-          m >= l.at ? <FixedBubble key={l.key} id={l.key} text={l.text} cx={l.x} cy={l.y} tailTo={l.tail} W={W} H={H} faint /> : null,
-        )}
 
       {/* your thoughts, in the scene */}
       {thought('wait', content.thoughts.wait, th.wait)}
@@ -303,7 +287,7 @@ export default function MemoryScreen({ goTo, game, start }: ScreenProps) {
 }
 
 /** A speech bubble centred at (cx, cy), with its tail pointing at tailTo; sized to its text. */
-function FixedBubble({ id, text, cx, cy, tailTo, W, H, faint }: { id: string; text: string; cx: number; cy: number; tailTo: [number, number]; W: number; H: number; faint?: boolean }) {
+function FixedBubble({ id, text, cx, cy, tailTo, W, H }: { id: string; text: string; cx: number; cy: number; tailTo: [number, number]; W: number; H: number }) {
   const [size, setSize] = useState<[number, number] | null>(null);
   const narrow = W < 600;
   const vars = { ['--speech-size' as string]: `${narrow ? 1.1 : 1.32}rem`, ['--text-max' as string]: narrow ? '44vw' : '14.5rem' };
@@ -317,7 +301,6 @@ function FixedBubble({ id, text, cx, cy, tailTo, W, H, faint }: { id: string; te
       </span>
       {size && (
         <SpeechBubble
-          className={faint ? 'memory__recall' : undefined}
           text={text}
           style="normal"
           seed={seedOf(id)}

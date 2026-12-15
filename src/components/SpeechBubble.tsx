@@ -4,7 +4,7 @@
  * is sized to its words and the text sits centred on the oval. Anger is carried by the
  * lettering (size, weight, capitals), never by a jagged shape.
  */
-import type { CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import './SpeechBubble.css';
 
 export type BubbleStyle = 'shout' | 'loud' | 'normal';
@@ -106,7 +106,8 @@ interface Props {
 }
 
 export default function SpeechBubble({ text, style, seed, w, h, tailTo, tailMax = 44, className, styleVars, textRef, dataWho, leaving }: Props) {
-  const body = w > 0 ? bodyPath(w, h, seed) : '';
+  // the outline only changes with the bubble's size (fixed once its text is measured)
+  const body = useMemo(() => (w > 0 ? bodyPath(w, h, seed) : ''), [w, h, seed]);
   const tail = w > 0 && tailTo ? tailPath(w, h, tailTo, tailMax) : '';
   return (
     <div className={['speech', `speech--${style}`, className].filter(Boolean).join(' ')} data-who={dataWho} data-style={style} data-leaving={leaving || undefined} style={{ width: w || undefined, height: h || undefined, ...styleVars }} aria-hidden="true">

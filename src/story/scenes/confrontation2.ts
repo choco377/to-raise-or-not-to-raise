@@ -2,9 +2,9 @@
  * After the second call: a shorter confrontation, depending on BOTH calls. Edit wording,
  * staging and timing here.
  *
- * The recurring players: red #9 (the headband: your first receiver, the nearest red voice
- * the first time) and blue #4 (the captain's armband: the second-last defender in the first
- * incident, the nearest blue voice the first time). Nothing says they're the same people.
+ * The recurring players, known by their numbers: red #9 (your first receiver, the nearest red
+ * voice the first time) and blue #4 (the second-last defender in the first incident, the
+ * nearest blue voice the first time). Nothing says they're the same people.
  *
  *  A  first up, second up   (0–0): blue #4 comes at you; red #9 walks past — "Good call, ref."
  *  B  first up, second down (0–1): red #9 again; another red points to the referee; Blue celebrates
@@ -80,7 +80,7 @@ const A: Branch = {
   cast: [
     {
       // blue #4 comes at you: "He was on!"
-      id: 'b4', team: 'blue', number: 4, height: 1.0, mark: 'armband', pitch: 172,
+      id: 'b4', team: 'blue', number: 4, height: 1.0, pitch: 172,
       build: { keys: [[0, 24.5, 9.5], [700, 24.5, 9.5], [2700, 20, 3.6], [4200, 18.35, 0.7]], looks: [[0, angry({ arms: 'palms' })], [900, angry()], [4200, angry({ arms: 'hips', lean: 0.4 })]] },
       idle: [angry({ arms: 'hips', lean: 0.3 }), { face: 'frown', arms: 'cross', tilt: -3 }, angry({ arms: 'down' })],
       idleEvery: 3600,
@@ -89,7 +89,7 @@ const A: Branch = {
     { id: 'b10', team: 'blue', number: 10, height: 0.98, pitch: 190, build: { keys: [[0, 20, 5.8], [8000, 20.5, 6.5]], looks: [[0, angry({ arms: 'palms' })], [2600, { face: 'frown', arms: 'hips' }]] }, ...leaver([20.4, 6.4], [25, 10]) },
     {
       // red #9 walks past: "Good call, ref." and a small nod; the view follows him a moment
-      id: 'r9', team: 'red', number: 9, height: 1.0, mark: 'headband', pitch: 165,
+      id: 'r9', team: 'red', number: 9, height: 1.0, pitch: 165,
       build: {
         keys: [[0, 11, 7.2], [2400, 11, 7.2], [4300, 16.0, 2.8], [4800, 16.9, 2.6], [6900, 22, 7], [9500, 26, 11]],
         looks: [[0, back], [2400, { face: 'neutral' }], [4800, { face: 'neutral', tilt: 4 }], [5600, back]],
@@ -118,7 +118,7 @@ const B: Branch = {
   cast: [
     {
       // red #9 again
-      id: 'r9', team: 'red', number: 9, height: 1.0, mark: 'headband', pitch: 165,
+      id: 'r9', team: 'red', number: 9, height: 1.0, pitch: 165,
       build: { keys: [[0, 30.5, 10.5], [600, 30.5, 10.5], [2700, 35.6, 3.8], [4000, 38.2, 0.7]], looks: [[0, angry()], [4000, angry({ arms: 'palms', lean: 0.4 })]] },
       idle: [angry({ arms: 'hips', lean: 0.3 }), { face: 'frown', arms: 'down', tilt: 3 }, angry({ arms: 'palms' })],
       idleEvery: 3600,
@@ -133,7 +133,7 @@ const B: Branch = {
     // Blue celebrating, not looking at you
     { id: 'b10', team: 'blue', number: 10, height: 0.98, pitch: 190, other: true, build: { keys: [[0, 46.5, 18.5], [9000, 45, 17]], looks: [[0, { face: 'happy', arms: 'cheer', bob: 1 }]] } },
     { id: 'b2', team: 'blue', number: 2, height: 1.04, pitch: 200, other: true, build: { keys: [[0, 44.5, 20], [9000, 44, 18.5]], looks: [[0, { face: 'happy', arms: 'cheer', bob: 0.8 }]] } },
-    { id: 'b4', team: 'blue', number: 4, height: 1.0, mark: 'armband', pitch: 172, other: true, build: { keys: [[0, 41.5, 22], [9000, 43, 19.5]], looks: [[0, { face: 'happy', arms: 'up' }], [3000, { face: 'happy', arms: 'cheer', bob: 0.6 }]] } },
+    { id: 'b4', team: 'blue', number: 4, height: 1.0, pitch: 172, other: true, build: { keys: [[0, 41.5, 22], [9000, 43, 19.5]], looks: [[0, { face: 'happy', arms: 'up' }], [3000, { face: 'happy', arms: 'cheer', bob: 0.6 }]] } },
     { id: 'keeper', team: 'red', role: 'keeper', number: 1, height: 1.06, pitch: 130, build: { keys: [[0, 50.4, 31.2]], looks: [[0, { face: 'frown', arms: 'headHands' }], [3500, { face: 'frown', arms: 'hips' }]] } },
     { id: 'referee', team: 'referee', pitch: 122, build: { keys: [[0, 40, 24], [9000, 33, 26]], looks: [[0, { face: 'flat', arms: 'point' }], [2500, back]] } },
   ],
@@ -155,7 +155,7 @@ const C: Branch = {
   cast: [
     {
       // blue #4 again
-      id: 'b4', team: 'blue', number: 4, height: 1.0, mark: 'armband', pitch: 172,
+      id: 'b4', team: 'blue', number: 4, height: 1.0, pitch: 172,
       build: { keys: [[0, 24.5, 9.5], [600, 24.5, 9.5], [2600, 20, 3.6], [3900, 18.35, 0.7]], looks: [[0, angry()], [3900, angry({ arms: 'hips', lean: 0.4 })]] },
       idle: [angry({ arms: 'hips', lean: 0.3 }), { face: 'frown', arms: 'cross', tilt: -3 }, angry({ arms: 'down' })],
       idleEvery: 3600,
@@ -164,7 +164,7 @@ const C: Branch = {
     { id: 'b10', team: 'blue', number: 10, height: 0.98, pitch: 190, build: { keys: [[0, 20.4, 6.4], [9000, 22, 8]], looks: [[0, angry({ arms: 'hips' })]] }, ...leaver([22, 8], [26, 11]) },
     {
       // red #9, passing: "Good call."
-      id: 'r9', team: 'red', number: 9, height: 1.0, mark: 'headband', pitch: 165,
+      id: 'r9', team: 'red', number: 9, height: 1.0, pitch: 165,
       build: {
         keys: [[0, 10.5, 7.6], [3600, 11.5, 6.4], [5200, 15.6, 3.0], [5600, 16.3, 2.9], [7600, 21, 7.5], [9500, 24, 11]],
         looks: [[0, back], [3600, { face: 'neutral' }], [5600, { face: 'neutral', tilt: 4 }], [6300, back]],
@@ -195,7 +195,7 @@ const D: Branch = {
   cast: [
     {
       // blue #4, celebrating, runs past: "Good call, ref!" and a thumbs-up, then off to his teammates
-      id: 'b4', team: 'blue', number: 4, height: 1.0, mark: 'armband', pitch: 172,
+      id: 'b4', team: 'blue', number: 4, height: 1.0, pitch: 172,
       build: {
         keys: [[0, 44.5, 11], [900, 42, 5.5], [1700, 39.9, 3.0], [2500, 39.6, 3.0], [3700, 42.5, 8], [6000, 45.5, 15], [9000, 46, 17]],
         looks: [[0, { face: 'happy', arms: 'cheer' }], [1500, { face: 'happy', arms: 'thumbsUp', talk: true }], [2700, back], [3900, { back: true, arms: 'cheer' }]],
@@ -205,7 +205,7 @@ const D: Branch = {
     { id: 'b2', team: 'blue', number: 2, height: 1.04, pitch: 200, other: true, build: { keys: [[0, 44.8, 20], [9000, 45, 18.5]], looks: [[0, { face: 'happy', arms: 'cheer', bob: 0.8 }]] } },
     {
       // red #9 from the other side: "He was off!"
-      id: 'r9', team: 'red', number: 9, height: 1.0, mark: 'headband', pitch: 165,
+      id: 'r9', team: 'red', number: 9, height: 1.0, pitch: 165,
       build: { keys: [[0, 29, 9.5], [900, 29, 9.5], [2900, 34.6, 3.2], [4300, 37.6, 0.8]], looks: [[0, angry()], [4300, angry({ arms: 'palms', lean: 0.4 })]] },
       idle: [angry({ arms: 'hips', lean: 0.3 }), { face: 'frown', arms: 'down', tilt: 3 }, angry({ arms: 'pointBack' })],
       idleEvery: 3600,

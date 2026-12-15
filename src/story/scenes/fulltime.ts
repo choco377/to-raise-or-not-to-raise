@@ -65,8 +65,8 @@ export const FT_CAST: FtActor[] = [
   { id: 'r5', team: 'red', number: 5, height: 1.02, keys: [[0, 6, 26], [W, 14, 30], [6800, 15.65, 34], [8800, 15.65, 34], [17000, 14, 77]], looks: [[0, {}], [W + 300, tired()], [6800, tired({ arms: 'shakeR' })], [8800, back]] },
   { id: 'b3', team: 'blue', number: 3, height: 1.02, keys: [[0, 30, 24], [W, 22, 31], [6800, 16.55, 34], [8800, 16.55, 34], [17000, 30, 77]], looks: [[0, {}], [W + 300, tired()], [6800, tired({ arms: 'shakeL' })], [8800, back]] },
   // the two you'll remember: they walk off to their own benches
-  { id: 'r9', team: 'red', number: 9, height: 1.0, mark: 'headband', keys: [[0, 4, 18], [W, 11, 21], [W + 1000, 11.5, 21.4], [7600, 11.5, 22], [16500, 12, 76]], looks: [[0, {}], [W + 1000, tired({ arms: 'hips' })], [7600, back]] },
-  { id: 'b4', team: 'blue', number: 4, height: 1.0, mark: 'armband', keys: [[0, 30, 18], [W, 33, 20], [W + 900, 33.2, 20.3], [7800, 33.4, 21], [16500, 31, 76]], looks: [[0, {}], [W + 900, tired({ arms: 'hips' })], [7800, back]] },
+  { id: 'r9', team: 'red', number: 9, height: 1.0, keys: [[0, 4, 18], [W, 11, 21], [W + 1000, 11.5, 21.4], [7600, 11.5, 22], [16500, 12, 76]], looks: [[0, {}], [W + 1000, tired({ arms: 'hips' })], [7600, back]] },
+  { id: 'b4', team: 'blue', number: 4, height: 1.0, keys: [[0, 30, 18], [W, 33, 20], [W + 900, 33.2, 20.3], [7800, 33.4, 21], [16500, 31, 76]], looks: [[0, {}], [W + 900, tired({ arms: 'hips' })], [7800, back]] },
   // the keepers
   { id: 'keeper', team: 'red', role: 'keeper', number: 1, height: 1.06, keys: [[0, 45, 33], [W + 2000, 44, 33], [16000, 30, 76]], looks: [[0, tired()], [W + 2200, back]] },
   { id: 'keeper-b', team: 'blue', role: 'keeper', number: 1, height: 1.06, keys: [[0, -42, 34], [W + 2000, -40, 33], [16000, -20, 76]], looks: [[0, tired()], [W + 2200, back]] },

@@ -189,7 +189,6 @@ export function ConfrontationView({ goTo, updateGame, start, variant }: ScreenPr
       number: a.number,
       height: a.height,
       kind: a.kind,
-      mark: a.mark,
       keys: pathFor(a, response, tr),
     }));
     // rebuilt when you respond (choice changes)
@@ -324,7 +323,11 @@ export function ConfrontationView({ goTo, updateGame, start, variant }: ScreenPr
       if (S.response && S.phase === 'respond' && t >= S.tr + branch[S.response].endAt) {
         S.phase = 'end';
         S.te = t;
+        // the confrontation is over: whatever is still being said fades out now (gone well before
+        // the view lowers to the flag), and nothing new is said from here on (see below)
+        for (const b of S.bubbles) b.until = Math.min(b.until, t);
       }
+      const talking = S.phase === 'build' || S.phase === 'choose' || S.phase === 'respond';
       if (variant.ending.kind === 'remember' && S.phase === 'end' && t >= S.te + T.end.rememberAt) S.phase = 'remember';
       if (variant.ending.kind === 'next' && S.phase === 'end' && t >= S.te + variant.ending.afterMs + variant.ending.fadeMs) {
         cancelAnimationFrame(raf);
@@ -332,8 +335,8 @@ export function ConfrontationView({ goTo, updateGame, start, variant }: ScreenPr
         return;
       }
 
-      // lines: start each once, when its time comes
-      for (const l of allLines(S)) {
+      // lines: start each once, when its time comes (only while the confrontation is going on)
+      if (talking) for (const l of allLines(S)) {
         if (S.fired.has(l.key) || t < l.at) continue;
         S.fired.add(l.key);
         if (t > l.at + 600) continue; // (skipped: too late to say it)
@@ -572,7 +575,7 @@ export function ConfrontationView({ goTo, updateGame, start, variant }: ScreenPr
   const outFade = variant.ending.kind === 'next' && S.phase === 'end' ? clamp01((t - S.te - variant.ending.afterMs) / variant.ending.fadeMs) : 0;
   const intensity = Number(rootRef.current?.style.getPropertyValue('--intensity') || 0);
   const typed = S.response === 'explain' ? Math.min(branch.explain.yours.length, Math.floor((t - S.tr) / branch.explain.typeMs)) : 0;
-  const yoursShown = S.response === 'explain' && t >= S.tr && t < S.tr + branch.explain.yours.length * branch.explain.typeMs + 1700;
+  const yoursShown = S.response === 'explain' && S.phase === 'respond' && t >= S.tr && t < S.tr + branch.explain.yours.length * branch.explain.typeMs + 1700;
 
   return (
     <main
@@ -614,9 +617,9 @@ export function ConfrontationView({ goTo, updateGame, start, variant }: ScreenPr
 
       {/* your flag: (flag up) lowered after the whistle; at the end, the view lowers to it in your hand */}
       <div className="match__flag confront__flag-up" data-up={flagUpOnScreen || undefined} aria-hidden="true">
-        <RefereeFlag decorative />
+        <RefereeFlag pose="up" decorative />
       </div>
-      <div className="confront__flag-held" aria-hidden="true" style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 16vh)))` }} data-shown={lowerU > 0.5 || undefined}>
+      <div className="confront__flag-held" aria-hidden="true" style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 70vh)))` }} data-shown={lowerU > 0.5 || undefined}>
         <RefereeFlag pose="held" decorative />
       </div>
 
@@ -716,14 +719,41 @@ function textLook(style: BubbleStyle, far: boolean, W: number) {
   return { size: size * (far ? 0.85 : 1), max: narrow ? (style === 'shout' ? '38vw' : '44vw') : style === 'shout' ? '12rem' : '14.5rem' };
 }
 
+/** Where a bubble is drawn, kept from frame to frame so it stays put while its speaker moves a little. */
+interface Placement {
+  /** which candidate spot (above, beside, …) and whether the speaker is in view */
+  idx: number;
+  inView: boolean;
+  x: number;
+  y: number;
+  /** gliding toward a new position (it moved more than the dead zone) */
+  moving: boolean;
+}
+
+/** Movements smaller than this (px) are ignored: the bubble stays where it is. */
+const DEAD_ZONE = 16;
+/** Another spot must be clearly better (overlap, px²) before a bubble moves to it. */
+const SWITCH_MARGIN = 2600;
+/** How quickly a bubble glides to its new position (ms, exponential). */
+const GLIDE_MS = 160;
+
 function Bubbles({ anchors, faces, W, H, bottomReserve, t }: { anchors: Anchor[]; faces: { x: number; y: number; r: number }[]; W: number; H: number; bottomReserve: number; t: number }) {
   const sizes = useRef(new Map<string, [number, number]>());
+  const places = useRef(new Map<string, Placement>());
+  const lastT = useRef(t);
   const [, force] = useState(0);
   const measure = useCallback((key: string, el: HTMLSpanElement | null) => {
     if (!el || sizes.current.has(key)) return;
     sizes.current.set(key, [el.offsetWidth, el.offsetHeight]);
     force((n) => n + 1);
   }, []);
+  // time since the last frame (0 when React redraws the same frame)
+  const dt = Math.max(0, Math.min(100, t - lastT.current));
+  lastT.current = t;
+  const glide = 1 - Math.exp(-dt / GLIDE_MS);
+  // forget bubbles that have gone
+  for (const key of places.current.keys()) if (!anchors.some((a) => a.b.key === key)) places.current.delete(key);
+
   const top = W < 600 ? 100 : 66;
   const pad = 6;
   const gap = 34; // room for the tail
@@ -742,7 +772,11 @@ function Bubbles({ anchors, faces, W, H, bottomReserve, t }: { anchors: Anchor[]
         const maxY = H - bottomReserve - h;
         const cx = (v: number) => Math.max(pad, Math.min(W - pad - w, v));
         const cy = (v: number) => Math.max(top, Math.min(maxY, v));
-        const visible = depth > 0.3 && x > -r && x < W + r;
+        // in view or not, with some leeway, so a speaker right at the edge doesn't flip the bubble
+        // between beside their head and the edge of the screen: they come into view once their
+        // head is on screen, and leave it once it's clearly past the edge
+        const was = places.current.get(b.key)?.inView;
+        const visible = depth > 0.3 && (was ? x > -r - 70 && x < W + r + 70 : x > 0 && x < W);
         const cands: Rect[] = [];
         let tailTarget: [number, number];
         if (visible) {
@@ -760,16 +794,35 @@ function Bubbles({ anchors, faces, W, H, bottomReserve, t }: { anchors: Anchor[]
           const ex = onLeft ? pad + 10 : W - pad - 10 - w;
           for (const yy of [y - h - 20, top, H * 0.22, H * 0.4, H * 0.58 - h]) cands.push({ x: ex, y: cy(yy), w, h });
         }
-        let best = cands[0];
-        let bestCost = Infinity;
-        cands.forEach((c, i) => {
-          const cost = placed.reduce((s, p) => s + overlapArea(c, p) * 3, 0) + obstacles.reduce((s, o) => s + overlapArea(c, o), 0) + i * 40;
-          if (cost < bestCost) {
-            bestCost = cost;
-            best = c;
+        const costs = cands.map((c, i) => placed.reduce((s, p) => s + overlapArea(c, p) * 3, 0) + obstacles.reduce((s, o) => s + overlapArea(c, o), 0) + i * 40);
+        const bestIdx = costs.indexOf(Math.min(...costs));
+
+        // keep the spot it already has unless another is clearly better (or the speaker left/entered the view)
+        let pl = measured ? places.current.get(b.key) : undefined;
+        if (measured) {
+          if (!pl) {
+            const c = cands[bestIdx];
+            pl = { idx: bestIdx, inView: visible, x: c.x, y: c.y, moving: false };
+            places.current.set(b.key, pl);
+          } else if (pl.inView !== visible) {
+            pl.idx = bestIdx;
+            pl.inView = visible;
+          } else if (costs[pl.idx] > costs[bestIdx] + SWITCH_MARGIN) {
+            pl.idx = bestIdx;
           }
-        });
-        if (measured) placed.push(best);
+          // follow the speaker only when they've moved noticeably, and then glide there
+          const target = cands[pl.idx];
+          const dist = Math.hypot(target.x - pl.x, target.y - pl.y);
+          if (dist > DEAD_ZONE) pl.moving = true;
+          if (pl.moving) {
+            pl.x += (target.x - pl.x) * glide;
+            pl.y += (target.y - pl.y) * glide;
+            if (Math.hypot(target.x - pl.x, target.y - pl.y) < 0.5) pl.moving = false;
+          }
+          placed.push({ x: pl.x, y: pl.y, w, h });
+        }
+        const bx = pl?.x ?? 0;
+        const by = pl?.y ?? 0;
         return (
           <SpeechBubble
             key={b.key}
@@ -778,12 +831,12 @@ function Bubbles({ anchors, faces, W, H, bottomReserve, t }: { anchors: Anchor[]
             seed={seedOf(b.key)}
             w={w}
             h={h}
-            tailTo={measured ? [tailTarget[0] - best.x, tailTarget[1] - best.y] : null}
+            tailTo={measured ? [tailTarget[0] - bx, tailTarget[1] - by] : null}
             tailMax={visible ? 46 : 30}
             dataWho={b.who}
             leaving={t > b.until}
             textRef={(el) => measure(b.key, el)}
-            styleVars={{ left: measured ? best.x : 0, top: measured ? best.y : 0, visibility: measured ? 'visible' : 'hidden', ['--speech-size' as string]: `${look.size}rem`, ['--text-max' as string]: look.max }}
+            styleVars={{ left: bx, top: by, visibility: measured ? 'visible' : 'hidden', ['--speech-size' as string]: `${look.size}rem`, ['--text-max' as string]: look.max }}
           />
         );
       })}

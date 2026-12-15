@@ -49,7 +49,7 @@ export function FlagRaisedArt() {
 
 /** Passage 2: the same player, twice: frustrated, then a thumbs-up. */
 export function TwoMomentsArt({ team }: { team: 'red' | 'blue' }) {
-  const m: Mover = team === 'red' ? still('r9', 'red', { number: 9, mark: 'headband' }) : still('b4', 'blue', { number: 4, mark: 'armband' });
+  const m: Mover = team === 'red' ? still('r9', 'red', { number: 9 }) : still('b4', 'blue', { number: 4 });
   return (
     <div className="end-art end-art--two">
       <svg className="end-art__scene" viewBox="0 0 260 170" aria-hidden="true">

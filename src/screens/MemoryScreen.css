@@ -42,9 +42,9 @@
 .memory__flag {
   position: absolute;
   z-index: 15;
-  right: 14vw;
-  bottom: -2vh;
-  height: min(62vh, 78vw);
+  right: 16vw;
+  bottom: -16vh; /* the lower end of the pole and the cloth go past the bottom of the view */
+  height: min(70vh, 110vw);
   pointer-events: none;
 }
 
@@ -55,9 +55,9 @@
 
 @media (max-width: 600px) {
   .memory__flag {
-    right: 18vw;
-    bottom: 13vh;
-    height: min(52vh, 82vw);
+    right: 20vw;
+    bottom: -10vh;
+    height: min(66vh, 130vw);
   }
 }
 
@@ -99,10 +99,6 @@
 }
 
 /* a fragment of the confrontation, coming back faintly */
-.memory__recall {
-  filter: opacity(0.6) blur(0.5px);
-}
-
 .memory__measure {
   position: absolute;
   left: -9999px;

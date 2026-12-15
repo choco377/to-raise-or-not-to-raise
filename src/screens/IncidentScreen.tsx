@@ -323,7 +323,7 @@ export default function IncidentScreen({ goTo, updateGame, start, incident: inc,
 
       {/* your own flag, rising into view in the cutscene once the receiver is involved */}
       <div className="match__flag" data-up={flagUp || undefined} aria-hidden="true">
-        <RefereeFlag decorative />
+        <RefereeFlag pose="up" decorative />
       </div>
 
       <BackToTitle onClick={() => goTo('title')} />

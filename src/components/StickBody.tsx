@@ -28,7 +28,7 @@ const unit = (a: Pt): Pt => mul(a, 1 / len(a));
 const perp = (a: Pt): Pt => [-a[1], a[0]];
 const f = (p: Pt) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
 
-/* ---------- legs, boots and shorts ---------- */
+/* ---------- legs and shorts ---------- */
 
 /** One leg: hip → knee → foot (the knee may sit on the straight line for a straight leg). */
 export type Leg = [Pt, Pt, Pt];
@@ -65,11 +65,8 @@ export function Legs({ legs, kit, limb, fine, trousers }: { legs: [Leg, Leg]; ki
   return (
     <g>
       {legs.map((l, i) => (
-        // plain stick legs below the shorts, then a boot
-        <g key={i}>
-          <path d={`M${f(l[0])} L ${f(l[1])} L ${f(l[2])}`} stroke={INK} strokeWidth={limb} fill="none" />
-          <ellipse cx={l[2][0]} cy={l[2][1] - 1} rx="4.4" ry="2.2" fill={INK} stroke="none" />
-        </g>
+        // plain stick legs below the shorts, ending in a simple line (no boots)
+        <path key={i} d={`M${f(l[0])} L ${f(l[1])} L ${f(l[2])}`} stroke={INK} strokeWidth={limb} fill="none" />
       ))}
       <path d={shorts} fill={kit.shorts} stroke={INK} strokeWidth={fine} strokeLinejoin="round" />
       <path d="M0 -52.5 L 0 -47" stroke={INK} strokeWidth={fine * 0.6} opacity="0.5" fill="none" />
@@ -139,7 +136,23 @@ export function Upper({
       <path d="M-6.1 -60 q 1.2 0.8 2.6 0.4 M 3.7 -60.2 q 1.2 0.7 2.4 0.1" stroke={INK} strokeWidth={fine * 0.55} opacity="0.4" fill="none" />
       {coach && <path d="M0 -79.4 L 0 -50" stroke={INK} strokeWidth={fine * 0.7} opacity="0.55" fill="none" />}
       {number && (
-        <text x="0" y={back ? -61.5 : -65.5} textAnchor="middle" fontSize={back ? 13.5 : 7.5} fontFamily="var(--font-marker), sans-serif" fill="#fdfcf8" stroke="none">
+        // a plain, bold sans-serif number in white with a thin black outline: centred on the back
+        // (the shirt runs from the neck at −82.6 to the hem at −56.5), smaller on the chest
+        <text
+          className="jersey-number"
+          x="0"
+          y={back ? -69 : -70}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={back ? (number.length > 1 ? 12.5 : 15) : number.length > 1 ? 8 : 9.5}
+          fontFamily="Arial, Helvetica, sans-serif"
+          fontWeight="700"
+          fill="#ffffff"
+          stroke={INK}
+          strokeWidth={fine * 0.75}
+          strokeLinejoin="round"
+          paintOrder="stroke"
+        >
           {number}
         </text>
       )}

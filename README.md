@@ -147,8 +147,8 @@ npm run preview  # preview the production build
    other team, and your response. Sound has a mute button (remembered in this browser);
    everything is understandable without it.
 7. **The memory.** The field muffles, a heartbeat comes in, the view blurs and loses colour,
-   and a fragment of the confrontation comes back faintly (your interrupted explanation and
-   "No, he wasn't!", or — if you ignored them — "Seriously?" / "Unbelievable."). Then the
+   and a voice from the confrontation sounds once, far off (no speech bubbles: nothing said
+   in the confrontation appears again once it's over). Then the
    original play, from your spot on the touchline, from just before the pass: at about 60%
    speed, slowing into the moment of the pass and holding there, with faded colour, soft
    edges and a drifting focus. Thoughts appear as plain handwriting over the scene: "Wait."
@@ -172,9 +172,8 @@ npm run preview  # preview the production build
    keeper dives, Blue scores and celebrates, a red defender turns to you. The score follows
    both calls (Red–Blue: 0–0, 0–1, 1–0 or 1–1). Saved in `game.match2` (decision, timed out,
    correct, response time, score). Then straight on to the second confrontation.
-9. **The second confrontation.** The same two players come back (red #9 with a red headband,
-   blue #4 with a yellow captain's armband; both also appear in the first confrontation and
-   the memory). Four versions, from both calls: **A** (up, up — 0–0): blue #4, "He was on!" /
+9. **The second confrontation.** The same two players come back, known by their numbers (red #9
+   and blue #4; both also appear in the first confrontation and the memory). Four versions, from both calls: **A** (up, up — 0–0): blue #4, "He was on!" /
    "You've got to be kidding me!"; red #9 walks past, "Good call, ref.", with a small nod, and
    the view follows him briefly. **B** (up, down — 0–1): red #9, "You called ours!" / "How is
    that any different?" / "Are you serious?"; another red player gestures at the referee; Blue
