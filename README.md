@@ -50,7 +50,8 @@ npm run preview  # preview the production build
 | The ending's wording (personal passages, reflection, memoir) and timing | `src/story/scenes/ending.ts` |
 | Later that night (bedroom, the two memories) | `src/screens/LaterScreen.tsx` + `.css`; the room's phone and flag in `BedroomBackdrop` (`later`) |
 | The personal narrative, reflection, final question | `src/screens/NarrativeScreen.tsx` + `.css`; drawings in `src/components/ending/` |
-| The six-word memoir and Play Again | `src/screens/EndingScreen.tsx` + `.css` |
+| The six-word memoir, Play Again and What I Left Out | `src/screens/EndingScreen.tsx` + `.css` |
+| The "What I Left Out" page (its writing goes in `paragraphs`) | `src/screens/LeftOutScreen.tsx` + `.css`, `src/story/scenes/leftOut.ts` |
 | Morning wording / timings | `src/story/scenes/morning.ts`, `morning.timing.ts` |
 | Field drawing (field, goals, stick-figure players) | `src/components/field/FieldBackdrop.tsx` |
 | After turning around (one drawing: looking out, then down at the grass) | `src/components/field/OutsideViews.tsx` |
@@ -217,8 +218,13 @@ npm run preview  # preview the production build
    final question, which stays until you go on. `src/screens/NarrativeScreen.tsx`, drawings in
    `src/components/ending/EndingArt.tsx`.
 13. **The end.** The title flag, "You can't make both sides happy." appearing word by word,
-   then a small **Play Again** (clears every choice and returns to the title screen).
-   `src/screens/EndingScreen.tsx`. The choices in the ending are saved in `game.epilogue`.
+   then two small buttons: **Play Again** (clears every choice and returns to the title screen)
+   and **What I Left Out**. `src/screens/EndingScreen.tsx`. The choices in the ending are saved
+   in `game.epilogue`.
+14. **What I Left Out.** A separate page that scrolls like an ordinary web page (the game's
+   screens stay fixed to the window), with a button back to the finished ending screen; no
+   choices are lost. Its writing goes in `src/story/scenes/leftOut.ts` (`paragraphs`: empty
+   for now). `src/screens/LeftOutScreen.tsx`.
 
    **All the ending's wording — including the personal passages — is in
    `src/story/scenes/ending.ts`** (with its timings in `ENDING_T`), so the writing can be

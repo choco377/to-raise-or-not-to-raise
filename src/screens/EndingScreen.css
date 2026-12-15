@@ -1,4 +1,4 @@
-/* The six-word memoir: the title flag, the words beneath it, then Play Again. */
+/* The six-word memoir: the title flag, the words beneath it, then Play Again and What I Left Out. */
 
 .memoir {
   position: fixed;
@@ -43,6 +43,11 @@
 /* keeps its place, so the words don't move as they appear */
 .memoir__again {
   min-height: 3.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.9rem 1.1rem;
 }
 
 .memoir__button {

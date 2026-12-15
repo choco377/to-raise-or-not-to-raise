@@ -17,6 +17,7 @@ import FulltimeScreen from './FulltimeScreen';
 import LaterScreen from './LaterScreen';
 import NarrativeScreen from './NarrativeScreen';
 import EndingScreen from './EndingScreen';
+import LeftOutScreen from './LeftOutScreen';
 
 /** Maps each screen id to the component that draws it. */
 export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
@@ -37,6 +38,7 @@ export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   later: LaterScreen,
   narrative: NarrativeScreen,
   ending: EndingScreen,
+  'left-out': LeftOutScreen,
 };
 
 /** Where the app opens. */

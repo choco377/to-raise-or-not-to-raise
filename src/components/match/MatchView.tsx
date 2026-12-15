@@ -86,7 +86,7 @@ export default function MatchView({ lens, cam, t, movers, ball, ballHeight = 0, 
   const stripes: string[] = [];
   for (let x = -21; x < 60; x += 10.5) stripes.push(poly([[x, 0], [x + 5.25, 0], [x + 5.25, PITCH_WIDTH], [x, PITCH_WIDTH]]));
 
-  // field markings (blue's half and a bit of red's)
+  // field markings (blue's half, the halfway line and centre circle, and a bit of red's half)
   const pen: [number, number][] = [[GOAL_LINE, 13.84], [36, 13.84], [36, 54.16], [GOAL_LINE, 54.16]];
   const six: [number, number][] = [[GOAL_LINE, 24.84], [47, 24.84], [47, 43.16], [GOAL_LINE, 43.16]];
   const arc: [number, number][] = [];
@@ -94,8 +94,9 @@ export default function MatchView({ lens, cam, t, movers, ball, ballHeight = 0, 
     const r = (a * Math.PI) / 180;
     arc.push([41.5 - 9.15 * Math.cos(r), 34 + 9.15 * Math.sin(r)]);
   }
+  // the centre circle: all the way round (radius 9.15 m), centred where the halfway line crosses the middle
   const circle: [number, number][] = [];
-  for (let a = -90; a <= 90; a += 6) {
+  for (let a = 0; a <= 360; a += 6) {
     const r = (a * Math.PI) / 180;
     circle.push([9.15 * Math.cos(r), 34 + 9.15 * Math.sin(r)]);
   }

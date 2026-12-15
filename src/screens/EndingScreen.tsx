@@ -9,8 +9,9 @@ import './EndingScreen.css';
 const M = ENDING_T.memoir;
 
 /**
- * The last screen: the title flag, the six-word memoir revealed beneath it, then a small
- * "Play Again" that clears every choice and goes back to the title screen.
+ * The last screen: the title flag, the six-word memoir revealed beneath it, then two small
+ * buttons: "Play Again" (clears every choice and goes back to the title screen) and
+ * "What I Left Out" (a separate page; its back button returns here, already finished).
  */
 export default function EndingScreen({ goTo, updateGame, start }: ScreenProps) {
   const schedule = useTimers();
@@ -47,9 +48,14 @@ export default function EndingScreen({ goTo, updateGame, start }: ScreenProps) {
       </p>
       <div className="memoir__again">
         {again && (
-          <button type="button" className="hand-button memoir__button" onClick={playAgain}>
-            {content.playAgain}
-          </button>
+          <>
+            <button type="button" className="hand-button memoir__button" onClick={playAgain}>
+              {content.playAgain}
+            </button>
+            <button type="button" className="hand-button memoir__button" onClick={() => goTo('left-out')}>
+              {content.leftOut}
+            </button>
+          </>
         )}
       </div>
     </main>

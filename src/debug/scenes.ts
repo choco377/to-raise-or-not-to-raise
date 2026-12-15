@@ -142,6 +142,7 @@ export const SCENE_GROUPS: SceneGroup[] = [
       { id: 'story-final', label: 'Final question', screen: 'narrative', start: 'final', game: afterward },
       { id: 'memoir', label: 'Six-word memoir', screen: 'ending', game: afterward },
       { id: 'memoir-done', label: 'Ending screen', screen: 'ending', start: 'done', game: afterward },
+      { id: 'left-out', label: 'What I Left Out', screen: 'left-out', game: afterward },
     ],
   },
 ];

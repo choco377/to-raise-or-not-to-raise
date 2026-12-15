@@ -63,6 +63,7 @@ export const ending = {
 
   memoir: 'You can’t make both sides happy.',
   playAgain: 'Play Again',
+  leftOut: 'What I Left Out',
 
   /** Labels for the quiet page arrows (screen readers / tooltips). */
   nav: { back: 'Previous', next: 'Next' },

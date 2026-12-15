@@ -17,7 +17,7 @@ const AdminPanel = ADMIN_ENABLED ? lazy(() => import('./debug/AdminPanel')) : nu
 export default function App() {
   const [screen, setScreen] = useState<ScreenId>(FIRST_SCREEN);
   const [game, setGame] = useState<GameState>(INITIAL_GAME_STATE);
-  /** Where inside the next screen to begin (only the admin panel sets this). */
+  /** Where inside the next screen to begin (the admin panel, or a screen returning to a finished state). */
   const [start, setStart] = useState<string | undefined>(undefined);
   /** Bumped to replay the current screen from the beginning. */
   const [run, setRun] = useState(0);
@@ -26,9 +26,9 @@ export default function App() {
   const frameRef = useRef<HTMLDivElement>(null);
   const hasNavigated = useRef(false);
 
-  const goTo = (next: ScreenId) => {
+  const goTo = (next: ScreenId, at?: string) => {
     hasNavigated.current = true;
-    setStart(undefined);
+    setStart(at);
     setEntryId(undefined);
     setScreen(next);
   };
