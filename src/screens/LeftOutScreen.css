@@ -1,74 +1,98 @@
-/* "What I Left Out": an ordinary, scrolling page on the same paper. Headings in the game's
-   hand-drawn lettering; the writing itself in a calm, readable book face for long reading.
+/* "What I Left Out": a plain written document, unlike the rest of the game. White page, a
+   system sans-serif, near-black text, left-aligned. No handwriting, paper, colours or decoration.
    Everything inside .left-out__body comes from reflection.md. */
 
-.left-out {
-  max-width: 42rem; /* a comfortable line length for reading */
-  min-height: 100vh;
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding:
-    max(clamp(1rem, 3vh, 2rem), env(safe-area-inset-top))
-    max(clamp(1.25rem, 6vw, 3rem), env(safe-area-inset-right))
-    max(clamp(4rem, 12vh, 7rem), env(safe-area-inset-bottom))
-    max(clamp(1.25rem, 6vw, 3rem), env(safe-area-inset-left));
-  animation: screen-in 450ms ease-out both;
+/* the whole window is plain white while this page is open (the game's paper comes back after) */
+body:has(.left-out) {
+  background: #fff;
 }
 
+.left-out {
+  --doc-text: #1a1a1a;
+  --doc-muted: #5c5c5c;
+  --doc-rule: #d9d9d9;
+  --doc-link: #0b57d0;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(1.25rem, env(safe-area-inset-top))
+    max(1.25rem, env(safe-area-inset-right))
+    max(4rem, env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+  background: #fff;
+  color: var(--doc-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the document column: full width on phones; on wider screens about half the window,
+   from the left, with the rest of the window left empty */
+.left-out__doc {
+  max-width: 780px;
+}
+
+@media (min-width: 900px) {
+  .left-out {
+    padding-top: 2.5rem;
+    padding-left: clamp(2.5rem, 6vw, 6rem);
+    font-size: 18px;
+  }
+
+  .left-out__doc {
+    width: 54vw;
+  }
+}
+
+/* "Back to the game": a plain text link */
 .left-out__back {
-  margin-left: -0.6em; /* lines the arrow up with the text below */
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-size: 0.94em;
+  color: var(--doc-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.left-out__back:focus-visible,
+.left-out__body a:focus-visible {
+  outline: 2px solid var(--doc-link);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* ---------- the writing ---------- */
 
 .left-out__body {
-  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Noto Serif', serif;
-  font-size: clamp(1.08rem, 1rem + 0.35vw, 1.2rem);
-  line-height: 1.72;
-  color: var(--ink);
   overflow-wrap: break-word;
 }
 
-/* headings: the game's hand lettering */
 .left-out__body h1,
-.left-out__body h2 {
-  font-family: var(--font-marker);
-  font-weight: 400;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-.left-out__body h1 {
-  margin: clamp(3rem, 10vh, 5.5rem) 0 clamp(1.2rem, 4vh, 2rem);
-  font-size: clamp(2.1rem, 7vw, 3.3rem);
-  text-align: center;
-}
-
-.left-out__body h2 {
-  margin: 2.4em 0 0.7em;
-  font-size: clamp(1.5rem, 4.6vw, 2rem);
-}
-
+.left-out__body h2,
 .left-out__body h3,
 .left-out__body h4,
 .left-out__body h5,
 .left-out__body h6 {
   margin: 2em 0 0.5em;
-  font-family: var(--font-hand);
-  font-weight: 400;
-  font-size: 1.5rem;
+  font-family: inherit;
+  font-weight: 700;
   line-height: 1.25;
+  color: var(--doc-text);
+  text-align: left;
 }
 
+.left-out__body h1 { font-size: 1.9em; }
+.left-out__body h2 { font-size: 1.45em; }
+.left-out__body h3 { font-size: 1.2em; }
 .left-out__body h4,
 .left-out__body h5,
-.left-out__body h6 {
-  font-size: 1.3rem;
-}
+.left-out__body h6 { font-size: 1em; }
 
-/* the first thing on the page sits where the page's title always has */
 .left-out__body > :first-child {
-  margin-top: clamp(1.5rem, 6vh, 3.5rem);
+  margin-top: 1.1em;
 }
 
 .left-out__body > :last-child {
@@ -77,17 +101,26 @@
 
 .left-out__body p,
 .left-out__body ul,
-.left-out__body ol {
-  margin: 0 0 1.25em;
+.left-out__body ol,
+.left-out__body blockquote,
+.left-out__body pre {
+  margin: 0 0 1em;
 }
 
 .left-out__body ul,
 .left-out__body ol {
-  padding-left: 1.4em;
+  padding-left: 1.6em;
 }
 
-.left-out__body li + li {
-  margin-top: 0.35em;
+.left-out__body li + li,
+.left-out__body li > ul,
+.left-out__body li > ol {
+  margin-top: 0.3em;
+}
+
+.left-out__body li > ul,
+.left-out__body li > ol {
+  margin-bottom: 0;
 }
 
 .left-out__body strong {
@@ -99,42 +132,31 @@
 }
 
 .left-out__body blockquote {
-  margin: 1.6em 0;
-  padding: 0.1em 0 0.1em 1.15em;
-  border-left: 3px solid var(--ink-soft);
-  color: var(--ink-soft);
+  padding-left: 1em;
+  border-left: 3px solid var(--doc-rule);
+  color: var(--doc-muted);
 }
 
 .left-out__body blockquote > :last-child {
   margin-bottom: 0;
 }
 
-/* a short hand-drawn stroke between sections */
 .left-out__body hr {
-  width: min(60%, 13rem);
-  height: 14px;
-  margin: 2.8em auto;
+  height: 0;
+  margin: 2em 0;
   border: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 22 3, 38 12, 60 7 S 98 3, 117 7' fill='none' stroke='%231d1d1b' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  opacity: 0.75;
+  border-top: 1px solid var(--doc-rule);
 }
 
 .left-out__body a {
-  color: var(--ink);
+  color: var(--doc-link);
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-  text-decoration-color: #6fa9d6;
+  text-underline-offset: 2px;
 }
 
-.left-out__body a:hover {
-  background: rgb(255 224 138 / 0.55);
-}
-
-.left-out__body a:focus-visible {
-  outline: 3px dashed var(--ink);
-  outline-offset: 2px;
-  border-radius: 4px;
+.left-out__body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
 }
 
 .left-out__body img {
@@ -142,6 +164,6 @@
   height: auto;
 }
 
-.left-out__body [data-screen-heading]:focus {
+.left-out [data-screen-heading]:focus {
   outline: none;
 }

@@ -222,9 +222,10 @@ npm run preview  # preview the production build
    then two small buttons: **Play Again** (clears every choice and returns to the title screen)
    and **What I Left Out**. `src/screens/EndingScreen.tsx`. The choices in the ending are saved
    in `game.epilogue`.
-14. **What I Left Out.** A separate page that scrolls like an ordinary web page (the game's
-   screens stay fixed to the window), with a button back to the finished ending screen; no
-   choices are lost. Everything written on it comes from **`reflection.md`** (see below).
+14. **What I Left Out.** A separate page styled as a plain written document (white, a system
+   sans-serif, left-aligned, about half the window wide up to 780 px; full width on phones),
+   none of the game's look. It scrolls like an ordinary web page (the game's screens stay fixed
+   to the window), with a "Back to the game" link to the finished ending screen; no choices are lost. Everything written on it comes from **`reflection.md`** (see below).
    Direct link: `…/#what-i-left-out`. `src/screens/LeftOutScreen.tsx`.
 
 ### Editing "What I Left Out" (`reflection.md`)
@@ -234,7 +235,7 @@ on GitHub (open the file, then the pencil icon), commit to `main`, and the site 
 publishes itself in about a minute (Actions → "Deploy to GitHub Pages"). No other file needs
 to change. Supported: `#`/`##`/`###` headings, paragraphs (a blank line between them),
 `**bold**`, `*italic*`, `> quotes`, `[links](https://…)` (other sites open in a new tab),
-and `---` dividers. Raw HTML is shown as plain text. To check it, open
+`- bulleted` and `1. numbered` lists, and `---` dividers. Raw HTML is shown as plain text. To check it, open
 `https://choco377.github.io/to-raise-or-not-to-raise/#what-i-left-out`.
 
    **All the ending's wording — including the personal passages — is in

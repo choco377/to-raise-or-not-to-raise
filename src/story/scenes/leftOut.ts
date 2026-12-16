@@ -6,8 +6,8 @@
  * of the repository, written in Markdown and turned into the page when the site is built.
  */
 export const leftOut = {
-  /** Returns to the ending screen as it was left (nothing restarts). */
-  back: 'Back to the ending',
+  /** A plain text link; returns to the ending screen as it was left (nothing restarts). */
+  back: 'Back to the game',
   /** For screen readers, only if reflection.md has no heading of its own. */
   heading: 'What I Left Out',
 };

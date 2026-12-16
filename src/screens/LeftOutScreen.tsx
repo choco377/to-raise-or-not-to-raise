@@ -16,10 +16,11 @@ const HTML = markdown.parse(reflection) as string;
 const HAS_HEADING = /<h[1-6][\s>]/.test(HTML);
 
 /**
- * "What I Left Out": a separate page after the ending. Unlike the game's screens (each fixed
- * to the window), it's an ordinary page in the document, so it scrolls up and down as
- * normal however long the writing is. Everything on it below the back button comes from
- * reflection.md. Its back button returns to the finished ending screen, with every choice kept.
+ * "What I Left Out": a separate page after the ending, styled as a plain written document
+ * (none of the game's look). Unlike the game's screens (each fixed to the window), it's an
+ * ordinary page, so it scrolls up and down as normal however long the writing is. Everything
+ * on it below the "Back to the game" link comes from reflection.md. The link returns to the
+ * finished ending screen, with every choice kept.
  */
 export default function LeftOutScreen({ goTo }: ScreenProps) {
   const body = useRef<HTMLDivElement>(null);
@@ -44,15 +45,24 @@ export default function LeftOutScreen({ goTo }: ScreenProps) {
 
   return (
     <main className="left-out">
-      <button type="button" className="back-to-title left-out__back" onClick={() => goTo('ending', 'done')}>
-        <span aria-hidden="true">←</span> {content.back}
-      </button>
-      {!HAS_HEADING && (
-        <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
-          {content.heading}
-        </h1>
-      )}
-      <div className="left-out__body" ref={body} dangerouslySetInnerHTML={{ __html: HTML }} />
+      <div className="left-out__doc">
+        <a
+          className="left-out__back"
+          href={import.meta.env.BASE_URL}
+          onClick={(e) => {
+            e.preventDefault();
+            goTo('ending', 'done');
+          }}
+        >
+          {content.back}
+        </a>
+        {!HAS_HEADING && (
+          <h1 className="visually-hidden" data-screen-heading tabIndex={-1}>
+            {content.heading}
+          </h1>
+        )}
+        <div className="left-out__body" ref={body} dangerouslySetInnerHTML={{ __html: HTML }} />
+      </div>
     </main>
   );
 }
