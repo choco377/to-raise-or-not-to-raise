@@ -5,8 +5,10 @@ interface RefereeFlagProps {
   /** 'tilted': 45° as on the title screen (default). 'lying': flat on the grass, seen from above at about 45°.
    *  'held': held low at your side, the pole pointing straight down and the cloth hanging along it.
    *  'up': raised straight up (the pole vertical), the cloth flying; just the flag, as in the match.
-   *  'raised': the same, with your arm reaching up to the grip (the ending's drawing). */
-  pose?: 'tilted' | 'lying' | 'held' | 'up' | 'raised';
+   *  'raised': the same, with your arm reaching up to the grip (the ending's drawing).
+   *  'raised-first-person': the same, held up high in your own hand during the match: your arm a plain
+   *  stick from the grip down past the bottom of the view (drawn outside the viewBox, which frames just the flag). */
+  pose?: 'tilted' | 'lying' | 'held' | 'up' | 'raised' | 'raised-first-person';
   /** Hide from screen readers when a surrounding control already names it. */
   decorative?: boolean;
 }
@@ -25,7 +27,8 @@ export default function RefereeFlag({ className, pose = 'tilted', decorative = f
   const lying = pose === 'lying';
   const held = pose === 'held';
   const raised = pose === 'raised';
-  const up = pose === 'up' || raised;
+  const inHand = pose === 'raised-first-person';
+  const up = pose === 'up' || raised || inHand;
   return (
     <svg
       className={['ref-flag', lying && 'ref-flag--lying', held && 'ref-flag--held', up && 'ref-flag--up', raised && 'ref-flag--raised', className].filter(Boolean).join(' ')}
@@ -132,6 +135,11 @@ export default function RefereeFlag({ className, pose = 'tilted', decorative = f
           </g>
         )}
       </g>
+      {/* raised high in your own hand: your arm, a plain stick from the grip down out of the view
+          (a smooth stroke like the players' limbs: the wobble filter gets lumpy on a stroke this long) */}
+      {inHand && (
+        <path className="ref-flag__hand" d="M91 262 C 96 430, 116 700, 160 1100" fill="none" stroke="var(--ink)" strokeWidth="13" strokeLinecap="round" />
+      )}
     </svg>
   );
 }

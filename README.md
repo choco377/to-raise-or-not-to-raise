@@ -124,8 +124,8 @@ npm run preview  # preview the production build
      black handwriting over a lightened frame (1.3 s). It fades, a short pause, then "This
      action will have consequences…" with a low, quiet swell (2 s). That fades, then a dip to
      black (`cutFadeMs`). Time running out reads "You kept the flag down."
-   - **Cutscene:** raise the flag → the receiver reaches the ball, your flag goes up, the
-     referee whistles and play stops, 0–0. Keep it down or time out → the attacker carries on
+   - **Cutscene:** raise the flag → the receiver reaches the ball, your arm swings your flag
+     up high (pole straight up, as when signalling offside), the referee whistles and play stops, 0–0. Keep it down or time out → the attacker carries on
      and scores past the goalkeeper, Red 1–0 Blue. Then the view fades to the touchline.
      Shots, cameras and paths are `GOAL_SHOT` / `STOP_SHOT` in `match1.ts`.
 
@@ -149,7 +149,8 @@ npm run preview  # preview the production build
    everything is understandable without it.
 7. **The memory.** The field muffles, a heartbeat comes in, the view blurs and loses colour,
    and a voice from the confrontation sounds once, far off (no speech bubbles: nothing said
-   in the confrontation appears again once it's over). Then the
+   in the confrontation appears again once it's over). The flag in your hand blurs and fades
+   with the present, gone before the memory appears (and back only once it has gone). Then the
    original play, from your spot on the touchline, from just before the pass: at about 60%
    speed, slowing into the moment of the pass and holding there, with faded colour, soft
    edges and a drifting focus. Thoughts appear as plain handwriting over the scene: "Wait."

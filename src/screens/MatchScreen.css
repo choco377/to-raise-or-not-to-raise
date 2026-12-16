@@ -186,18 +186,30 @@
 .match__flag {
   position: absolute;
   z-index: 15;
-  right: 3vw;
-  bottom: -4vh;
-  height: min(46vh, 60vw);
-  transform-origin: 80% 170%;
-  transform: rotate(60deg);
-  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  /* raised high, as when signalling offside: the pole straight up, its tip near the top of the view
+     (it may go past it), your arm reaching up to the grip from below the bottom of the view.
+     Kept to the left of the score and sound button. The box frames the flag; the arm is drawn below it. */
+  right: 13rem;
+  top: -2vh;
+  height: min(62vh, 80vw);
+  /* it swings up from your side and down again about your shoulder, below the view */
+  transform-origin: 50% 300%;
+  transform: rotate(62deg);
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.3, 1);
   pointer-events: none;
 }
 
 .match__flag .ref-flag {
   height: 100%;
   width: auto;
+}
+
+@media (max-width: 600px) {
+  .match__flag {
+    right: 5vw;
+    top: 16vh; /* below the score and sound button */
+    height: min(46vh, 80vw);
+  }
 }
 
 .match__flag[data-up] {

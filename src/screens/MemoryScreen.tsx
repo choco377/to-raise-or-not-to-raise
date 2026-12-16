@@ -152,6 +152,13 @@ export default function MemoryScreen({ goTo, game, start }: ScreenProps) {
     [present, team],
   );
   const showPresent = m < M.pastIn + M.pastInMs || m >= M.pastOut;
+  const presentFilter = into > 0.01 ? `saturate(${(1 - 0.5 * into).toFixed(3)}) blur(${(4 * into).toFixed(2)}px)` : undefined;
+  // your flag belongs to the present: it blurs with it and fades out as the present starts to
+  // blur, gone by the time the memory starts to appear; back only once the memory has gone
+  const flagOpacity =
+    m < M.pastOut
+      ? 1 - smooth((m - M.intoFrom) / (M.pastIn - M.intoFrom))
+      : smooth((m - (M.pastOut + M.pastOutMs)) / (M.raiseFrom - (M.pastOut + M.pastOutMs)));
 
   /* ---------- the memory ---------- */
   const pastOpacity = smooth((m - M.pastIn) / M.pastInMs) * (1 - smooth((m - M.pastOut) / M.pastOutMs));
@@ -197,7 +204,7 @@ export default function MemoryScreen({ goTo, game, start }: ScreenProps) {
       style={{ ['--mem' as string]: (Math.max(into, pastOpacity) * 1).toFixed(3) }}
     >
       {showPresent && (
-        <div className="memory__layer" style={{ filter: into > 0.01 ? `saturate(${(1 - 0.5 * into).toFixed(3)}) blur(${(4 * into).toFixed(2)}px)` : undefined }}>
+        <div className="memory__layer" style={{ filter: presentFilter }}>
           <MatchView
             lens={presentLens}
             cam={presentCam}
@@ -237,8 +244,12 @@ export default function MemoryScreen({ goTo, game, start }: ScreenProps) {
       <div className="memory__vignette" aria-hidden="true" />
 
       {/* your flag in your hand, while you're looking down at it */}
-      {showPresent && lowerU > 0.001 && (
-        <div className="memory__flag" aria-hidden="true" style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 70vh)))` }}>
+      {showPresent && lowerU > 0.001 && flagOpacity > 0.001 && (
+        <div
+          className="memory__flag"
+          aria-hidden="true"
+          style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 70vh)))`, opacity: flagOpacity < 0.999 ? flagOpacity.toFixed(3) : undefined, filter: presentFilter }}
+        >
           <RefereeFlag pose="held" decorative />
         </div>
       )}

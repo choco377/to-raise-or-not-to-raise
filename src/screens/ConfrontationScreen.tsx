@@ -617,7 +617,7 @@ export function ConfrontationView({ goTo, updateGame, start, variant }: ScreenPr
 
       {/* your flag: (flag up) lowered after the whistle; at the end, the view lowers to it in your hand */}
       <div className="match__flag confront__flag-up" data-up={flagUpOnScreen || undefined} aria-hidden="true">
-        <RefereeFlag pose="up" decorative />
+        <RefereeFlag pose="raised-first-person" decorative />
       </div>
       <div className="confront__flag-held" aria-hidden="true" style={{ transform: `translateY(calc(${(1 - lowerU).toFixed(4)} * (110% + 70vh)))` }} data-shown={lowerU > 0.5 || undefined}>
         <RefereeFlag pose="held" decorative />
