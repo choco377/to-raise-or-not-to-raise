@@ -2,7 +2,7 @@ import RefereeFlag from '../components/RefereeFlag';
 import type { ScreenProps } from './types';
 import './TitleScreen.css';
 
-export default function TitleScreen({ newGame }: ScreenProps) {
+export default function TitleScreen({ newGame, goTo }: ScreenProps) {
   return (
     <main className="screen title-screen">
       <header className="title-screen__header">
@@ -20,9 +20,15 @@ export default function TitleScreen({ newGame }: ScreenProps) {
         <RefereeFlag className="title-screen__flag" />
       </div>
 
-      <button type="button" className="hand-button hand-button--primary" onClick={newGame}>
-        Begin
-      </button>
+      <div className="title-screen__start">
+        <button type="button" className="hand-button hand-button--primary" onClick={newGame}>
+          Begin
+        </button>
+        {/* straight to the "What I Left Out" page, without playing (its link back returns here) */}
+        <button type="button" className="back-to-title title-screen__skip" onClick={() => goTo('left-out', 'from-title')}>
+          Skip to End
+        </button>
+      </div>
     </main>
   );
 }

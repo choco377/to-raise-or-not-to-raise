@@ -70,7 +70,9 @@ npm run preview  # preview the production build
 
 ## How the story works so far
 
-1. **Begin** starts a new game: choices are cleared and scene 1 opens.
+1. **Begin** starts a new game: choices are cleared and scene 1 opens. **Skip to End**, under
+   it, goes straight to the "What I Left Out" page; its "Back to the game" link then returns to
+   the title screen.
 2. **Scene 1 (the night before)** fills the whole window. It opens with a short cutscene:
    fade in from black, the phone's feed scrolls on its own, the soccer reminder slides
    down over it, the feed glides to a stop, and after a moment to read, the two choices

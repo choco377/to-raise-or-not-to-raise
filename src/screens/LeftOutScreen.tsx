@@ -20,9 +20,10 @@ const HAS_HEADING = /<h[1-6][\s>]/.test(HTML);
  * (none of the game's look). Unlike the game's screens (each fixed to the window), it's an
  * ordinary page, so it scrolls up and down as normal however long the writing is. Everything
  * on it below the "Back to the game" link comes from reflection.md. The link returns to the
- * finished ending screen, with every choice kept.
+ * finished ending screen, with every choice kept (or, if you came by "Skip to End" on the
+ * title screen, back to the title screen).
  */
-export default function LeftOutScreen({ goTo }: ScreenProps) {
+export default function LeftOutScreen({ goTo, start }: ScreenProps) {
   const body = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -51,7 +52,9 @@ export default function LeftOutScreen({ goTo }: ScreenProps) {
           href={import.meta.env.BASE_URL}
           onClick={(e) => {
             e.preventDefault();
-            goTo('ending', 'done');
+            // back where you came from: the title screen if you skipped here, otherwise the finished ending
+            if (start === 'from-title') goTo('title');
+            else goTo('ending', 'done');
           }}
         >
           {content.back}

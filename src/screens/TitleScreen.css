@@ -52,6 +52,18 @@
   max-width: 80vw;
 }
 
+/* Begin, with a quiet "Skip to End" under it */
+.title-screen__start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.title-screen__start .title-screen__skip {
+  align-self: center;
+}
+
 /* short screens (a phone held sideways): everything smaller so Begin stays in view */
 @media (max-height: 520px) {
   .title-screen {
@@ -74,5 +86,9 @@
 
   .title-screen .hand-button--primary {
     font-size: 1.35rem;
+  }
+
+  .title-screen__start {
+    gap: 0;
   }
 }
