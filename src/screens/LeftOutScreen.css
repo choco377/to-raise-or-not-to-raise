@@ -1,17 +1,25 @@
-/* "What I Left Out": a plain written document, unlike the rest of the game. White page, a
-   system sans-serif, near-black text, left-aligned. No handwriting, paper, colours or decoration.
+/* "What I Left Out": a plain written document, unlike the rest of the game. A dark grey page
+   (like a dark code editor), white headings, light grey writing, a system sans-serif,
+   left-aligned. No handwriting, paper, colours or decoration.
    Everything inside .left-out__body comes from reflection.md. */
 
-/* the whole window is plain white while this page is open (the game's paper comes back after) */
+/* the whole window is dark grey while this page is open, with dark scrollbars
+   (the game's paper comes back after) */
+:root:has(.left-out) {
+  color-scheme: dark;
+}
+
 body:has(.left-out) {
-  background: #fff;
+  background: #1e1e1e;
 }
 
 .left-out {
-  --doc-text: #1a1a1a;
-  --doc-muted: #5c5c5c;
-  --doc-rule: #d9d9d9;
-  --doc-link: #0b57d0;
+  --doc-bg: #1e1e1e;
+  --doc-heading: #fff;
+  --doc-text: #d4d4d4;
+  --doc-muted: #a0a0a0;
+  --doc-rule: #444;
+  --doc-link: #6cb6ff;
 
   min-height: 100vh;
   min-height: 100dvh;
@@ -20,7 +28,7 @@ body:has(.left-out) {
     max(1.25rem, env(safe-area-inset-right))
     max(4rem, env(safe-area-inset-bottom))
     max(1.25rem, env(safe-area-inset-left));
-  background: #fff;
+  background: var(--doc-bg);
   color: var(--doc-text);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 17px;
@@ -80,7 +88,7 @@ body:has(.left-out) {
   font-family: inherit;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--doc-text);
+  color: var(--doc-heading);
   text-align: left;
 }
 

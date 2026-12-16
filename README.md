@@ -224,7 +224,7 @@ npm run preview  # preview the production build
    then two small buttons: **Play Again** (clears every choice and returns to the title screen)
    and **What I Left Out**. `src/screens/EndingScreen.tsx`. The choices in the ending are saved
    in `game.epilogue`.
-14. **What I Left Out.** A separate page styled as a plain written document (white, a system
+14. **What I Left Out.** A separate page styled as a plain written document (dark grey with white headings, a system
    sans-serif, left-aligned, about half the window wide up to 780 px; full width on phones),
    none of the game's look. It scrolls like an ordinary web page (the game's screens stay fixed
    to the window), with a "Back to the game" link to the finished ending screen; no choices are lost. Everything written on it comes from **`reflection.md`** (see below).
